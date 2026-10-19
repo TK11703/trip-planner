@@ -327,7 +327,7 @@ public class TripDetailsTableViewTests : BunitContext
     }
 
     [Fact]
-    public void TripActionsUseHrefLinksWhileDeleteAndMapRemainOverlays()
+    public void TripActionsUseHrefLinksWhileDeleteRemainsAnOverlay()
     {
         var cut = RenderDetails();
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("header .btn")));
@@ -343,13 +343,106 @@ public class TripDetailsTableViewTests : BunitContext
         Assert.Contains("/edit?returnUrl=", header.QuerySelector("a.btn")!.GetAttribute("href"), StringComparison.Ordinal);
         Assert.Contains("/share?returnUrl=", header.QuerySelector("a.btn-outline-primary")!.GetAttribute("href"), StringComparison.Ordinal);
 
-        cut.Find("[aria-label='View all trip locations on a map']").Click();
-        Assert.Single(cut.FindComponents<TripMapModal>());
-        cut.Find(".modal [aria-label='Close']").Click();
-        Assert.Empty(cut.FindComponents<TripMapModal>());
+        Assert.Empty(cut.FindAll("[aria-label='View all trip locations on a map']"));
 
         cut.Find("header [aria-label='Delete trip']").Click();
         Assert.Contains("Delete trip", cut.Find(".modal-title").TextContent);
+    }
+
+    [Theory]
+    [InlineData(TripAccessLevel.Owner)]
+    [InlineData(TripAccessLevel.Collaborator)]
+    [InlineData(TripAccessLevel.Viewer)]
+    public void MapLoadsOnlyOnFirstActivationAndRefreshFetchesFreshData(TripAccessLevel access)
+    {
+        var trip = TripFixtures.Representative() with
+        {
+            IsOwner = access == TripAccessLevel.Owner,
+            AccessLevel = access
+        };
+        var cut = RenderDetails(view: null, tripOverride: trip);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
+        var api = Assert.IsType<StubTripApiClient>(Services.GetRequiredService<ITripApiClient>());
+        Assert.Equal(0, api.MapRequestCount);
+        Assert.Empty(cut.FindComponents<TripMap>());
+        Assert.Equal(new[] { "Overview", "Details", "Map" },
+            cut.FindAll("[aria-label='Trip sections'] a").Select(a => a.TextContent));
+
+        NavigateToTab(cut, "Details");
+        Assert.Equal(0, api.MapRequestCount);
+        NavigateToTab(cut, "Map");
+        cut.WaitForAssertion(() => Assert.Equal(1, api.MapRequestCount));
+        Assert.Single(cut.FindComponents<TripMap>());
+        Assert.Empty(cut.FindAll(".trip-overview, [aria-label='Trip details'], .modal, .modal-backdrop"));
+        Assert.Equal("Map", cut.Find("[aria-label='Trip sections'] [aria-current='page']").TextContent);
+        Assert.Contains("couldn't place", cut.Find("[aria-label='Trip map']").TextContent, StringComparison.Ordinal);
+
+        NavigateToTab(cut, "Overview");
+        var originalMap = cut.FindComponent<TripMap>().Instance;
+        cut.WaitForAssertion(() => Assert.True(cut.Find("[aria-label='Trip map']").HasAttribute("hidden")));
+        Assert.Equal(1, api.MapRequestCount);
+        api.MapResponse = new TripMapResponse([
+            new TripMapLocation(TripFixtures.WalkItemId, "Walk", "Paris", 48.86, 2.34)
+        ]);
+        NavigateToTab(cut, "Map");
+        cut.WaitForAssertion(() => Assert.False(cut.Find("[aria-label='Trip map']").HasAttribute("hidden")));
+        Assert.Same(originalMap, cut.FindComponent<TripMap>().Instance);
+        Assert.Equal(1, api.MapRequestCount);
+        Assert.Empty(cut.FindAll(".tp-map-canvas"));
+
+        cut.Find("[aria-label='Refresh map']").Click();
+        cut.WaitForAssertion(() => Assert.Equal(2, api.MapRequestCount));
+        Assert.Single(cut.FindAll(".tp-map-canvas"));
+    }
+
+    [Fact]
+    public void SwitchingTabsPreservesMapCanvasAndDoesNotInitializeItAgain()
+    {
+        var module = JSInterop.SetupModule("./js/tripMap.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<string>("init", _ => true).SetResult("retained-map");
+        var cut = RenderDetails(view: null);
+        var api = Assert.IsType<StubTripApiClient>(Services.GetRequiredService<ITripApiClient>());
+        api.MapResponse = new TripMapResponse([
+            new TripMapLocation(TripFixtures.WalkItemId, "Walk", "Paris", 48.86, 2.34)
+        ]);
+        NavigateToTab(cut, "Map");
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["init"]));
+        var map = cut.FindComponent<TripMap>().Instance;
+
+        foreach (var tab in Enumerable.Repeat(new[] { "Overview", "Details" }, 5).SelectMany(tabs => tabs))
+        {
+            NavigateToTab(cut, tab);
+            Assert.True(cut.Find("[aria-label='Trip map']").HasAttribute("hidden"));
+            NavigateToTab(cut, "Map");
+            Assert.Same(map, cut.FindComponent<TripMap>().Instance);
+        }
+
+        Assert.Empty(module.Invocations["resize"]);
+        Assert.Empty(cut.FindAll("[role='alert'].alert-danger"));
+        Assert.Single(module.Invocations["init"]);
+        Assert.Empty(module.Invocations["dispose"]);
+        Assert.Equal(1, api.MapRequestCount);
+    }
+
+    [Fact]
+    public void MapDeepLinkOverridesItineraryHintsAndPreservesReturnContext()
+    {
+        var cut = RenderDetails("timeline", new DateOnly(2026, 7, 16), tab: "map");
+        cut.WaitForAssertion(() => Assert.Single(cut.FindComponents<TripMap>()));
+        Assert.Empty(cut.FindComponents<TripTimeline>());
+        Assert.Empty(cut.FindAll(".trip-overview"));
+        var map = cut.FindComponent<TripMap>();
+        Assert.Contains("view=timeline", map.Instance.ReturnUrl, StringComparison.Ordinal);
+        Assert.Contains("date=2026-07-16", map.Instance.ReturnUrl, StringComparison.Ordinal);
+        Assert.Contains("tab=map", map.Instance.ReturnUrl, StringComparison.Ordinal);
+        Assert.Contains("tab%3Dmap", cut.Find("header [aria-label='Edit trip']").GetAttribute("href"), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void NavigateToTab(IRenderedComponent<TripDetails> cut, string label)
+    {
+        var href = cut.FindAll("[aria-label='Trip sections'] a").Single(a => a.TextContent == label).GetAttribute("href")!;
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo(href);
     }
 
     [Fact]

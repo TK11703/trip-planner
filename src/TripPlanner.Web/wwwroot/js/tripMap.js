@@ -11,26 +11,46 @@ let nextId = 1;
 let leafletPromise = null;
 
 function ensureLeaflet() {
-    if (window.L) {
-        return Promise.resolve();
-    }
     if (leafletPromise) {
         return leafletPromise;
     }
-    leafletPromise = new Promise((resolve, reject) => {
-        if (!document.querySelector('link[data-leaflet]')) {
-            const link = document.createElement('link');
+    const styles = new Promise((resolve, reject) => {
+        let link = document.querySelector('link[data-leaflet]');
+        if (link?.sheet) {
+            resolve();
+            return;
+        }
+        if (!link) {
+            link = document.createElement('link');
             link.rel = 'stylesheet';
             link.href = 'lib/leaflet/leaflet.css';
             link.setAttribute('data-leaflet', '');
-            document.head.appendChild(link);
+        }
+        link.addEventListener('load', resolve, { once: true });
+        link.addEventListener('error', () => {
+            link.remove();
+            reject(new Error('Failed to load Leaflet styles.'));
+        }, { once: true });
+        if (!link.isConnected) document.head.appendChild(link);
+    });
+    const script = new Promise((resolve, reject) => {
+        if (window.L) {
+            resolve();
+            return;
         }
         const script = document.createElement('script');
         script.src = 'lib/leaflet/leaflet.js';
         script.async = true;
         script.onload = () => resolve();
-        script.onerror = () => reject(new Error('Failed to load Leaflet.'));
+        script.onerror = () => {
+            script.remove();
+            reject(new Error('Failed to load Leaflet.'));
+        };
         document.head.appendChild(script);
+    });
+    leafletPromise = Promise.all([styles, script]).catch(error => {
+        leafletPromise = null;
+        throw error;
     });
     return leafletPromise;
 }
@@ -97,18 +117,24 @@ export async function init(element, points, dotNetRef, options) {
         map.setView([20, 0], 2);
     }
 
-    // Blazor may render the modal before layout settles; nudge Leaflet to recompute size.
-    setTimeout(() => map.invalidateSize(), 0);
+    // Hidden tabs have no layout size. Update only after the canvas becomes visible.
+    const observer = new ResizeObserver(entries => {
+        if (entries.some(entry => entry.contentRect.width > 0 && entry.contentRect.height > 0)) {
+            map.invalidateSize({ pan: false });
+        }
+    });
+    observer.observe(element);
 
     const id = 'tripmap-' + nextId++;
-    maps.set(id, map);
+    maps.set(id, { map, observer });
     return id;
 }
 
 export function dispose(id) {
-    const map = maps.get(id);
-    if (map) {
-        map.remove();
+    const state = maps.get(id);
+    if (state) {
+        state.observer.disconnect();
+        state.map.remove();
         maps.delete(id);
     }
 }

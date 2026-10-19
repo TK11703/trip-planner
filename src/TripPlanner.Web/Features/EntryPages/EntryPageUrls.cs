@@ -59,7 +59,7 @@ public static partial class EntryPageUrls
         var query = new List<string>();
         if (view is "table" or "timeline") query.Add($"view={view}");
         if (date is { } day) query.Add($"date={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
-        if (tab is "overview" or "details") query.Add($"tab={tab}");
+        if (tab is "overview" or "details" or "map") query.Add($"tab={tab}");
         var suffix = query.Count == 0 ? string.Empty : $"?{string.Join('&', query)}";
         var safeFragment = NormalizeTripFragment(fragment);
         return $"/trips/{tripId:D}{suffix}{(safeFragment is null ? string.Empty : $"#{safeFragment}")}";
@@ -115,7 +115,7 @@ public static partial class EntryPageUrls
             }
             if (parsed.TryGetValue("tab", out var tab))
             {
-                if (tab is not ("overview" or "details")) return fallback;
+                if (tab is not ("overview" or "details" or "map")) return fallback;
                 allowed.Add($"tab={tab}");
             }
             if (parsed.Keys.Any(key => key is not ("view" or "date" or "tab"))) return fallback;

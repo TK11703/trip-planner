@@ -34,6 +34,8 @@ public sealed class StubTripApiClient : ITripApiClient
     public Func<Task>? LegMutation { get; set; }
     public Func<Task>? ItemMutation { get; set; }
     public Func<Task<CreateTripResponse>>? TripMutation { get; set; }
+    public int MapRequestCount { get; private set; }
+    public TripMapResponse MapResponse { get; set; } = new(Array.Empty<TripMapLocation>());
 
     public Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default) => Task.FromResult(new TripListResponse(_recent, page, pageSize, _recent.Count));
     public Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default) => RecentFailure is null
@@ -59,5 +61,9 @@ public sealed class StubTripApiClient : ITripApiClient
     public Task<TripShareMember> UpdateShareAccessAsync(Guid tripId, string userId, UpdateTripShareAccessRequest request, CancellationToken ct = default) => throw new NotSupportedException();
     public Task RemoveShareAsync(Guid tripId, string userId, CancellationToken ct = default) => Task.CompletedTask;
     public Task<IReadOnlyList<TripPlanner.Contracts.Places.PlaceSuggestion>> SuggestPlacesAsync(string query, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TripPlanner.Contracts.Places.PlaceSuggestion>>(Array.Empty<TripPlanner.Contracts.Places.PlaceSuggestion>());
-    public Task<TripMapResponse> GetTripMapAsync(Guid tripId, CancellationToken ct = default) => Task.FromResult(new TripMapResponse(Array.Empty<TripMapLocation>()));
+    public Task<TripMapResponse> GetTripMapAsync(Guid tripId, CancellationToken ct = default)
+    {
+        MapRequestCount++;
+        return Task.FromResult(MapResponse);
+    }
 }

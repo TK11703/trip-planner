@@ -39,8 +39,9 @@ else
     </EntryPageHeading>
 
     <nav class="nav nav-tabs trip-detail-tabs mb-4" aria-label="Trip sections">
-        <a class="nav-link @(!_showDetails ? "active" : null)" aria-current="@(!_showDetails ? "page" : null)" href="@TripTabHref("overview")">Overview</a>
+        <a class="nav-link @(!_showDetails && !_showMap ? "active" : null)" aria-current="@(!_showDetails && !_showMap ? "page" : null)" href="@TripTabHref("overview")">Overview</a>
         <a class="nav-link @(_showDetails ? "active" : null)" aria-current="@(_showDetails ? "page" : null)" href="@TripTabHref("details")">Details</a>
+        <a class="nav-link @(_showMap ? "active" : null)" aria-current="@(_showMap ? "page" : null)" href="@TripTabHref("map")">Map</a>
     </nav>
     @if (!_trip.IsOwner)
     {
@@ -80,12 +81,6 @@ else
                             <a id="tp-table-add-leg" class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add leg</a>
                             <a id="tp-table-add-item" class="btn btn-sm btn-outline-primary" aria-label="Add item" title="Add a new itinerary item" href="@EntryPageUrls.ItemCreate(TripId, startLocal: _planningView == TripPlanningView.Timeline ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue) : null, returnUrl: CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add item</a>
                         }
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                @onclick="OpenMapModal" disabled="@(!CanOpenMap)"
-                                title="@(CanOpenMap ? "View all trip locations on a map" : "Add a location to an item to view the map")"
-                                aria-label="View all trip locations on a map">
-                            <ActionIcon Name="map" CssClass="me-1 align-text-bottom" />View map
-                        </button>
                         @if (_planningView == TripPlanningView.Timeline)
                         {
                             var navDates = _timeline?.TripDates ?? (IReadOnlyList<DateOnly>)Array.Empty<DateOnly>();
@@ -157,7 +152,7 @@ else
     </div>
     </section>
     }
-    else
+    else if (!_showMap)
     {
     <section class="trip-overview" aria-label="Trip overview">
         <div class="row g-4 mb-4">
@@ -312,9 +307,11 @@ else
     </section>
     }
 
-    @if (_showMapModal)
+    @if (_mapActivated)
     {
-        <TripPlanner.Web.Components.Trips.TripMapModal TripId="@TripId" ReturnUrl="@CurrentTripReturn" OnClose="CloseMapModal" />
+        <section aria-label="Trip map" hidden="@(!_showMap)">
+            <TripMap @key="TripId" TripId="@TripId" ReturnUrl="@TripTabHref("map")" IsActive="@_showMap" />
+        </section>
     }
 
     @if (_showDeleteModal)
@@ -350,7 +347,9 @@ else
     [SupplyParameterFromQuery(Name = "date")] public DateOnly? InitialDate { get; set; }
     [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
     private bool _showDetails;
-    private string CurrentTripReturn => EntryPageUrls.TripDetails(TripId, _planningView == TripPlanningView.Timeline ? "timeline" : "table", _timeline?.CurrentDate ?? InitialDate, tab: _showDetails ? "details" : "overview");
+    private bool _showMap;
+    private bool _mapActivated;
+    private string CurrentTripReturn => EntryPageUrls.TripDetails(TripId, _planningView == TripPlanningView.Timeline ? "timeline" : "table", _timeline?.CurrentDate ?? InitialDate, tab: _showMap ? "map" : _showDetails ? "details" : "overview");
     private IReadOnlyList<BreadcrumbItem> TripBreadcrumbs => [new("Home", "/"), new("Trips", "/trips"), new(_trip?.Name ?? "Trip", IsCurrent: true)];
     private string TripViewHref(TripPlanningView view) => EntryPageUrls.TripDetails(TripId, view == TripPlanningView.Timeline ? "timeline" : "table", _timeline?.CurrentDate ?? InitialDate);
     private string TripTabHref(string tab) => EntryPageUrls.TripDetails(TripId, _planningView == TripPlanningView.Timeline ? "timeline" : "table", _timeline?.CurrentDate ?? InitialDate, tab: tab);
@@ -360,7 +359,6 @@ else
     private TripTimeline? _timeline;
     private Guid? _loadedTripId;
     private TripPlanningView _planningView = TripPlanningView.Table;
-    private bool _showMapModal;
     private bool _showDeleteModal;
     private bool _isDeleting;
     private string? _deleteError;
@@ -372,20 +370,8 @@ else
     }
 
     private bool CanEditContent => _trip is not null && (_trip.IsOwner || _trip.AccessLevel == TripAccessLevel.Collaborator);
-    private bool CanOpenMap => _trip is not null && _trip.TrackedItems.Any(i => IsLocationMappable(i.Location));
     private string AccessLevelLabel => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "Collaborator" : "Viewer";
     private string AccessBadgeClass => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "text-bg-success" : "text-bg-secondary";
-
-    // Matches the globe's rule: a location is map-capable when non-empty, has a letter/digit, and is <=200 chars.
-    private static bool IsLocationMappable(string? location)
-    {
-        if (string.IsNullOrWhiteSpace(location))
-        {
-            return false;
-        }
-        var trimmed = location.Trim();
-        return trimmed.Length <= 200 && trimmed.Any(char.IsLetterOrDigit);
-    }
 
     private static string AccessBadge(TripAccessLevel level) => level switch
     {
@@ -404,12 +390,19 @@ else
     protected override async Task OnParametersSetAsync()
     {
         _planningView = string.Equals(View, "timeline", StringComparison.OrdinalIgnoreCase) ? TripPlanningView.Timeline : TripPlanningView.Table;
+        _showMap = string.Equals(Tab, "map", StringComparison.OrdinalIgnoreCase);
         // Existing format/date/row links still open the itinerary, while a plain trip URL opens Overview.
-        _showDetails = string.Equals(Tab, "details", StringComparison.OrdinalIgnoreCase)
+        _showDetails = !_showMap && (string.Equals(Tab, "details", StringComparison.OrdinalIgnoreCase)
             || (!string.Equals(Tab, "overview", StringComparison.OrdinalIgnoreCase)
-                && (View is not null || InitialDate is not null || !string.IsNullOrEmpty(new Uri(Nav.Uri).Fragment)));
+                && (View is not null || InitialDate is not null || !string.IsNullOrEmpty(new Uri(Nav.Uri).Fragment))));
         if (!_showDetails || _planningView != TripPlanningView.Timeline) _timeline = null;
-        if (_loadedTripId != TripId) { _loadedTripId = TripId; await ReloadAsync(); }
+        if (_loadedTripId != TripId)
+        {
+            _mapActivated = false;
+            _loadedTripId = TripId;
+            await ReloadAsync();
+        }
+        if (_showMap) _mapActivated = true;
 
     }
 
@@ -456,17 +449,6 @@ else
         _isDeleting = true;
         try { await TripApi.DeleteTripAsync(TripId); Nav.NavigateTo("/trips"); }
         catch { _deleteError = "We couldn't delete this trip. Please try again."; _isDeleting = false; }
-    }
-
-    private void OpenMapModal() => _showMapModal = true;
-
-    private void CloseMapModal() => _showMapModal = false;
-
-    private Task HandleMapOpenItemAsync(Guid trackedItemId)
-    {
-        _showMapModal = false;
-        if (CanEditContent) Nav.NavigateTo(EntryPageUrls.ItemEdit(TripId, trackedItemId, CurrentTripReturn));
-        return Task.CompletedTask;
     }
 
     private async Task JumpToDateAsync(DateOnly date)

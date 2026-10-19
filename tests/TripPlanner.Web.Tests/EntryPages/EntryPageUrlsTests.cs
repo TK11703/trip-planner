@@ -18,6 +18,7 @@ public sealed class EntryPageUrlsTests
     }
 
     [Theory]
+    [InlineData("/trips/8a5c40a8-4901-4f02-b248-947b791ed965?view=timeline&date=2026-07-14&tab=map", "/trips/8a5c40a8-4901-4f02-b248-947b791ed965?view=timeline&date=2026-07-14&tab=map")]
     [InlineData("/trips?page=2&pageSize=24", "/trips?page=2&pageSize=24")]
     [InlineData("/trips?page=1&pageSize=12", "/trips")]
     [InlineData("/favorites?q=Rome%20%26%20Florence", "/favorites?q=Rome%20%26%20Florence")]

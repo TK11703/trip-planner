@@ -101,7 +101,7 @@
             return;
         }
 
-        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/tripMap.js");
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/tripMap.js"]}");
         var point = new
         {
             title = Name,

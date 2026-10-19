@@ -118,7 +118,7 @@ edit links are unchanged. The Details tab's table and day timeline are unaffecte
 Trip pages open on **Overview**, with the description (or an explicit
 missing-description message) in an About card aligned to the travel legs' left-column
 width, with Sharing beside it in the right column. Both stack on mobile.
-The travel date range appears as a subtitle beneath the trip title on both tabs,
+The travel date range appears as a subtitle beneath the trip title on all tabs,
 without a separate dates widget. Chronological travel legs occupy the left column
 below; Legs and Travel Items, followed by estimated total, occupy the right column.
 Legs and Travel Items widgets include prominent left-aligned leg and item icons
@@ -151,6 +151,20 @@ has a labeled warning icon in place of its usual item icon.
 Timeline and printable output retain their
 existing layouts. Tab, format, and timeline date are preserved when returning
 from an entry page; existing `?view=table` and `?view=timeline` links open Details.
+
+**Map** displays trip locations directly in a dedicated tab, replacing the Details
+tab's View map dialog. Map data is fetched on the first activation, then the map
+is retained when switching tabs until the page is reloaded or another trip is opened.
+Use **Refresh** in the map header to request updated locations. Trips without resolved locations
+show an empty-state message. Map links and item-edit return links preserve the
+selected tab, itinerary format, and date.
+The shared page shell includes Leaflet's stylesheet so enhanced navigation keeps
+retained maps styled and contained; map data and JavaScript still load on demand.
+Map interop uses the module's content-fingerprinted asset URL so browser-cached
+JavaScript stays in step with the application. A map rendering or reactivation
+failure is logged and shown inside the map panel with a Refresh action.
+The map observes its canvas size in the browser, so returning to a hidden map tab
+updates its layout without another data request or a tab-switch interop call.
 
 The trip details table and printable itinerary display each item's type as its
 associated icon immediately before the item title, with no separate Type column.

@@ -1,0 +1,159 @@
+@using TripPlanner.Contracts.Trips
+@using TripPlanner.Web.Features.EntryPages
+@inject ITripApiClient TripApi
+@inject IJSRuntime JS
+@inject ILogger<TripMap> Logger
+@implements IAsyncDisposable
+
+<div class="card shadow-sm tp-static">
+    <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <h2 class="h6 mb-0">Trip map</h2>
+        <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Refresh map"
+                title="Reload trip locations" disabled="@(_loading || _initializing)" @onclick="RefreshAsync">
+            <ActionIcon Name="refresh" CssClass="me-1 align-text-bottom" />Refresh
+        </button>
+    </div>
+    <div class="card-body" aria-busy="@(_loading || _initializing ? "true" : "false")">
+        @if (_loading)
+        {
+            <div class="text-secondary" role="status">Loading map…</div>
+        }
+        else if (_loadFailed)
+        {
+            <div class="alert alert-danger mb-0" role="alert">
+                We couldn't load the trip map. Select Refresh to try again.
+            </div>
+        }
+        else if (_locations.Count == 0)
+        {
+            <div class="alert alert-info mb-0" role="status">
+                We couldn't place any of this trip's locations on the map yet. Add an address to an item, or check back once locations can be resolved.
+            </div>
+        }
+        else
+        {
+            <div class="tp-map-canvas" @ref="_mapElement" aria-label="Map of trip locations"></div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid TripId { get; set; }
+    [Parameter] public string? ReturnUrl { get; set; }
+    [Parameter] public bool IsActive { get; set; } = true;
+    [Parameter] public EventCallback<Guid> OnOpenItem { get; set; }
+
+    private bool _loading = true;
+    private bool _loadFailed;
+    private readonly CancellationTokenSource _loadCancellation = new();
+    private IReadOnlyList<TripMapLocation> _locations = Array.Empty<TripMapLocation>();
+    private ElementReference _mapElement;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<TripMap>? _selfRef;
+    private string? _mapHandle;
+    private bool _rendered;
+    private bool _initializing;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task RefreshAsync()
+    {
+        if (_loading || _initializing) return;
+        _loading = true;
+        _loadFailed = false;
+        if (_module is not null && _mapHandle is not null)
+        {
+            await _module.InvokeVoidAsync("dispose", _mapHandle);
+            _mapHandle = null;
+        }
+        _rendered = false;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var response = await TripApi.GetTripMapAsync(TripId, _loadCancellation.Token);
+            _locations = response.Locations;
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Trip map loading failed.");
+            _loadFailed = true;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsActive || _loading || _loadFailed || _locations.Count == 0 || _initializing || _rendered)
+        {
+            return;
+        }
+        _initializing = true;
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/tripMap.js"]}");
+            _selfRef ??= DotNetObjectReference.Create(this);
+            var points = _locations.Select(l => new
+            {
+                trackedItemId = l.TrackedItemId,
+                title = l.Title,
+                editUrl = EntryPageUrls.ItemEdit(TripId, l.TrackedItemId, ReturnUrl),
+                location = l.Location,
+                latitude = l.Latitude,
+                longitude = l.Longitude
+            }).ToArray();
+            _mapHandle = await _module.InvokeAsync<string>("init", _mapElement, points, _selfRef);
+            _rendered = true;
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Trip map rendering failed.");
+            _loadFailed = true;
+        }
+        finally
+        {
+            _initializing = false;
+        }
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnMarkerActivated(Guid trackedItemId)
+    {
+        if (OnOpenItem.HasDelegate)
+        {
+            await OnOpenItem.InvokeAsync(trackedItemId);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _loadCancellation.CancelAsync();
+        _loadCancellation.Dispose();
+        try
+        {
+            if (_module is not null && _mapHandle is not null)
+            {
+                await _module.InvokeVoidAsync("dispose", _mapHandle);
+            }
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit may already be gone during teardown; ignore.
+        }
+        _selfRef?.Dispose();
+    }
+}

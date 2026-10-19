@@ -1,25 +1,25 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using TripPlanner.Contracts.Places;
 using TripPlanner.Contracts.Timeline;
 using TripPlanner.Contracts.TripItems;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Web.Components.Trips;
 using TripPlanner.Web.Features.Trips;
+using TripPlanner.Web.Tests.Infrastructure;
 using Xunit;
 
 namespace TripPlanner.Web.Tests.Trips;
 
-// User Story 1 (P1): the built-in map modal shows an empty state when nothing resolves,
-// and renders a map canvas when locations exist.
-public class TripMapModalTests : BunitContext
+public class TripMapTests : BunitContext
 {
-    private IRenderedComponent<TripMapModal> Render(TripMapResponse map)
+    private IRenderedComponent<TripMap> Render(TripMapResponse map)
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<ITripApiClient>(new MapStubTripApiClient(map));
-        return Render<TripMapModal>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        return Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public class TripMapModalTests : BunitContext
         Services.AddSingleton<ITripApiClient>(new MapStubTripApiClient(
             new TripMapResponse(Array.Empty<TripMapLocation>()), new HttpRequestException("Unavailable")));
 
-        var cut = Render<TripMapModal>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
 
         Assert.Contains("couldn't load the trip map", cut.Find("[role='alert']").TextContent);
         Assert.DoesNotContain("couldn't place", cut.Markup);
@@ -41,7 +41,7 @@ public class TripMapModalTests : BunitContext
         Services.AddSingleton<ITripApiClient>(new MapStubTripApiClient(
             new TripMapResponse(Array.Empty<TripMapLocation>()), new TaskCanceledException("Timed out")));
 
-        var cut = Render<TripMapModal>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
 
         Assert.Contains("couldn't load the trip map", cut.Find("[role='alert']").TextContent);
         Assert.DoesNotContain("couldn't place", cut.Markup);
@@ -70,6 +70,110 @@ public class TripMapModalTests : BunitContext
     }
 
     [Fact]
+    public void RefreshDisposesPreviousMapAndInitializesUpdatedLocations()
+    {
+        var module = JSInterop.SetupModule("./js/tripMap.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<string>("init", _ => true).SetResult("map-handle");
+        var api = new StubTripApiClient
+        {
+            MapResponse = new TripMapResponse([
+                new TripMapLocation(Guid.NewGuid(), "Louvre", "Paris", 48.86, 2.34)
+            ])
+        };
+        Services.AddSingleton<ITripApiClient>(api);
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["init"]));
+        api.MapResponse = new TripMapResponse([
+            new TripMapLocation(Guid.NewGuid(), "Tower", "Paris", 48.85, 2.29)
+        ]);
+
+        cut.Find("[aria-label='Refresh map']").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, module.Invocations["init"].Count));
+        Assert.Equal(2, api.MapRequestCount);
+        Assert.Equal("map-handle", Assert.Single(module.Invocations["dispose"]).Arguments[0]);
+        var points = System.Text.Json.JsonSerializer.Serialize(module.Invocations["init"][1].Arguments[1]);
+        Assert.Contains("Tower", points, StringComparison.Ordinal);
+        Assert.DoesNotContain("Louvre", points, StringComparison.Ordinal);
+        Assert.Single(cut.FindAll(".tp-map-canvas"));
+    }
+
+    [Fact]
+    public void ImportsContentFingerprintedMapModule()
+    {
+        var module = JSInterop.SetupModule("./js/tripMap.current.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<string>("init", _ => true).SetResult("versioned-map");
+        Services.AddSingleton<ITripApiClient>(new StubTripApiClient
+        {
+            MapResponse = new TripMapResponse([
+                new TripMapLocation(Guid.NewGuid(), "Louvre", "Paris", 48.86, 2.34)
+            ])
+        });
+
+        AddAsset("js/tripMap.current.js", label: "js/tripMap.js");
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["init"]));
+        Assert.Equal("./js/tripMap.current.js", Assert.Single(JSInterop.Invocations["import"]).Arguments[0]);
+    }
+
+    [Fact]
+    public void RepeatedReactivationDoesNotRequireResizeExportOrReloadMap()
+    {
+        var module = JSInterop.SetupModule("./js/tripMap.js");
+        module.Mode = JSRuntimeMode.Loose;
+        module.Setup<string>("init", _ => true).SetResult("map-handle");
+        module.SetupVoid("resize", "map-handle")
+            .SetException(new JSException("The value 'resize' is not a function."));
+        Services.AddSingleton<ITripApiClient>(new StubTripApiClient
+        {
+            MapResponse = new TripMapResponse([
+                new TripMapLocation(Guid.NewGuid(), "Louvre", "Paris", 48.86, 2.34)
+            ])
+        });
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["init"]));
+
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            cut.Render(p => p.Add(x => x.IsActive, false));
+            cut.Render(p => p.Add(x => x.IsActive, true));
+        }
+
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.Empty(module.Invocations["resize"]);
+        Assert.Single(module.Invocations["init"]);
+        Assert.Single(cut.FindAll(".tp-map-canvas"));
+        Assert.False(cut.Find("[aria-label='Refresh map']").HasAttribute("disabled"));
+
+        cut.Find("[aria-label='Refresh map']").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, module.Invocations["init"].Count));
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.Single(cut.FindAll(".tp-map-canvas"));
+    }
+
+    [Fact]
+    public void RefreshCanRecoverFromRequestFailure()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var api = new MapStubTripApiClient(
+            new TripMapResponse(Array.Empty<TripMapLocation>()), new HttpRequestException("Unavailable"));
+        Services.AddSingleton<ITripApiClient>(api);
+        var cut = Render<TripMap>(p => p.Add(x => x.TripId, Guid.NewGuid()));
+        Assert.Contains("Select Refresh", cut.Find("[role='alert']").TextContent);
+        api.Failure = null;
+
+        cut.Find("[aria-label='Refresh map']").Click();
+
+        Assert.Empty(cut.FindAll("[role='alert']"));
+        Assert.Contains("couldn't place", cut.Find("[role='status']").TextContent);
+        Assert.False(cut.Find("[aria-label='Refresh map']").HasAttribute("disabled"));
+    }
+
+    [Fact]
     public async Task OnMarkerActivated_InvokesOpenItemCallback()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -78,7 +182,7 @@ public class TripMapModalTests : BunitContext
         Services.AddSingleton<ITripApiClient>(new MapStubTripApiClient(map));
 
         Guid? opened = null;
-        var cut = Render<TripMapModal>(p => p
+        var cut = Render<TripMap>(p => p
             .Add(x => x.TripId, Guid.NewGuid())
             .Add(x => x.OnOpenItem, EventCallback.Factory.Create<Guid>(this, id => opened = id)));
 
@@ -90,15 +194,15 @@ public class TripMapModalTests : BunitContext
     private sealed class MapStubTripApiClient : ITripApiClient
     {
         private readonly TripMapResponse _map;
-        private readonly Exception? _failure;
+        public Exception? Failure { get; set; }
         public MapStubTripApiClient(TripMapResponse map, Exception? failure = null)
         {
             _map = map;
-            _failure = failure;
+            Failure = failure;
         }
 
         public Task<TripMapResponse> GetTripMapAsync(Guid tripId, CancellationToken ct = default)
-            => _failure is null ? Task.FromResult(_map) : Task.FromException<TripMapResponse>(_failure);
+            => Failure is null ? Task.FromResult(_map) : Task.FromException<TripMapResponse>(Failure);
 
         public Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default) => throw new NotSupportedException();

@@ -23,4 +23,10 @@
     <ProjectReference Include="..\..\src\TripPlanner.Contracts\TripPlanner.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\src\TripPlanner.Web\wwwroot\js\tripMap.js" Link="MapAssets\tripMap.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\TripPlanner.Web\wwwroot\lib\leaflet\leaflet.js" Link="MapAssets\leaflet.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\TripPlanner.Web\wwwroot\lib\leaflet\leaflet.css" Link="MapAssets\leaflet.css" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
