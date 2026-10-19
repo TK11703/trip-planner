@@ -1,0 +1,32 @@
+feature: 032-left-sidebar-navigation
+date: '2026-10-19'
+status: pass
+gate_scope: design-only
+implementation_verified: false
+requirements:
+  FR-001: [P3]
+  FR-002: [P2, P3]
+  FR-003: [P3]
+  FR-004: [P3, P4]
+  FR-005: [P3]
+  FR-006: [P3]
+  FR-007: [P2, P3, P4]
+  FR-008: [P4]
+  FR-009: [P4]
+  FR-010: [P3]
+  FR-011: [P1, P2]
+  FR-012: [P3, P4]
+  FR-013: [P4]
+  FR-014: [P1, P2]
+  FR-015: [P3]
+  FR-016: [P3, P4]
+  FR-017: [P2, P3, P4]
+  FR-018: [P3, P4]
+coverage:
+  total: 18
+  mapped: 18
+  unmapped: []
+tasks_generated: false
+notes:
+  - Repository speckit.plan stops before speckit.tasks.
+  - No application runtime or SQL-dependent test was executed.

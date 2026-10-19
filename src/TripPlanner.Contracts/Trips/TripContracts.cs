@@ -13,6 +13,14 @@ public enum TripAccessLevel
     Viewer = 2
 }
 
+/// <summary>The audience selected for a trip-list read.</summary>
+public enum TripListScope
+{
+    Accessible = 0,
+    Owned = 1,
+    Shared = 2
+}
+
 public sealed record TripSummary(
     Guid TripId,
     string Name,

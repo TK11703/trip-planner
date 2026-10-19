@@ -21,6 +21,11 @@ public class ProfilePageSeedTests : BunitContext
         var cut = Render<ProfilePage>();
 
         cut.WaitForAssertion(() => Assert.Contains("Avery Traveler", cut.Markup));
+        Assert.Equal(["Home", "Profile"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
+        Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
+        Assert.Equal("Profile", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
+        Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
+        Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.profile-page"));
         Assert.Equal("Avery", cut.Find("#firstName").GetAttribute("value"));
         Assert.Equal("Traveler", cut.Find("#lastName").GetAttribute("value"));
         Assert.Equal("avery@example.test", cut.Find("#email").GetAttribute("value"));

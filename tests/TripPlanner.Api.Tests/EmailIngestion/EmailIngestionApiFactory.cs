@@ -549,6 +549,9 @@ internal sealed class StubTripReadRepository : ITripReadRepository
     public Task<TripListResponse> GetPageAsync(string ownerUserId, string? callerEmail, int page, int pageSize, CancellationToken cancellationToken)
         => Task.FromResult(new TripListResponse([], page, pageSize, 0));
 
+    public Task<TripListResponse> GetScopedPageAsync(string ownerUserId, string? callerEmail, TripListScope scope, int page, int pageSize, CancellationToken cancellationToken)
+        => GetPageAsync(ownerUserId, callerEmail, page, pageSize, cancellationToken);
+
     public Task<IReadOnlyList<TripSummary>> GetRecentAsync(string ownerUserId, int limit, CancellationToken cancellationToken)
         => Task.FromResult<IReadOnlyList<TripSummary>>([]);
 }

@@ -1,9 +1,12 @@
 @page "/notifications"
 @attribute [Authorize]
 @rendermode InteractiveServer
+@using TripPlanner.Web.Features.EntryPages
 @inject INotificationApiClient NotificationApi
 
 <PageTitle>Notifications</PageTitle>
+
+<EntryBreadcrumb Items="Breadcrumbs" />
 
 <section class="notifications-page">
     <EntryPageHeading Title="Notifications" Icon="notification">
@@ -125,6 +128,7 @@
 </section>
 
 @code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Notifications", IsCurrent: true)];
     private bool _isLoading = true;
     private bool _isBusy;
     private string? _loadError;

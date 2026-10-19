@@ -34,7 +34,8 @@ public class AuthenticatedApiContractTests : IClassFixture<TestApiFactory>
             services.AddSingleton<ITripReadRepository>(sp => sp.GetRequiredService<FakeTripStore>());
             services.AddSingleton<ITripCommandRepository>(sp => sp.GetRequiredService<FakeTripStore>());
             services.AddSingleton<ITripItemRepository, EmptyTripItemRepository>();
-            services.AddSingleton<IAuditRepository, InMemoryAuditRepository>();
+            services.AddSingleton<InMemoryAuditRepository>();
+            services.AddSingleton<IAuditRepository>(sp => sp.GetRequiredService<InMemoryAuditRepository>());
             services.AddSingleton<ITripAccessResolver>(sp => new FakeOwnerAccessResolver(sp.GetRequiredService<FakeTripStore>().SeedTripId));
         }));
     }
@@ -63,6 +64,47 @@ public class AuthenticatedApiContractTests : IClassFixture<TestApiFactory>
         Assert.Equal(5, trips.PageSize);
         Assert.Single(trips.Trips);
         Assert.Equal(TestUsers.UserA, _factory.Services.GetRequiredService<FakeTripStore>().LastReadOwnerUserId);
+    }
+
+    [Fact]
+    public async Task OwnedScopeCoercesPaginationAndForwardsRepositoryAuditAndCancellation()
+    {
+        var client = CreateAuthenticatedClient();
+        using var cancellation = new CancellationTokenSource();
+
+        using var response = await client.GetAsync("/api/trips?scope=owned&page=0&pageSize=100", cancellation.Token);
+
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<TripListResponse>();
+        Assert.NotNull(result);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(50, result.PageSize);
+
+        var store = _factory.Services.GetRequiredService<FakeTripStore>();
+        Assert.Equal(TripListScope.Owned, store.LastScope);
+        Assert.Equal(TestUsers.UserA, store.LastReadOwnerUserId);
+        Assert.Equal(1, store.LastPage);
+        Assert.Equal(50, store.LastPageSize);
+        Assert.True(store.LastCancellationToken.CanBeCanceled);
+
+        var audit = _factory.Services.GetRequiredService<InMemoryAuditRepository>();
+        Assert.Equal(TestUsers.UserA, audit.LastUserId);
+        Assert.Equal(AuditOperations.TripRead, audit.LastOperation);
+        Assert.Equal(AuditResults.Success, audit.LastResult);
+        Assert.True(audit.LastCancellationToken.CanBeCanceled);
+    }
+
+    [Fact]
+    public async Task InvalidScopeIsRejectedBeforeRepositoryAccess()
+    {
+        var client = CreateAuthenticatedClient();
+        var store = _factory.Services.GetRequiredService<FakeTripStore>();
+        var callsBefore = store.ReadCallCount;
+
+        using var response = await client.GetAsync("/api/trips?scope=unknown");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(callsBefore, store.ReadCallCount);
     }
 
     [Fact]
@@ -114,15 +156,30 @@ public class AuthenticatedApiContractTests : IClassFixture<TestApiFactory>
         public Guid SeedTripId { get; } = Guid.NewGuid();
         public string? LastReadOwnerUserId { get; private set; }
         public string? LastWriteOwnerUserId { get; private set; }
+        public TripListScope? LastScope { get; private set; }
+        public int LastPage { get; private set; }
+        public int LastPageSize { get; private set; }
+        public int ReadCallCount { get; private set; }
+        public CancellationToken LastCancellationToken { get; private set; }
 
         public Task<TripListResponse> GetPageAsync(string ownerUserId, string? callerEmail, int page, int pageSize, CancellationToken cancellationToken)
         {
             LastReadOwnerUserId = ownerUserId;
+            LastPage = page;
+            LastPageSize = pageSize;
+            LastCancellationToken = cancellationToken;
+            ReadCallCount++;
             IReadOnlyList<TripSummary> result = new[]
             {
                 new TripSummary(SeedTripId, "Owner trip", new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 6), DateTimeOffset.UtcNow, 0)
             };
             return Task.FromResult(new TripListResponse(result, page, pageSize, result.Count));
+        }
+
+        public Task<TripListResponse> GetScopedPageAsync(string ownerUserId, string? callerEmail, TripListScope scope, int page, int pageSize, CancellationToken cancellationToken)
+        {
+            LastScope = scope;
+            return GetPageAsync(ownerUserId, callerEmail, page, pageSize, cancellationToken);
         }
 
         public Task<IReadOnlyList<TripSummary>> GetRecentAsync(string ownerUserId, int limit, CancellationToken cancellationToken)
@@ -179,8 +236,19 @@ public class AuthenticatedApiContractTests : IClassFixture<TestApiFactory>
 
     private sealed class InMemoryAuditRepository : IAuditRepository
     {
+        public string? LastUserId { get; private set; }
+        public string? LastOperation { get; private set; }
+        public string? LastResult { get; private set; }
+        public CancellationToken LastCancellationToken { get; private set; }
+
         public Task RecordAsync(string? userId, string operation, string resourceType, string? resourceId, string result, DateTimeOffset occurredAtUtc, CancellationToken cancellationToken)
-            => Task.CompletedTask;
+        {
+            LastUserId = userId;
+            LastOperation = operation;
+            LastResult = result;
+            LastCancellationToken = cancellationToken;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakeOwnerAccessResolver : ITripAccessResolver

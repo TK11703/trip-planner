@@ -35,6 +35,7 @@ public class HomepageBrandingRefreshTests : BunitContext
         // Primary and secondary actions for a visitor.
         Assert.Contains("Sign in to begin", cut.Markup);
         Assert.Contains("See how it works", cut.Markup);
+        Assert.Contains("href=\"MicrosoftIdentity/Account/SignIn\"", cut.Markup);
     }
 
     [Fact]

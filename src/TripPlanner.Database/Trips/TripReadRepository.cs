@@ -9,6 +9,7 @@ namespace TripPlanner.Database.Trips;
 public interface ITripReadRepository
 {
     Task<TripListResponse> GetPageAsync(string ownerUserId, string? callerEmail, int page, int pageSize, CancellationToken cancellationToken);
+    Task<TripListResponse> GetScopedPageAsync(string ownerUserId, string? callerEmail, TripListScope scope, int page, int pageSize, CancellationToken cancellationToken);
     Task<IReadOnlyList<TripSummary>> GetRecentAsync(string ownerUserId, int limit, CancellationToken cancellationToken);
     Task<TripDetail?> GetDetailAsync(string ownerUserId, Guid tripId, CancellationToken cancellationToken);
 }
@@ -28,6 +29,43 @@ public sealed class TripReadRepository : ITripReadRepository
         var rows = (await conn.QueryAsync<TripSummaryPageRow>(new CommandDefinition(query, new { OwnerUserId = ownerUserId, CallerEmail = callerEmail, Limit = pageSize, Offset = offset }, cancellationToken: cancellationToken))).ToArray();
         var total = rows.FirstOrDefault()?.TotalCount ?? 0;
         var trips = rows.Select(r => new TripSummary(r.TripId, r.Name, r.StartDate, r.EndDate, r.UpdatedAtUtc, r.ItemCount, TripAccessLevels.Parse(r.AccessLevel), r.IsOwner, r.Description)).ToArray();
+        return new TripListResponse(trips, page, pageSize, total);
+    }
+
+    public async Task<TripListResponse> GetScopedPageAsync(string ownerUserId, string? callerEmail, TripListScope scope, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        if (scope == TripListScope.Accessible)
+            return await GetPageAsync(ownerUserId, callerEmail, page, pageSize, cancellationToken);
+
+        await using var conn = await _factory.CreateOpenConnectionAsync(cancellationToken);
+        var query = _sql.Get("Queries/Trips/GetScopedTripsPage.sql");
+        var offset = ((long)page - 1L) * pageSize;
+        var rows = (await conn.QueryAsync<ScopedTripSummaryPageRow>(new CommandDefinition(
+            query,
+            new
+            {
+                OwnerUserId = ownerUserId,
+                CallerEmail = callerEmail,
+                Scope = scope == TripListScope.Owned ? "owned" : "shared",
+                Limit = pageSize,
+                Offset = offset
+            },
+            cancellationToken: cancellationToken))).ToArray();
+
+        var total = rows.FirstOrDefault()?.TotalCount ?? 0;
+        var trips = rows
+            .Where(row => row.TripId.HasValue)
+            .Select(row => new TripSummary(
+                row.TripId!.Value,
+                row.Name!,
+                row.StartDate!.Value,
+                row.EndDate!.Value,
+                row.UpdatedAtUtc!.Value,
+                row.ItemCount!.Value,
+                TripAccessLevels.Parse(row.AccessLevel!),
+                row.IsOwner!.Value,
+                row.Description))
+            .ToArray();
         return new TripListResponse(trips, page, pageSize, total);
     }
 
@@ -52,5 +90,6 @@ public sealed class TripReadRepository : ITripReadRepository
 
     private sealed record TripSummaryRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset UpdatedAtUtc, int ItemCount);
     private sealed record TripSummaryPageRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset UpdatedAtUtc, int ItemCount, string AccessLevel, bool IsOwner, int TotalCount);
+    private sealed record ScopedTripSummaryPageRow(Guid? TripId, string? Name, string? Description, DateOnly? StartDate, DateOnly? EndDate, DateTimeOffset? UpdatedAtUtc, int? ItemCount, string? AccessLevel, bool? IsOwner, int TotalCount);
     private sealed record TripDetailRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
 }

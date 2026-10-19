@@ -1,105 +1,298 @@
+@rendermode InteractiveServer
+@implements IAsyncDisposable
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
+@using TripPlanner.Web.Features.Authentication
+@using TripPlanner.Web.Features.EntryPages
 @inject INotificationApiClient NotificationApi
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject IServiceProvider Services
 
-<nav class="navbar navbar-modern border-bottom sticky-top" aria-label="Primary navigation">
-    <div class="container navbar-3col">
-        <div class="navbar-3col-start">
+<aside @ref="_root" class="@RootClass" aria-label="Application navigation">
+    <button @ref="_opener"
+            class="sidebar-toggle"
+            type="button"
+            aria-label="@ToggleLabel"
+            aria-controls="sidebar-content"
+            aria-expanded="@(IsNavigationOpen ? "true" : "false")"
+            @onclick="ToggleNavigation">
+        <span aria-hidden="true" class="sidebar-toggle-icon">☰</span>
+        <span class="visually-hidden">@ToggleLabel</span>
+    </button>
+
+    <div id="sidebar-content" @ref="_content" class="sidebar-content"
+         role="@(_isNarrow && _drawerOpen ? "dialog" : null)"
+         aria-modal="@(_isNarrow && _drawerOpen ? "true" : null)"
+         aria-label="@(_isNarrow && _drawerOpen ? "Main navigation" : null)">
+        <div class="sidebar-brand">
             <BrandMark />
+            <button @ref="_closeButton"
+                    class="sidebar-close"
+                    type="button"
+                    aria-label="Close navigation"
+                    @onclick="CloseDrawer">
+                <span aria-hidden="true">×</span>
+            </button>
         </div>
-        <ul class="navbar-nav navbar-3col-center flex-row">
-            <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+
+        <nav class="sidebar-nav" aria-label="Primary navigation">
             <AuthorizeView>
-                <Authorized>
-                    <li class="nav-item"><a class="nav-link" href="/trips">Trips</a></li>
-                </Authorized>
-            </AuthorizeView>
-            <li class="nav-item"><a class="nav-link" href="/faq">FAQ</a></li>
-            <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
-        </ul>
-        <div class="navbar-3col-end">
-            <AuthorizeView>
-                <Authorized>
-                    <div class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle account-menu-toggle d-flex align-items-center gap-2 position-relative"
-                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="account-avatar" aria-hidden="true">@AvatarInitial(context.User)</span>
-                            <span class="account-name">@DisplayLabel(context.User)</span>
-                            @if (_unreadCount > 0)
-                            {
-                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                                    <span class="visually-hidden">Unread notifications</span>
-                                </span>
-                            }
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
-                            <li><a class="dropdown-item" href="/favorites">Favorites</a></li>
-                            <li><a class="dropdown-item" href="/inbox/drafts">Inbox</a></li>
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center justify-content-between gap-3" href="/notifications">
-                                    <span>Notifications</span>
-                                    @if (_unreadCount > 0)
-                                    {
-                                        <span class="notification-badge" aria-label="@($"{_unreadCount} unread notifications")">@DisplayCount</span>
-                                    }
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider" /></li>
-                            <li><a class="dropdown-item" href="MicrosoftIdentity/Account/SignOut">Sign out</a></li>
-                        </ul>
+                <Authorized Context="auth">
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Trips</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="sidebar-link sidebar-primary-link" href="@EntryPageUrls.TripCreate("/trips")">New Trip</a></li>
+                        <li><a class="@LinkClass("/trips", RouteFamily.Trips)" href="/trips" aria-current="@AriaCurrent(RouteFamily.Trips)">Trips</a></li>
+                        <li><a class="@LinkClass("/shared", RouteFamily.Shared)" href="/shared" aria-current="@AriaCurrent(RouteFamily.Shared)">Shared</a></li>
+                        <li><a class="@LinkClass("/favorites", RouteFamily.Favorites)" href="/favorites" aria-current="@AriaCurrent(RouteFamily.Favorites)">Favorites</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Account</h2>
+                    <div class="sidebar-identity">
+                        <span class="account-avatar" aria-hidden="true">@AvatarInitial(auth.User)</span>
+                        <span class="account-name">@DisplayLabel(auth.User)</span>
                     </div>
+                    <ul class="sidebar-links">
+                        <li><a class="@LinkClass("/profile", RouteFamily.Profile)" href="/profile" aria-current="@AriaCurrent(RouteFamily.Profile)">Profile</a></li>
+                        <li><a class="@LinkClass("/inbox/drafts", RouteFamily.Inbox)" href="/inbox/drafts" aria-current="@AriaCurrent(RouteFamily.Inbox)">Inbox</a></li>
+                        <li>
+                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)">
+                                <span>Notifications</span>
+                                @if (_unreadCount > 0)
+                                {
+                                    <span class="notification-badge" aria-label="@($"{DisplayCount} unread notifications")">@DisplayCount</span>
+                                }
+                            </a>
+                        </li>
+                        <li><a class="sidebar-link" href="MicrosoftIdentity/Account/SignOut">Sign out</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Help</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="@LinkClass("/faq", RouteFamily.Faq)" href="/faq" aria-current="@AriaCurrent(RouteFamily.Faq)">FAQ</a></li>
+                        <li><a class="@LinkClass("/about", RouteFamily.About)" href="/about" aria-current="@AriaCurrent(RouteFamily.About)">About</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group sidebar-appearance">
+                    <h2 class="sidebar-group-title">Appearance</h2>
+                    <ThemeSelector />
+                </div>
                 </Authorized>
                 <NotAuthorized>
-                    <a class="btn btn-primary" href="MicrosoftIdentity/Account/SignIn">Sign in</a>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Explore</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="@LinkClass("/", RouteFamily.Home)" href="/" aria-current="@AriaCurrent(RouteFamily.Home)">Home</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Account</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="sidebar-link" href="MicrosoftIdentity/Account/SignIn">Sign in</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Help</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="@LinkClass("/faq", RouteFamily.Faq)" href="/faq" aria-current="@AriaCurrent(RouteFamily.Faq)">FAQ</a></li>
+                        <li><a class="@LinkClass("/about", RouteFamily.About)" href="/about" aria-current="@AriaCurrent(RouteFamily.About)">About</a></li>
+                    </ul>
+                </div>
                 </NotAuthorized>
             </AuthorizeView>
-        </div>
+        </nav>
     </div>
-</nav>
+
+    @if (_isNarrow && _drawerOpen)
+    {
+        <button class="sidebar-backdrop" type="button" aria-label="Close navigation" @onclick="CloseDrawer"></button>
+    }
+</aside>
 
 @code {
+    private ElementReference _root;
+    private ElementReference _content;
+    private ElementReference _opener;
+    private ElementReference _closeButton;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<NavMenu>? _selfReference;
+    private string _currentPath = "/";
+    private string? _accountKey;
     private int _unreadCount;
-
-    [CascadingParameter]
-    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    private bool _isExpanded = true;
+    private bool _isNarrow;
+    private bool _drawerOpen;
+    private bool _interactiveReady;
+    private bool _disposed;
+    private bool? _lastModalOpen;
 
     private string DisplayCount => _unreadCount > 99 ? "99+" : _unreadCount.ToString();
+    private bool IsNavigationOpen => _isNarrow ? _drawerOpen : _isExpanded;
+    private string ToggleLabel => _isNarrow
+        ? (_drawerOpen ? "Close navigation" : "Open navigation")
+        : (_isExpanded ? "Collapse navigation" : "Expand navigation");
+    private string RootClass => $"sidebar-shell{(_isExpanded ? " sidebar-expanded" : " sidebar-collapsed")}{(_drawerOpen ? " sidebar-drawer-open" : string.Empty)}{(_interactiveReady ? " sidebar-responsive-ready" : string.Empty)}{(_isNarrow ? " sidebar-narrow" : string.Empty)}";
 
     protected override async Task OnInitializedAsync()
     {
-        // Only signed-in users have notifications. Skipping the call for anonymous visitors avoids
-        // triggering an interactive sign-in/consent challenge (MSAL) during the first, unauthenticated
-        // page load, which would otherwise surface as a MicrosoftIdentityWebChallengeUserException.
-        if (AuthenticationStateTask is null)
+        _currentPath = new Uri(Navigation.Uri).AbsolutePath;
+        Navigation.LocationChanged += OnLocationChanged;
+        AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        await RefreshUnreadCountAsync(await AuthenticationStateProvider.GetAuthenticationStateAsync());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            return;
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/sidebarNavigation.js");
+                _selfReference = DotNetObjectReference.Create(this);
+                await _module.InvokeVoidAsync("initialize", _root, _content, _opener, _closeButton, _selfReference);
+                _interactiveReady = true;
+                await InvokeAsync(StateHasChanged);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page may have navigated away while the interactive circuit was attaching.
+            }
         }
 
-        var authState = await AuthenticationStateTask;
-        if (authState.User.Identity?.IsAuthenticated != true)
+        if (_module is null) return;
+        var modalOpen = _isNarrow && _drawerOpen;
+        if (_lastModalOpen == modalOpen) return;
+        _lastModalOpen = modalOpen;
+        await _module.InvokeVoidAsync("setOpen", modalOpen, true);
+    }
+
+    private Task ToggleNavigation()
+    {
+        if (_isNarrow) _drawerOpen = !_drawerOpen;
+        else _isExpanded = !_isExpanded;
+        return Task.CompletedTask;
+    }
+
+    private Task CloseDrawer()
+    {
+        _drawerOpen = false;
+        return Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public async Task OnEscape()
+    {
+        await CloseDrawer();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnViewportChanged(bool isNarrow)
+    {
+        _isNarrow = isNarrow;
+        _drawerOpen = false;
+        _isExpanded = true;
+        _lastModalOpen = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnDestinationSelected()
+    {
+        _drawerOpen = false;
+        _lastModalOpen = false;
+        await InvokeAsync(StateHasChanged);
+        if (_module is not null)
+            await _module.InvokeVoidAsync("setOpen", false, false);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = OnBrowserLocationChanged(new Uri(args.Location).AbsolutePath);
+    }
+
+    [JSInvokable]
+    public Task OnBrowserLocationChanged(string path)
+    {
+        return InvokeAsync(() =>
         {
+            _currentPath = path;
+            StateHasChanged();
+        });
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> stateTask)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            var state = await stateTask;
+            await RefreshUnreadCountAsync(state);
+            StateHasChanged();
+        });
+    }
+
+    private async Task RefreshUnreadCountAsync(AuthenticationState state)
+    {
+        var user = state.User;
+        var accountKey = user.Identity?.IsAuthenticated == true
+            ? user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? user.FindFirst("oid")?.Value
+                ?? user.Identity.Name
+            : null;
+
+        if (string.Equals(accountKey, _accountKey, StringComparison.Ordinal))
             return;
-        }
+
+        _accountKey = accountKey;
+        _unreadCount = 0;
+        if (accountKey is null) return;
 
         try
         {
-            _unreadCount = await NotificationApi.GetUnreadCountAsync();
+            var result = await NotificationApi.GetUnreadCountAsync();
+            if (string.Equals(_accountKey, accountKey, StringComparison.Ordinal))
+                _unreadCount = Math.Max(0, result);
         }
-        catch
+        catch (Exception exception) when (
+            exception is HttpRequestException
+            or OperationCanceledException
+            || Services.GetService<IApiChallengeHandler>()?.TryHandle(exception) == true)
         {
-            // Never let a notification-count failure (including a token/consent challenge) break the
-            // navigation bar; simply show no badge.
             _unreadCount = 0;
         }
     }
 
+    private string? AriaCurrent(RouteFamily family) => IsCurrent(family) ? "page" : null;
+
+    private string LinkClass(string href, RouteFamily family)
+        => $"sidebar-link{(IsCurrent(family) ? " active" : string.Empty)}";
+
+    private bool IsCurrent(RouteFamily family)
+    {
+        var path = _currentPath.TrimEnd('/');
+        if (path.Length == 0) path = "/";
+        return family switch
+        {
+            RouteFamily.Home => path == "/",
+            RouteFamily.Trips => path == "/trips" || path.StartsWith("/trips/", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Shared => path.Equals("/shared", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Favorites => path.Equals("/favorites", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/favorites/", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Profile => path.Equals("/profile", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Inbox => path.Equals("/inbox/drafts", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/inbox/drafts/", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Notifications => path.Equals("/notifications", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.Faq => path.Equals("/faq", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.About => path.Equals("/about", StringComparison.OrdinalIgnoreCase),
+            _ => false
+        };
+    }
+
     private static string DisplayLabel(ClaimsPrincipal user)
-        => FirstNonEmpty(
-            user.FindFirst("name")?.Value,
-            user.FindFirst("preferred_username")?.Value,
-            user.FindFirst(ClaimTypes.Email)?.Value,
-            user.Identity?.Name) ?? "Account";
+        => FirstNonEmpty(user.FindFirst("name")?.Value, user.FindFirst("preferred_username")?.Value,
+            user.FindFirst(ClaimTypes.Email)?.Value, user.Identity?.Name) ?? "Account";
 
     private static string AvatarInitial(ClaimsPrincipal user)
     {
@@ -108,5 +301,28 @@
     }
 
     private static string? FirstNonEmpty(params string?[] values)
-        => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim();
+        => values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        Navigation.LocationChanged -= OnLocationChanged;
+        AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        _selfReference?.Dispose();
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.InvokeVoidAsync("dispose");
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Circuit shutdown already released the browser resources.
+            }
+        }
+    }
+
+    private enum RouteFamily { Home, Trips, Shared, Favorites, Profile, Inbox, Notifications, Faq, About }
 }

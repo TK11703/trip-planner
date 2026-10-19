@@ -1,0 +1,79 @@
+@page "/shared"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inherits ApiComponentBase
+@inject ITripApiClient TripApi
+@using TripPlanner.Web.Features.EntryPages
+
+<PageTitle>Shared trips</PageTitle>
+
+<EntryBreadcrumb Items="Breadcrumbs" />
+
+<EntryPageHeading Title="Shared trips" Context="Trips other travelers have shared with you." Icon="share" />
+
+@if (_isLoading)
+{
+    <div class="text-secondary" role="status">Loading shared trips...</div>
+}
+else if (_error is not null)
+{
+    <PublicContentFallback Title="We couldn't load shared trips right now." Detail="@_error" />
+}
+else if (_response.TotalCount == 0)
+{
+    <p class="text-secondary">No trips have been shared with you yet.</p>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        @foreach (var trip in _response.Trips)
+        {
+            <div class="col-md-6 col-lg-4">
+                <TripCard Trip="trip" ShowAccess="true" ReturnUrl="@OriginHref" />
+            </div>
+        }
+    </div>
+
+    <nav aria-label="Shared trips pages" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="text-secondary small">Page @_response.Page of @TotalPages (@_response.TotalCount shared trips)</div>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary @(_response.Page <= 1 ? "disabled" : null)"
+               aria-disabled="@(_response.Page <= 1 ? "true" : "false")"
+               href="@EntryPageUrls.SharedList(Math.Max(1, _response.Page - 1), _response.PageSize)">Previous</a>
+            <a class="btn btn-outline-secondary @(_response.Page >= TotalPages ? "disabled" : null)"
+               aria-disabled="@(_response.Page >= TotalPages ? "true" : "false")"
+               href="@EntryPageUrls.SharedList(Math.Min(TotalPages, _response.Page + 1), _response.PageSize)">Next</a>
+        </div>
+    </nav>
+}
+
+@code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Shared", IsCurrent: true)];
+    private const int DefaultPageSize = 12;
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? RequestedPage { get; set; }
+
+    [SupplyParameterFromQuery(Name = "pageSize")]
+    public int? RequestedPageSize { get; set; }
+
+    private int Page => Math.Clamp(RequestedPage ?? 1, 1, 100000);
+    private int PageSize => Math.Clamp(RequestedPageSize ?? DefaultPageSize, 1, 50);
+    private string OriginHref => EntryPageUrls.SharedList(Page, PageSize);
+    private bool _isLoading = true;
+    private string? _error;
+    private TripListResponse _response = new(Array.Empty<TripSummary>(), 1, DefaultPageSize, 0);
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(_response.TotalCount / (double)_response.PageSize));
+
+    protected override async Task OnParametersSetAsync() => await LoadPageAsync(Page);
+
+    private async Task LoadPageAsync(int page)
+    {
+        _isLoading = true;
+        _error = null;
+        await CallApiAsync(
+            async () => _response = await TripApi.GetSharedTripsAsync(page, PageSize),
+            message => _error = message);
+        _isLoading = false;
+    }
+}

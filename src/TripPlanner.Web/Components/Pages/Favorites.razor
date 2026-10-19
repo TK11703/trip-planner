@@ -12,6 +12,8 @@
 
 <PageTitle>Favorites</PageTitle>
 
+<EntryBreadcrumb Items="Breadcrumbs" />
+
 <section class="favorites-page">
     <EntryPageHeading Title="Favorites" Context="Places you want to remember for a future trip." Icon="favorite" />
 
@@ -204,6 +206,7 @@
 </section>
 
 @code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Favorites", IsCurrent: true)];
     private IReadOnlyList<FavoriteDestinationDto> _favorites = Array.Empty<FavoriteDestinationDto>();
     private int _totalFavorites;
     private bool _isLoading = true;

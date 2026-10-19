@@ -2,10 +2,13 @@
 @attribute [Authorize]
 @rendermode InteractiveServer
 @using TripPlanner.Contracts.EmailIngestion
+@using TripPlanner.Web.Features.EntryPages
 @using TripPlanner.Web.Features.InboxHistory
 @inject IInboxHistoryApiClient InboxHistoryApi
 
 <PageTitle>Inbox history</PageTitle>
+
+<EntryBreadcrumb Items="Breadcrumbs" />
 
 <section class="inbox-history-page">
     <EntryPageHeading Title="Inbox history" Icon="inbox">
@@ -69,6 +72,7 @@
 </section>
 
 @code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Inbox", "/inbox/drafts"), new("History", IsCurrent: true)];
     private bool _isLoading = true;
     private bool _isBusy;
     private string? _loadError;

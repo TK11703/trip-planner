@@ -9,7 +9,7 @@
 
 <EntryBreadcrumb Items="Breadcrumbs" />
 
-<EntryPageHeading Title="Trips" Context="Keep your upcoming and shared travel plans organized in one place — trips you own and trips shared with you." Icon="trip">
+<EntryPageHeading Title="Trips" Context="Keep the travel plans you own organized in one place." Icon="trip">
     <Actions>
         <a class="btn btn-primary" href="@EntryPageUrls.TripCreate(OriginHref)">New trip</a>
     </Actions>
@@ -43,8 +43,8 @@ else
             Page @_response.Page of @TotalPages (@_response.TotalCount trips)
         </div>
         <div class="btn-group">
-            <a class="btn btn-outline-secondary @(_response.Page <= 1 ? "disabled" : null)" aria-disabled="@(_response.Page <= 1)" href="@EntryPageUrls.TripsList(Math.Max(1, _response.Page - 1), _response.PageSize)">Previous</a>
-            <a class="btn btn-outline-secondary @(_response.Page >= TotalPages ? "disabled" : null)" aria-disabled="@(_response.Page >= TotalPages)" href="@EntryPageUrls.TripsList(Math.Min(TotalPages, _response.Page + 1), _response.PageSize)">Next</a>
+            <a class="btn btn-outline-secondary @(_response.Page <= 1 ? "disabled" : null)" aria-disabled="@(_response.Page <= 1 ? "true" : "false")" href="@EntryPageUrls.TripsList(Math.Max(1, _response.Page - 1), _response.PageSize)">Previous</a>
+            <a class="btn btn-outline-secondary @(_response.Page >= TotalPages ? "disabled" : null)" aria-disabled="@(_response.Page >= TotalPages ? "true" : "false")" href="@EntryPageUrls.TripsList(Math.Min(TotalPages, _response.Page + 1), _response.PageSize)">Next</a>
         </div>
     </nav>
 
@@ -78,7 +78,7 @@ else
         _error = null;
 
         await CallApiAsync(
-            async () => _response = await TripApi.GetTripsAsync(page, PageSize),
+            async () => _response = await TripApi.GetOwnedTripsAsync(page, PageSize),
             message => _error = message);
 
         _isLoading = false;

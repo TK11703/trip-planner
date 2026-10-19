@@ -6,11 +6,14 @@
 @using System.ComponentModel.DataAnnotations
 @using TripPlanner.Contracts.Profile
 @using TripPlanner.Contracts.TripItems
+@using TripPlanner.Web.Features.EntryPages
 @using TripPlanner.Web.Features.Timezones
 @inject IProfileApiClient ProfileApi
 @inject TripPlanner.Web.Features.Maps.IMapPreferenceProvider MapPreference
 
 <PageTitle>Profile</PageTitle>
+
+<EntryBreadcrumb Items="Breadcrumbs" />
 
 <section class="profile-page">
 <EntryPageHeading Title="Profile" Icon="profile" />
@@ -123,6 +126,7 @@ else if (_model is not null)
 </section>
 
 @code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Profile", IsCurrent: true)];
     private bool _isLoading = true;
     private bool _isSaving;
     private bool _isComplete;

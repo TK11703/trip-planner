@@ -19,6 +19,28 @@ public sealed class FavoritesPageTests : BunitContext
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Index_ShowsHomeAndFavoritesBreadcrumbBeforePageContent(bool hasFavorite)
+    {
+        if (hasFavorite)
+        {
+            Services.AddSingleton<IFavoriteDestinationApiClient>(
+                new RecordingFavoriteDestinationApiClient([Favorite("Museum Island", "Berlin", "Berlin", "Germany", null)]));
+        }
+
+        var cut = Render<FavoritesPage>();
+        var breadcrumb = cut.Find("nav[aria-label='Breadcrumb']");
+
+        Assert.Equal(["Home", "Favorites"],
+            breadcrumb.QuerySelectorAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
+        Assert.Equal("/", breadcrumb.QuerySelector("a")?.GetAttribute("href"));
+        Assert.Equal("Favorites", breadcrumb.QuerySelector("[aria-current='page']")?.TextContent.Trim());
+        Assert.Null(breadcrumb.PreviousElementSibling);
+        Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.favorites-page"));
+    }
+
     [Fact]
     public void EmptyList_ShowsActionToAddFirstFavorite()
     {

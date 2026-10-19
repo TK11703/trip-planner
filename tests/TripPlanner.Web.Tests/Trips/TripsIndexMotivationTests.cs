@@ -40,8 +40,8 @@ public class TripsIndexMotivationTests : BunitContext
             Assert.Equal("New trip", createLink.TextContent);
             Assert.Equal("/trips/new?returnUrl=%2Ftrips", createLink.GetAttribute("href"));
             Assert.Contains("organized", cut.Markup, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("trips you own", cut.Markup, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("shared with you", cut.Markup, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("travel plans you own", cut.Markup, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("shared with you", cut.Markup, StringComparison.OrdinalIgnoreCase);
         });
     }
 

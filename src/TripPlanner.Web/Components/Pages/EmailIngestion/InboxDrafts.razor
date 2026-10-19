@@ -10,6 +10,8 @@
 
 <PageTitle>Review parsed items</PageTitle>
 
+<EntryBreadcrumb Items="Breadcrumbs" />
+
 <section class="inbox-drafts-page">
     <EntryPageHeading Title="Review parsed items" Icon="inbox">
         <Actions>
@@ -187,6 +189,7 @@
 </section>
 
 @code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Inbox", IsCurrent: true)];
     private bool _isLoading = true;
     private bool _isBusy;
     private string? _loadError;

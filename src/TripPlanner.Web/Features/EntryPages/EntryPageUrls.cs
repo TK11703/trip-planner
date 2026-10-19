@@ -54,6 +54,9 @@ public static partial class EntryPageUrls
     public static string TripsList(int page = 1, int pageSize = 12)
         => page <= 1 && pageSize == 12 ? Trips : $"{Trips}?page={Math.Clamp(page, 1, 100000)}&pageSize={Math.Clamp(pageSize, 1, 100)}";
 
+    public static string SharedList(int page = 1, int pageSize = 12)
+        => page <= 1 && pageSize == 12 ? "/shared" : $"/shared?page={Math.Clamp(page, 1, 100000)}&pageSize={Math.Clamp(pageSize, 1, 100)}";
+
     public static string TripDetails(Guid tripId, string? view = null, DateOnly? date = null, string? fragment = null, string? tab = null)
     {
         var query = new List<string>();
@@ -87,7 +90,7 @@ public static partial class EntryPageUrls
         var parsed = ParseQuery(queryText);
         if (parsed is null) return fallback;
         var allowed = new List<string>();
-        if (canonicalPath == Trips)
+        if (canonicalPath is Trips or "/shared")
         {
             if (!CopyPositiveInt(parsed, "page", allowed, 1, 100000) || !CopyPositiveInt(parsed, "pageSize", allowed, 12, 100)) return fallback;
             if (parsed.Keys.Any(key => key is not ("page" or "pageSize"))) return fallback;
@@ -151,12 +154,29 @@ public static partial class EntryPageUrls
     }
 
     private static string? CanonicalPath(string path)
-        => path is "/" or "/trips" or "/favorites" or "/inbox/drafts" || TripDetailPathRegex().IsMatch(path)
+        => path is "/" or "/trips" or "/shared" or "/favorites" or "/inbox/drafts" || TripDetailPathRegex().IsMatch(path)
             ? path
             : null;
 
     private static bool IsSafeFallback(string value)
-        => value is "/" or "/trips" or "/favorites" or "/inbox/drafts" || TripDetailPathRegex().IsMatch(value);
+    {
+        if (value is "/" or "/trips" or "/favorites" or "/inbox/drafts" || TripDetailPathRegex().IsMatch(value))
+            return true;
+        if (!value.StartsWith("/shared", StringComparison.Ordinal) || value.Contains('#'))
+            return false;
+
+        var queryAt = value.IndexOf('?');
+        var path = queryAt < 0 ? value : value[..queryAt];
+        if (path != "/shared") return false;
+        var parsed = ParseQuery(queryAt < 0 ? string.Empty : value[(queryAt + 1)..]);
+        if (parsed is null || parsed.Keys.Any(key => key is not ("page" or "pageSize"))) return false;
+        var allowed = new List<string>();
+        if (!CopyPositiveInt(parsed, "page", allowed, 1, 100000)
+            || !CopyPositiveInt(parsed, "pageSize", allowed, 12, 100))
+            return false;
+        var canonical = allowed.Count == 0 ? "/shared" : $"/shared?{string.Join('&', allowed)}";
+        return string.Equals(value, canonical, StringComparison.Ordinal);
+    }
 
     private static bool CopyPositiveInt(Dictionary<string, string> query, string key, List<string> target, int defaultValue, int maximum)
     {

@@ -30,14 +30,33 @@ public sealed class StubTripApiClient : ITripApiClient
     /// When set, <see cref="GetDetailAsync"/> throws it instead of returning a trip.
     /// </summary>
     public Exception? DetailFailure { get; set; }
+    public Exception? TripListFailure { get; set; }
+    public TripListResponse? TripListResponseOverride { get; set; }
+    public Func<int, int, CancellationToken, Task<TripListResponse>>? TripListHandler { get; set; }
 
     public Func<Task>? LegMutation { get; set; }
     public Func<Task>? ItemMutation { get; set; }
     public Func<Task<CreateTripResponse>>? TripMutation { get; set; }
     public int MapRequestCount { get; private set; }
+    public int OwnedRequestCount { get; private set; }
+    public int SharedRequestCount { get; private set; }
     public TripMapResponse MapResponse { get; set; } = new(Array.Empty<TripMapLocation>());
 
-    public Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default) => Task.FromResult(new TripListResponse(_recent, page, pageSize, _recent.Count));
+    public Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+        => TripListHandler?.Invoke(page, pageSize, ct)
+            ?? (TripListFailure is not null
+                ? Task.FromException<TripListResponse>(TripListFailure)
+                : Task.FromResult(TripListResponseOverride ?? new TripListResponse(_recent, page, pageSize, _recent.Count)));
+    public Task<TripListResponse> GetOwnedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+    {
+        OwnedRequestCount++;
+        return GetTripsAsync(page, pageSize, ct);
+    }
+    public Task<TripListResponse> GetSharedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+    {
+        SharedRequestCount++;
+        return GetTripsAsync(page, pageSize, ct);
+    }
     public Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default) => RecentFailure is null
         ? Task.FromResult(_recent)
         : Task.FromException<IReadOnlyList<TripSummary>>(RecentFailure);

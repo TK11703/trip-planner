@@ -44,6 +44,11 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
+            Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
+            Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
+            Assert.Equal("Inbox", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
+            Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
+            Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.inbox-drafts-page"));
             Assert.Equal("Review parsed items", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));
@@ -98,6 +103,7 @@ public class InboxReviewPageTests : BunitContext
         cut.FindAll("button").Single(b => b.TextContent.Contains("Discard", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() => Assert.Contains("No items are waiting for review", cut.Markup, StringComparison.Ordinal));
+        Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Single(client.Discarded);
     }
 
@@ -819,6 +825,11 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
+            Assert.Equal(["Home", "Inbox", "History"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
+            Assert.Equal(["/", "/inbox/drafts"], cut.FindAll(".entry-breadcrumb a").Select(link => link.GetAttribute("href")));
+            Assert.Equal("History", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
+            Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
+            Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.inbox-history-page"));
             Assert.Equal("Inbox history", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));

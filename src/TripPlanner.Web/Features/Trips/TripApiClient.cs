@@ -10,6 +10,10 @@ namespace TripPlanner.Web.Features.Trips;
 public interface ITripApiClient
 {
     Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default);
+    Task<TripListResponse> GetOwnedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+        => GetTripsAsync(page, pageSize, ct);
+    Task<TripListResponse> GetSharedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+        => GetTripsAsync(page, pageSize, ct);
     Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default);
     Task<TripDetail?> GetDetailAsync(Guid tripId, CancellationToken ct = default);
     Task<CreateTripResponse> CreateAsync(CreateTripRequest request, CancellationToken ct = default);
@@ -46,6 +50,19 @@ public sealed class TripApiClient : ITripApiClient
     public async Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
     {
         var result = await _http.GetFromJsonAsync<TripListResponse>($"/api/trips?page={page}&pageSize={pageSize}", ct);
+        return result ?? new TripListResponse(Array.Empty<TripSummary>(), page, pageSize, 0);
+    }
+
+    public Task<TripListResponse> GetOwnedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+        => GetScopedTripsAsync("owned", page, pageSize, ct);
+
+    public Task<TripListResponse> GetSharedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
+        => GetScopedTripsAsync("shared", page, pageSize, ct);
+
+    private async Task<TripListResponse> GetScopedTripsAsync(string scope, int page, int pageSize, CancellationToken ct)
+    {
+        var result = await _http.GetFromJsonAsync<TripListResponse>(
+            $"/api/trips?scope={scope}&page={page}&pageSize={pageSize}", ct);
         return result ?? new TripListResponse(Array.Empty<TripSummary>(), page, pageSize, 0);
     }
 

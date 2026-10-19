@@ -75,6 +75,11 @@ public class NotificationsPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
+            Assert.Equal(["Home", "Notifications"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
+            Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
+            Assert.Equal("Notifications", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
+            Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
+            Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.notifications-page"));
             Assert.Equal("Notifications", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));

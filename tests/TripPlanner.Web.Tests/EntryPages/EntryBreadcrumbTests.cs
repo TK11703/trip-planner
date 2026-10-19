@@ -27,4 +27,26 @@ public sealed class EntryBreadcrumbTests : BunitContext
         Assert.Equal("Edit item", current[0].TextContent.Trim());
         Assert.Null(current[0].QuerySelector("a"));
     }
+
+    [Fact]
+    public void EntryPageBreadcrumbRemainsFirstBeforeLoadingOrPageContent()
+    {
+        var cut = Render<EntryPageShell>(parameters => parameters
+            .Add(component => component.Title, "Edit trip")
+            .Add(component => component.Breadcrumbs, new[]
+            {
+                new BreadcrumbItem("Home", "/"),
+                new BreadcrumbItem("Trips", "/trips?page=2&pageSize=24"),
+                new BreadcrumbItem("Edit trip", IsCurrent: true)
+            })
+            .Add(component => component.LoadState, EntryPageShell.EntryLoadState.Loading));
+
+        var breadcrumbPosition = cut.Markup.IndexOf("nav", StringComparison.Ordinal);
+        var loadingPosition = cut.Markup.IndexOf("role=\"status\"", StringComparison.Ordinal);
+
+        Assert.True(breadcrumbPosition >= 0);
+        Assert.True(loadingPosition > breadcrumbPosition);
+        Assert.Contains("href=\"/trips?page=2&amp;pageSize=24\"", cut.Markup);
+        Assert.Single(cut.FindAll("[aria-current='page']"));
+    }
 }
