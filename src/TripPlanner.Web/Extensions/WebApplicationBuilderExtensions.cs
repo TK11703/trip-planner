@@ -63,6 +63,8 @@ public static class WebApplicationBuilderExtensions
         })
         .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
 
+        builder.Services.AddScoped<NotificationCountState>();
+
         builder.Services.AddHttpClient<IFavoriteDestinationApiClient, FavoriteDestinationApiClient>(client =>
         {
             client.BaseAddress = new Uri("https+http://api");

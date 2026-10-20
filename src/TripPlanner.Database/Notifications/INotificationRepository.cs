@@ -45,12 +45,14 @@ public sealed record NotificationPreferenceRecord(
 public interface INotificationRepository
 {
     Task<int> GetUnreadCountAsync(string recipientUserId, CancellationToken ct = default);
+    Task<int> GetTotalCountAsync(string recipientUserId, CancellationToken ct = default);
     Task<IReadOnlyList<NotificationRecord>> GetListAsync(string recipientUserId, int limit, CancellationToken ct = default);
     Task<NotificationRecord?> GetAsync(string recipientUserId, Guid notificationId, CancellationToken ct = default);
     Task<NotificationRecord?> CreateAsync(NewNotification notification, DateTimeOffset nowUtc, CancellationToken ct = default);
     Task<DateTimeOffset?> MarkReadAsync(string recipientUserId, Guid notificationId, DateTimeOffset nowUtc, CancellationToken ct = default);
     Task<int> MarkAllReadAsync(string recipientUserId, DateTimeOffset nowUtc, CancellationToken ct = default);
     Task<bool> DeleteAsync(string recipientUserId, Guid notificationId, DateTimeOffset nowUtc, CancellationToken ct = default);
+    Task<int> DeleteAllAsync(string recipientUserId, DateTimeOffset nowUtc, CancellationToken ct = default);
     Task<NotificationRecord?> CompleteAsync(string recipientUserId, Guid notificationId, string completedByUserId, string? completedByDisplayName, DateTimeOffset nowUtc, CancellationToken ct = default);
 
     Task<IReadOnlyList<NotificationPreferenceRecord>> GetPreferencesAsync(string userId, CancellationToken ct = default);

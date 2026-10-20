@@ -1,4 +1,5 @@
 using TripPlanner.Web.Features.EntryPages;
+using TripPlanner.Contracts.Trips;
 
 namespace TripPlanner.Web.Tests.EntryPages;
 
@@ -15,6 +16,22 @@ public sealed class EntryPageUrlsTests
         var encoded = url[(url.IndexOf("returnUrl=", StringComparison.Ordinal) + "returnUrl=".Length)..];
         Assert.DoesNotContain("&returnUrl=", encoded, StringComparison.Ordinal);
         Assert.Equal(origin, Uri.UnescapeDataString(encoded));
+    }
+
+    [Fact]
+    public void TripsList_PreservesSearchScopeDateRangeAndPagination()
+    {
+        var url = EntryPageUrls.TripsList(
+            2,
+            24,
+            "Kyoto & Osaka",
+            new DateOnly(2026, 4, 1),
+            new DateOnly(2026, 4, 30),
+            TripListScope.Shared);
+
+        Assert.Equal("/trips?page=2&pageSize=24&q=Kyoto%20%26%20Osaka&from=2026-04-01&to=2026-04-30&scope=shared", url);
+        Assert.Equal(url, EntryPageUrls.NormalizeReturnUrl(url));
+        Assert.Equal("/trips", EntryPageUrls.TripsList());
     }
 
     [Theory]
@@ -41,6 +58,10 @@ public sealed class EntryPageUrlsTests
     [InlineData("/trips/8a5c40a8-4901-4f02-b248-947b791ed965?tab=overview&tab=details")]
     [InlineData("/favorites?q=%ZZ")]
     [InlineData("/trips?unknown=x")]
+    [InlineData("/trips?scope=admin")]
+    [InlineData("/trips?from=2026-02-02&to=2026-02-01")]
+    [InlineData("/trips?q=first&q=second")]
+    [InlineData("/trips?from=04-01-2026")]
     [InlineData("/trips/new?returnUrl=%2Ftrips")]
     [InlineData("/trips/8a5c40a8-4901-4f02-b248-947b791ed965#%2f%2fevil")]
     public void NormalizeReturnUrl_RejectsUnsafeOrNonAllowlistedValues(string candidate)

@@ -2,129 +2,150 @@
 @attribute [Authorize]
 @rendermode InteractiveServer
 @using TripPlanner.Web.Features.EntryPages
+@using TripPlanner.Web.Features.Notifications
 @inject INotificationApiClient NotificationApi
+@inject NotificationCountState CountState
+@inject ILogger<NotificationsIndex> Logger
 
 <PageTitle>Notifications</PageTitle>
 
-<EntryBreadcrumb Items="Breadcrumbs" />
-
 <section class="notifications-page">
-    <EntryPageHeading Title="Notifications" Icon="notification">
-        <Actions>
-            <button type="button" class="btn btn-outline-secondary btn-sm" title="Refresh notifications" @onclick="LoadAsync" disabled="@(_isLoading || _isBusy)"><ActionIcon Name="refresh" /><span class="visually-hidden">Refresh</span></button>
-            @if (_notifications.Count > 0)
-            {
-                <button type="button" class="btn btn-outline-secondary btn-sm" title="Mark all notifications as read" @onclick="MarkAllReadAsync" disabled="@_isBusy"><ActionIcon Name="read-all" /><span class="visually-hidden">Mark all as read</span></button>
-            }
-        </Actions>
-    </EntryPageHeading>
+    <EntryPageHeading Title="Notifications" Icon="notification" Breadcrumbs="Breadcrumbs" />
 
-    @if (_isLoading)
-    {
-        <div class="text-secondary">Loading notifications...</div>
-    }
-    else if (_loadError is not null)
-    {
-        <div class="alert alert-warning" role="alert">@_loadError</div>
-    }
-    else if (_notifications.Count == 0)
-    {
-        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
-            <ActionIcon Name="check-square" CssClass="flex-shrink-0" />
-            <span>You're all caught up. There's nothing to review right now.</span>
+    <div class="card tp-table-card">
+        <div class="card-header">
+            <div class="d-flex flex-wrap gap-2 justify-content-end" role="toolbar" aria-label="Notification actions">
+                <button type="button" class="btn btn-outline-secondary btn-sm" title="Refresh notifications" @onclick="LoadAsync" disabled="@(_isLoading || _isBusy)"><ActionIcon Name="refresh" /><span class="visually-hidden">Refresh</span></button>
+                @if (_notifications.Count > 0)
+                {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Mark all notifications as read" @onclick="MarkAllReadAsync" disabled="@_isBusy"><ActionIcon Name="read-all" /><span class="visually-hidden">Mark all as read</span></button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Select all displayed notifications" @onclick="SelectAll" disabled="@(_isLoading || _isBusy || _selectedIds.Count == _notifications.Count)"><ActionIcon Name="check-square" /><span class="visually-hidden">Select all</span></button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" title="Deselect all notifications" @onclick="DeselectAll" disabled="@(_isLoading || _isBusy || _selectedIds.Count == 0)"><ActionIcon Name="cancel" /><span class="visually-hidden">Deselect all</span></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" title="Delete selected notifications" @onclick="DeleteSelectedAsync" disabled="@(_isLoading || _isBusy || _selectedIds.Count == 0)"><ActionIcon Name="delete" /><span>Delete (@_selectedIds.Count items)</span></button>
+                }
+            </div>
         </div>
-    }
-    else
-    {
-        <ul class="list-unstyled notification-list">
-            @foreach (var item in _notifications)
+        <div class="card-body p-0">
+            @if (_actionError is not null)
             {
-                <li class="notification-card card mb-2 @(item.ReadAtUtc is null ? "notification-unread" : string.Empty)">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-3">
-                            <div>
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="fw-semibold">@item.Title</span>
-                                    @if (item.Kind == NotificationKind.Actionable)
-                                    {
-                                        <span class="badge text-bg-primary">Action needed</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge text-bg-secondary">Info</span>
-                                    }
-                                    @if (item.ReadAtUtc is null)
-                                    {
-                                        <span class="badge text-bg-info">Unread</span>
-                                    }
-                                </div>
-                                <div class="text-body mb-1">@item.Message</div>
-                                @if (!string.IsNullOrWhiteSpace(item.RelatedEmailSubject))
-                                {
-                                    <div class="text-body text-break mb-1" data-testid="notification-email-subject">
-                                        <span class="fw-semibold">Email subject:</span> @item.RelatedEmailSubject
-                                    </div>
-                                }
-                                <div class="small text-secondary">@item.CreatedAtUtc.ToLocalTime().ToString("g")</div>
+                <div class="p-3">
+                    <div class="alert alert-warning mb-0" role="alert">@_actionError</div>
+                </div>
+            }
 
-                                @if (item.TargetType == NotificationTargetType.Trip && item.RelatedTripId is Guid tripId)
-                                {
-                                    @if (item.CanOpenTrip)
-                                    {
-                                        <div class="mt-2">
-                                            <a class="btn btn-sm btn-outline-primary" title="Open the related trip" href="@($"/trips/{tripId}")">
-                                                <ActionIcon Name="trip" /><span class="visually-hidden">View @(string.IsNullOrWhiteSpace(item.RelatedTripName) ? "trip" : item.RelatedTripName)</span>
-                                            </a>
+            @if (_isLoading)
+            {
+                <div class="p-3 text-secondary" role="status">Loading notifications...</div>
+            }
+            else if (_loadError is not null)
+            {
+                <div class="p-3">
+                    <div class="alert alert-warning mb-0" role="alert">@_loadError</div>
+                </div>
+            }
+            else if (_notifications.Count == 0)
+            {
+                <div class="p-3">
+                    <div class="alert alert-success d-flex align-items-center gap-2 mb-0" role="status">
+                        <ActionIcon Name="check-square" CssClass="flex-shrink-0" />
+                        <span>You're all caught up. There's nothing to review right now.</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush notification-list" aria-label="Notifications">
+                    @foreach (var item in _notifications)
+                    {
+                        <li @key="item.NotificationId" class="list-group-item notification-item d-flex p-0 @(item.ReadAtUtc is null ? "notification-unread" : string.Empty)">
+                            <label class="notification-selection d-flex align-items-center border-end px-3 py-3 flex-shrink-0">
+                                <input type="checkbox" class="form-check-input mt-0" aria-label="@($"Select notification: {item.Title}")"
+                                       checked="@_selectedIds.Contains(item.NotificationId)" disabled="@(_isLoading || _isBusy)"
+                                       @onchange="args => SetSelected(item.NotificationId, args.Value is true)" />
+                            </label>
+                            <div class="card-body flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            @if (item.Kind == NotificationKind.Actionable)
+                                            {
+                                                @if (item.ActionStatus != NotificationActionStatus.Completed)
+                                                {
+                                                    <span class="badge text-bg-primary">Action needed</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">Info</span>
+                                            }
+                                            @if (HasTripLink(item, out var tripId))
+                                            {
+                                                <a class="fw-semibold" data-testid="notification-title-link" title="Open the related trip" href="@($"/trips/{tripId}")">@item.Title</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="fw-semibold">@item.Title</span>
+                                            }
+                                            <span class="small text-secondary" data-testid="notification-date">@item.CreatedAtUtc.ToLocalTime().ToString("g")</span>
+                                            @if (item.ReadAtUtc is null)
+                                            {
+                                                <span class="badge text-bg-info">Unread</span>
+                                            }
                                         </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="mt-2 small text-warning">This trip is no longer available to you.</div>
-                                    }
-                                }
-
-                                @* A parsed email has no trip yet -- the draft is still awaiting
-                                   review -- so it points at the inbox instead of a trip. *@
-                                @if (string.Equals(item.Category, NotificationCategories.ParsedEmail, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    <div class="mt-2">
-                                        <a class="btn btn-sm btn-outline-primary" title="Review parsed email items in your inbox" href="/inbox/drafts"><ActionIcon Name="inbox" /><span class="visually-hidden">Review in inbox</span></a>
-                                    </div>
-                                }
-
-                                @if (item.ActionStatus == NotificationActionStatus.Completed && item.CompletedAtUtc is DateTimeOffset completedAt)
-                                {
-                                    <div class="mt-2 small text-success">
-                                        Completed @completedAt.ToLocalTime().ToString("g")
-                                        @if (item.CompletedBy is not null && !string.IsNullOrWhiteSpace(item.CompletedBy.DisplayName))
+                                        <div class="text-body mb-1">@item.Message</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.RelatedEmailSubject))
                                         {
-                                            <text> by @item.CompletedBy.DisplayName</text>
+                                            <div class="text-body text-break mb-1" data-testid="notification-email-subject">
+                                                <span class="fw-semibold">Email subject:</span> @item.RelatedEmailSubject
+                                            </div>
+                                        }
+
+                                        @if (item.TargetType == NotificationTargetType.Trip && item.RelatedTripId is not null && !item.CanOpenTrip)
+                                        {
+                                            <div class="mt-2 small text-warning">This trip is no longer available to you.</div>
+                                        }
+
+                                        @if (item.ActionStatus == NotificationActionStatus.Completed && item.CompletedAtUtc is DateTimeOffset completedAt)
+                                        {
+                                            <div class="mt-2 small text-success">
+                                                Completed @completedAt.ToLocalTime().ToString("g")
+                                                @if (item.CompletedBy is not null && !string.IsNullOrWhiteSpace(item.CompletedBy.DisplayName))
+                                                {
+                                                    <text> by @item.CompletedBy.DisplayName</text>
+                                                }
+                                            </div>
                                         }
                                     </div>
-                                }
-                            </div>
 
-                            <div class="d-flex flex-column gap-2 align-items-end">
-                                @if (item.Kind == NotificationKind.Actionable && item.ActionStatus == NotificationActionStatus.Pending)
-                                {
-                                    <button type="button" class="btn btn-sm btn-success" title="Mark this notification action as complete" @onclick="() => CompleteAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="success" /><span class="visually-hidden">Complete</span></button>
-                                }
-                                @if (item.ReadAtUtc is null)
-                                {
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Mark this notification as read" @onclick="() => MarkReadAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="read" /><span class="visually-hidden">Mark read</span></button>
-                                }
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete this notification" @onclick="() => DeleteAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="delete" /><span class="visually-hidden">Delete</span></button>
+                                    <div class="d-flex flex-column gap-2 align-items-end">
+                                        @if (item.Kind == NotificationKind.Actionable && item.ActionStatus == NotificationActionStatus.Pending)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-success" title="Mark this notification action as complete" @onclick="() => CompleteAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="success" /><span class="visually-hidden">Complete</span></button>
+                                        }
+                                        @if (item.ReadAtUtc is null)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" title="Mark this notification as read" @onclick="() => MarkReadAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="read" /><span class="visually-hidden">Mark read</span></button>
+                                        }
+                                        @* A parsed email without a trip to open points at the inbox; completed items live in history. *@
+                                        @if (IsParsedEmail(item) && !HasTripLink(item, out _))
+                                        {
+                                            var completed = item.ActionStatus == NotificationActionStatus.Completed;
+                                            <a class="btn btn-sm btn-outline-primary" title="@(completed ? "View this item in your inbox history" : "Review parsed email items in your inbox")" href="@(completed ? "/inbox/history" : "/inbox/drafts")"><ActionIcon Name="inbox" /><span class="visually-hidden">@(completed ? "View in inbox history" : "Review in inbox")</span></a>
+                                        }
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete this notification" @onclick="() => DeleteAsync(item.NotificationId)" disabled="@_isBusy"><ActionIcon Name="delete" /><span class="visually-hidden">Delete</span></button>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                </li>
+                        </li>
+                    }
+                </ul>
             }
-        </ul>
-    }
 
-    <hr class="my-4" />
-
-    <p class="text-secondary">Manage how you're notified from your <a href="/profile">profile</a>.</p>
+            <div class="border-top p-3">
+                <p class="text-secondary mb-0">Manage how you're notified from your <a href="/profile">profile</a>.</p>
+            </div>
+        </div>
+    </div>
 </section>
 
 @code {
@@ -132,7 +153,9 @@
     private bool _isLoading = true;
     private bool _isBusy;
     private string? _loadError;
+    private string? _actionError;
     private List<NotificationResponse> _notifications = new();
+    private readonly HashSet<Guid> _selectedIds = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -143,10 +166,12 @@
     {
         _isLoading = true;
         _loadError = null;
+        _actionError = null;
         try
         {
             var items = await NotificationApi.GetListAsync();
             _notifications = items.ToList();
+            _selectedIds.IntersectWith(_notifications.Select(item => item.NotificationId));
         }
         catch
         {
@@ -204,6 +229,74 @@
         }
     }
 
+    private static bool IsParsedEmail(NotificationResponse item)
+        => string.Equals(item.Category, NotificationCategories.ParsedEmail, StringComparison.OrdinalIgnoreCase);
+
+    private static bool HasTripLink(NotificationResponse item, out Guid tripId)
+    {
+        tripId = item.RelatedTripId ?? Guid.Empty;
+        return item.TargetType == NotificationTargetType.Trip && item.RelatedTripId is not null && item.CanOpenTrip;
+    }
+
+    private void SetSelected(Guid notificationId, bool selected)
+    {
+        if (_isBusy || _isLoading) return;
+        if (selected)
+            _selectedIds.Add(notificationId);
+        else
+            _selectedIds.Remove(notificationId);
+    }
+
+    private void SelectAll()
+    {
+        if (_isBusy || _isLoading) return;
+        _selectedIds.UnionWith(_notifications.Select(item => item.NotificationId));
+    }
+
+    private void DeselectAll()
+    {
+        if (_isBusy || _isLoading) return;
+        _selectedIds.Clear();
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        if (_isBusy || _isLoading || _selectedIds.Count == 0) return;
+        _isBusy = true;
+        _actionError = null;
+        var deletedIds = new HashSet<Guid>();
+        try
+        {
+            foreach (var notificationId in _selectedIds.ToArray())
+            {
+                try
+                {
+                    if (await NotificationApi.DeleteAsync(notificationId))
+                        deletedIds.Add(notificationId);
+                }
+                catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+                {
+                    Logger.LogWarning(exception, "Unable to delete a selected notification.");
+                }
+            }
+
+            var failedCount = _selectedIds.Count - deletedIds.Count;
+            _selectedIds.ExceptWith(deletedIds);
+            if (deletedIds.Count > 0)
+            {
+                _notifications.RemoveAll(item => deletedIds.Contains(item.NotificationId));
+                CountState.NotifyChanged();
+                await LoadAsync();
+            }
+            if (failedCount > 0)
+                _actionError = $"Couldn't delete {failedCount} selected {(failedCount == 1 ? "notification" : "notifications")}. Please try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
     private async Task DeleteAsync(Guid notificationId)
     {
         _isBusy = true;
@@ -212,6 +305,7 @@
             if (await NotificationApi.DeleteAsync(notificationId))
             {
                 await LoadAsync();
+                CountState.NotifyChanged();
             }
         }
         finally

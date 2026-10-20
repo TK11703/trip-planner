@@ -23,6 +23,13 @@ public sealed class NotificationRepository : INotificationRepository
         return await conn.ExecuteScalarAsync<int>(new CommandDefinition(query, new { RecipientUserId = recipientUserId }, cancellationToken: ct));
     }
 
+    public async Task<int> GetTotalCountAsync(string recipientUserId, CancellationToken ct = default)
+    {
+        await using var conn = await _factory.CreateOpenConnectionAsync(ct);
+        var query = _sql.Get("Queries/Notifications/GetNotificationTotalCount.sql");
+        return await conn.ExecuteScalarAsync<int>(new CommandDefinition(query, new { RecipientUserId = recipientUserId }, cancellationToken: ct));
+    }
+
     public async Task<IReadOnlyList<NotificationRecord>> GetListAsync(string recipientUserId, int limit, CancellationToken ct = default)
     {
         await using var conn = await _factory.CreateOpenConnectionAsync(ct);
@@ -81,6 +88,13 @@ public sealed class NotificationRepository : INotificationRepository
         var command = _sql.Get("Commands/Notifications/DeleteNotification.sql");
         var affected = await conn.ExecuteAsync(new CommandDefinition(command, new { RecipientUserId = recipientUserId, NotificationId = notificationId, NowUtc = nowUtc }, cancellationToken: ct));
         return affected > 0;
+    }
+
+    public async Task<int> DeleteAllAsync(string recipientUserId, DateTimeOffset nowUtc, CancellationToken ct = default)
+    {
+        await using var conn = await _factory.CreateOpenConnectionAsync(ct);
+        var command = _sql.Get("Commands/Notifications/DeleteAllNotifications.sql");
+        return await conn.ExecuteAsync(new CommandDefinition(command, new { RecipientUserId = recipientUserId, NowUtc = nowUtc }, cancellationToken: ct));
     }
 
     public async Task<NotificationRecord?> CompleteAsync(string recipientUserId, Guid notificationId, string completedByUserId, string? completedByDisplayName, DateTimeOffset nowUtc, CancellationToken ct = default)

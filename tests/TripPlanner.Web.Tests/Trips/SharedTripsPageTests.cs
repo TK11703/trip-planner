@@ -23,6 +23,7 @@ public sealed class SharedTripsPageTests : BunitContext
             Assert.Equal(["Home", "Shared"], cut.FindAll("nav[aria-label='Breadcrumb'] .breadcrumb-item")
                 .Select(item => item.TextContent.Trim()));
             Assert.Contains("No trips have been shared with you", cut.Markup, StringComparison.OrdinalIgnoreCase);
+            Assert.NotNull(cut.Find(".alert.alert-info[role='status'] svg"));
             Assert.DoesNotContain("Create your first trip", cut.Markup, StringComparison.OrdinalIgnoreCase);
         });
     }

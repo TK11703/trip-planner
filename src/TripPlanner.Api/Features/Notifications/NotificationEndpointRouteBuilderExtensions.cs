@@ -18,6 +18,7 @@ public static class NotificationEndpointRouteBuilderExtensions
         notifications.MapMarkAllNotificationsRead();
         notifications.MapCompleteNotification();
         notifications.MapDeleteNotification();
+        notifications.MapDeleteAllNotifications();
 
         var preferences = endpoints.MapGroup("/api/notification-preferences")
             .RequireAuthorization(WebApplicationBuilderExtensions.AuthenticatedUserPolicy)

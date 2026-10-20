@@ -38,6 +38,8 @@
 </section>
 
 @code {
+    internal const int HomeRecentTripLimit = 3;
+
     private bool _isLoading = true;
     private string? _error;
     private IReadOnlyList<TripSummary> _trips = Array.Empty<TripSummary>();
@@ -53,7 +55,7 @@
         }
 
         await CallApiAsync(
-            async () => _trips = await TripApi.GetRecentAsync(),
+            async () => _trips = await TripApi.GetRecentAsync(HomeRecentTripLimit),
             message => _error = message);
 
         _isLoading = false;

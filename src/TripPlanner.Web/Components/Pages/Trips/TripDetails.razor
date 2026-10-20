@@ -9,7 +9,10 @@
 
 <PageTitle>@(_trip?.Name ?? "Trip details")</PageTitle>
 
-<EntryBreadcrumb Items="TripBreadcrumbs" />
+@if (_loading || _trip is null)
+{
+    <EntryPageHeading Title="Trip details" Icon="trip" Breadcrumbs="TripBreadcrumbs" />
+}
 
 @if (_loading)
 {
@@ -21,22 +24,31 @@ else if (_trip is null)
 }
 else
 {
-    <EntryPageHeading Title="@_trip.Name" Context="@($"{_trip.StartDate:MMM d, yyyy} \u2013 {_trip.EndDate:MMM d, yyyy}")" Icon="trip">
-        <Actions>
-            <div class="trip-header-actions">
-            @if (CanEditContent)
-            {
-                <a class="btn btn-sm btn-primary" aria-label="Edit trip" title="Edit trip" href="@EntryPageUrls.TripEdit(TripId, CurrentTripReturn)"><ActionIcon Name="edit" /></a>
-            }
-            @if (_trip.IsOwner)
-            {
-                <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Delete trip" title="Delete trip" @onclick="OpenDeleteModal"><ActionIcon Name="delete" /></button>
-                <a class="btn btn-sm btn-outline-secondary" aria-label="Print trip" title="Print trip" href="@($"/trips/{TripId}/print")"><ActionIcon Name="print" /></a>
-                <a class="btn btn-sm btn-outline-primary" aria-label="Share trip" title="Share trip" href="@EntryPageUrls.TripSharing(TripId, CurrentTripReturn)"><ActionIcon Name="share" /></a>
-            }
+    <EntryPageHeading Title="@_trip.Name" Context="@(!string.IsNullOrWhiteSpace(_trip.Description) ? _trip.Description : "A description was not provided.")" Icon="trip" Breadcrumbs="TripBreadcrumbs" />
+
+    <div class="card mb-4 trip-summary-card">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-md">
+                    <p class="mb-0 trip-travel-dates">Traveling from @_trip.StartDate.ToString("MMM d, yyyy") to @_trip.EndDate.ToString("MMM d, yyyy")</p>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <div class="trip-header-actions entry-page-actions">
+                        @if (CanEditContent)
+                        {
+                            <a class="btn btn-sm btn-primary" aria-label="Edit trip" title="Edit trip" href="@EntryPageUrls.TripEdit(TripId, CurrentTripReturn)"><ActionIcon Name="edit" /></a>
+                        }
+                        @if (_trip.IsOwner)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Delete trip" title="Delete trip" @onclick="OpenDeleteModal"><ActionIcon Name="delete" /></button>
+                            <a class="btn btn-sm btn-outline-secondary" aria-label="Print trip" title="Print trip" href="@($"/trips/{TripId}/print")"><ActionIcon Name="print" /></a>
+                            <a class="btn btn-sm btn-outline-primary" aria-label="Share trip" title="Share trip" href="@EntryPageUrls.TripSharing(TripId, CurrentTripReturn)"><ActionIcon Name="share" /></a>
+                        }
+                    </div>
+                </div>
             </div>
-        </Actions>
-    </EntryPageHeading>
+        </div>
+    </div>
 
     <nav class="nav nav-tabs trip-detail-tabs mb-4" aria-label="Trip sections">
         <a class="nav-link @(!_showDetails && !_showMap ? "active" : null)" aria-current="@(!_showDetails && !_showMap ? "page" : null)" href="@TripTabHref("overview")">Overview</a>
@@ -155,22 +167,68 @@ else
     else if (!_showMap)
     {
     <section class="trip-overview" aria-label="Trip overview">
-        <div class="row g-4 mb-4">
+        <div class="row g-4">
             <div class="col-12 col-lg-8">
-            <div class="card trip-about">
-                <div class="card-body">
-                    <h2 class="h5">About this trip</h2>
-                    @if (!string.IsNullOrWhiteSpace(_trip.Description))
+                <section class="card trip-legs-card" aria-labelledby="trip-legs-heading">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <h2 id="trip-legs-heading" class="h6 mb-0">Travel Legs</h2>
+                        @if (CanEditContent)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
+                        }
+                    </div>
+                    <div class="card-body">
+                    @if (itinerary.Legs.Count == 0)
                     {
-                        <p class="mb-2">@_trip.Description</p>
+                        <p class="text-secondary mb-0">No trip legs yet. Add a leg to start building your itinerary.</p>
                     }
                     else
                     {
-                        <p class="text-secondary mb-2">A description was not provided.</p>
+                        var stayLegIds = _trip.Legs.Where(leg => !TripLegKinds.IsTravel(leg.LegKind)).Select(leg => leg.TripLegId).ToHashSet();
+                        var itemsByLeg = _trip.TrackedItems.ToLookup(item => item.TripLegId);
+                        <ol class="trip-leg-list list-unstyled" role="list">
+                            @foreach (var leg in itinerary.Legs)
+                            {
+                                <li id="leg-@leg.TripLegId" class="trip-leg-entry">
+                                    <span class="trip-leg-mode" role="img"
+                                          title="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "Stay" : leg.ModeText)"
+                                          aria-label="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "Stay" : leg.ModeText)">
+                                        <ActionIcon Name="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "map-pin" : leg.ModeText)" />
+                                    </span>
+                                    <div class="trip-leg-content">
+                                        <div class="trip-leg-heading mb-1">
+                                            <div class="trip-leg-title d-flex align-items-center gap-2">
+                                                <h3 class="h6 mb-0">
+                                                    @if (CanEditContent)
+                                                    {
+                                                        <a title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, CurrentTripReturn)">@leg.Title</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @leg.Title
+                                                    }
+                                                </h3>
+                                            </div>
+                                            <p class="trip-leg-dates small text-secondary mb-0">@leg.StartText &ndash; @leg.EndText</p>
+                                        </div>
+                                        @if (stayLegIds.Contains(leg.TripLegId))
+                                        {
+                                            <p class="trip-leg-summary small mb-0">
+                                                <span>Itinerary Items: @leg.Items.Count</span>
+                                                <span>Estimated Cost: @(itemsByLeg[leg.TripLegId].Sum(item => item.EstimatedCost ?? 0m).ToDisplayAmount())</span>
+                                            </p>
+                                        }
+                                        else if (!string.IsNullOrWhiteSpace(leg.RouteText))
+                                        {
+                                            <p class="mb-1 fw-semibold">@leg.RouteText</p>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ol>
                     }
-                    <div class="small text-secondary">Created @_trip.CreatedAtUtc.ToString("yyyy-MM-dd")</div>
-                </div>
-            </div>
+                    </div>
+                </section>
             </div>
             <div class="col-12 col-lg-4">
                 <div class="card">
@@ -215,63 +273,6 @@ else
                         }
                     }
                 </div>
-            </div>
-        </div>
-    <div class="row g-4">
-        <div class="col-12 col-lg-8">
-            <section aria-labelledby="trip-legs-heading">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <h2 id="trip-legs-heading" class="h5 mb-0">Travel legs</h2>
-                    @if (CanEditContent)
-                    {
-                        <a class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
-                    }
-                </div>
-                @if (itinerary.Legs.Count == 0)
-                {
-                    <div class="card"><div class="card-body text-secondary">No trip legs yet. Add a leg to start building your itinerary.</div></div>
-                }
-                else
-                {
-                    <ol class="trip-leg-list list-unstyled" role="list">
-                        @foreach (var leg in itinerary.Legs)
-                        {
-                            <li id="leg-@leg.TripLegId" class="trip-leg-entry">
-                                <span class="trip-leg-mode" role="img"
-                                      title="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "Stay" : leg.ModeText)"
-                                      aria-label="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "Stay" : leg.ModeText)">
-                                    <ActionIcon Name="@(string.IsNullOrWhiteSpace(leg.ModeText) ? "map-pin" : leg.ModeText)" />
-                                </span>
-                                <span class="trip-leg-marker" aria-hidden="true"></span>
-                                <div class="trip-leg-content">
-                                    <div class="trip-leg-heading mb-1">
-                                        <div class="trip-leg-title d-flex align-items-center gap-2">
-                                            <h3 class="h6 mb-0">
-                                                @if (CanEditContent)
-                                                {
-                                                    <a title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, CurrentTripReturn)">@leg.Title</a>
-                                                }
-                                                else
-                                                {
-                                                    @leg.Title
-                                                }
-                                            </h3>
-                                        </div>
-                                        <p class="trip-leg-dates small text-secondary mb-0">@leg.StartText &ndash; @leg.EndText</p>
-                                    </div>
-                                    @if (!string.IsNullOrWhiteSpace(leg.RouteText))
-                                    {
-                                        <p class="mb-1 fw-semibold">@leg.RouteText</p>
-                                    }
-                                </div>
-                            </li>
-                        }
-                    </ol>
-                }
-            </section>
-        </div>
-
-        <div class="col-12 col-lg-4">
             <div class="row g-3 mb-3" aria-label="Trip dashboard">
                 <div class="col-6">
                     <div class="card h-100 trip-stat trip-icon-widget"><span class="trip-widget-icon"><ActionIcon Name="leg" /></span><div class="card-body"><h2 class="h6 text-secondary">Legs</h2><div class="h3 mb-0">@_trip.Legs.Count</div></div></div>

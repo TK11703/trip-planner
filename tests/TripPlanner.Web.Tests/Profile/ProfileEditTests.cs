@@ -22,7 +22,7 @@ public class ProfileEditTests : BunitContext
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
         var cut = Render<ProfilePage>();
 
-        Assert.Equal("Profile", cut.Find("header.entry-page-heading h1").TextContent);
+        Assert.Equal("Profile Settings", cut.Find("header.entry-page-heading h1").TextContent);
         Assert.Single(cut.FindAll("h1"));
         Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));
         Assert.Equal("profile", cut.FindComponent<EntryPageHeading>().Instance.Icon);

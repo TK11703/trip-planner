@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using TripPlanner.Contracts.Trips;
 
 namespace TripPlanner.Web.Features.EntryPages;
 
@@ -51,8 +52,28 @@ public static partial class EntryPageUrls
     public static string TripSharing(Guid tripId, string? returnUrl = null)
         => AddReturnUrl($"/trips/{tripId:D}/share", NormalizeReturnUrl(returnUrl, $"/trips/{tripId:D}"));
 
-    public static string TripsList(int page = 1, int pageSize = 12)
-        => page <= 1 && pageSize == 12 ? Trips : $"{Trips}?page={Math.Clamp(page, 1, 100000)}&pageSize={Math.Clamp(pageSize, 1, 100)}";
+    public static string TripsList(
+        int page = 1,
+        int pageSize = 12,
+        string? search = null,
+        DateOnly? dateFrom = null,
+        DateOnly? dateTo = null,
+        TripListScope scope = TripListScope.Owned)
+    {
+        var query = new List<string>();
+        var safePage = Math.Clamp(page, 1, 100000);
+        var safePageSize = Math.Clamp(pageSize, 1, 100);
+        if (safePage > 1 || safePageSize != 12) query.Add($"page={safePage.ToString(CultureInfo.InvariantCulture)}");
+        if (safePageSize != 12) query.Add($"pageSize={safePageSize.ToString(CultureInfo.InvariantCulture)}");
+        var safeSearch = search?.Trim();
+        if (!string.IsNullOrEmpty(safeSearch))
+            query.Add($"q={Uri.EscapeDataString(safeSearch[..Math.Min(safeSearch.Length, 100)])}");
+        if (dateFrom is { } from) query.Add($"from={from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        if (dateTo is { } to) query.Add($"to={to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        if (scope == TripListScope.Shared) query.Add("scope=shared");
+        else if (scope == TripListScope.Accessible) query.Add("scope=accessible");
+        return query.Count == 0 ? Trips : $"{Trips}?{string.Join('&', query)}";
+    }
 
     public static string SharedList(int page = 1, int pageSize = 12)
         => page <= 1 && pageSize == 12 ? "/shared" : $"/shared?page={Math.Clamp(page, 1, 100000)}&pageSize={Math.Clamp(pageSize, 1, 100)}";
@@ -90,7 +111,12 @@ public static partial class EntryPageUrls
         var parsed = ParseQuery(queryText);
         if (parsed is null) return fallback;
         var allowed = new List<string>();
-        if (canonicalPath is Trips or "/shared")
+        if (canonicalPath == Trips)
+        {
+            if (!TryNormalizeTripsQuery(parsed, out var tripsQuery)) return fallback;
+            allowed.AddRange(tripsQuery);
+        }
+        else if (canonicalPath == "/shared")
         {
             if (!CopyPositiveInt(parsed, "page", allowed, 1, 100000) || !CopyPositiveInt(parsed, "pageSize", allowed, 12, 100)) return fallback;
             if (parsed.Keys.Any(key => key is not ("page" or "pageSize"))) return fallback;
@@ -162,6 +188,12 @@ public static partial class EntryPageUrls
     {
         if (value is "/" or "/trips" or "/favorites" or "/inbox/drafts" || TripDetailPathRegex().IsMatch(value))
             return true;
+        if (value.StartsWith("/trips?", StringComparison.Ordinal) && !value.Contains('#'))
+        {
+            var query = ParseQuery(value["/trips?".Length..]);
+            if (query is null || !TryNormalizeTripsQuery(query, out var tripsAllowed)) return false;
+            return string.Equals(value, $"/trips?{string.Join('&', tripsAllowed)}", StringComparison.Ordinal);
+        }
         if (!value.StartsWith("/shared", StringComparison.Ordinal) || value.Contains('#'))
             return false;
 
@@ -176,6 +208,46 @@ public static partial class EntryPageUrls
             return false;
         var canonical = allowed.Count == 0 ? "/shared" : $"/shared?{string.Join('&', allowed)}";
         return string.Equals(value, canonical, StringComparison.Ordinal);
+    }
+
+    private static bool TryNormalizeTripsQuery(Dictionary<string, string> parsed, out List<string> allowed)
+    {
+        allowed = [];
+        if (!CopyPositiveInt(parsed, "page", allowed, 1, 100000)
+            || !CopyPositiveInt(parsed, "pageSize", allowed, 12, 100))
+            return false;
+
+        if (parsed.TryGetValue("q", out var search))
+        {
+            search = search.Trim();
+            if (search.Length > 100 || search.Any(char.IsControl)) return false;
+            if (search.Length > 0) allowed.Add($"q={Uri.EscapeDataString(search)}");
+        }
+
+        DateOnly? dateFrom = null;
+        DateOnly? dateTo = null;
+        if (parsed.TryGetValue("from", out var from))
+        {
+            if (!DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedFrom))
+                return false;
+            dateFrom = parsedFrom;
+            allowed.Add($"from={parsedFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        }
+        if (parsed.TryGetValue("to", out var to))
+        {
+            if (!DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo))
+                return false;
+            dateTo = parsedTo;
+            allowed.Add($"to={parsedTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        }
+        if (dateFrom is { } start && dateTo is { } end && start > end) return false;
+
+        if (parsed.TryGetValue("scope", out var scope))
+        {
+            if (scope is not ("owned" or "shared" or "accessible")) return false;
+            if (scope != "owned") allowed.Add($"scope={scope}");
+        }
+        return parsed.Keys.All(key => key is "page" or "pageSize" or "q" or "from" or "to" or "scope");
     }
 
     private static bool CopyPositiveInt(Dictionary<string, string> query, string key, List<string> target, int defaultValue, int maximum)

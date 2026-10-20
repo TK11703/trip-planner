@@ -1,22 +1,23 @@
 @using TripPlanner.Web.Features.EntryPages
 
 <section class="entry-page-shell">
-    <EntryBreadcrumb Items="Breadcrumbs" />
+    <EntryPageHeading Title="@Title" Icon="@Icon" Breadcrumbs="Breadcrumbs"
+                      Context="@(LoadState == EntryLoadState.Ready ? Context : null)"
+                      Actions="@(LoadState == EntryLoadState.Ready ? Actions : null)" />
     @if (LoadState == EntryLoadState.Loading)
     {
         <div class="alert alert-info" role="status">@LoadingMessage</div>
     }
     else if (LoadState == EntryLoadState.MissingOrDenied)
     {
-        <div class="alert alert-warning" role="alert"><h1 class="h4">This entry is unavailable</h1><p>@(ErrorMessage ?? "The record may have been removed or you may not have permission to view it.")</p><a class="btn btn-outline-secondary" href="@SafeBackHref">Back</a></div>
+        <div class="alert alert-warning" role="alert"><h2 class="h4">This entry is unavailable</h2><p>@(ErrorMessage ?? "The record may have been removed or you may not have permission to view it.")</p><a class="btn btn-outline-secondary" href="@SafeBackHref">Back</a></div>
     }
     else if (LoadState == EntryLoadState.Error)
     {
-        <div class="alert alert-danger" role="alert"><h1 class="h4">We couldn't load this page</h1><p>@(ErrorMessage ?? "Please try again.")</p><a class="btn btn-outline-secondary" href="@SafeBackHref">Back</a></div>
+        <div class="alert alert-danger" role="alert"><h2 class="h4">We couldn't load this page</h2><p>@(ErrorMessage ?? "Please try again.")</p><a class="btn btn-outline-secondary" href="@SafeBackHref">Back</a></div>
     }
     else
     {
-        <EntryPageHeading Title="@Title" Context="@Context" Icon="@Icon" Actions="@Actions" />
         <div class="card entry-form-card">
             @ChildContent
         </div>

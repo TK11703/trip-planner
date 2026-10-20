@@ -14,6 +14,8 @@ public interface ITripApiClient
         => GetTripsAsync(page, pageSize, ct);
     Task<TripListResponse> GetSharedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
         => GetTripsAsync(page, pageSize, ct);
+    Task<TripListResponse> GetFilteredTripsAsync(TripListScope scope, int page, int pageSize, string? search, DateOnly? dateFrom, DateOnly? dateTo, CancellationToken ct = default)
+        => scope == TripListScope.Shared ? GetSharedTripsAsync(page, pageSize, ct) : GetOwnedTripsAsync(page, pageSize, ct);
     Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default);
     Task<TripDetail?> GetDetailAsync(Guid tripId, CancellationToken ct = default);
     Task<CreateTripResponse> CreateAsync(CreateTripRequest request, CancellationToken ct = default);
@@ -58,6 +60,35 @@ public sealed class TripApiClient : ITripApiClient
 
     public Task<TripListResponse> GetSharedTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
         => GetScopedTripsAsync("shared", page, pageSize, ct);
+
+    public async Task<TripListResponse> GetFilteredTripsAsync(
+        TripListScope scope,
+        int page,
+        int pageSize,
+        string? search,
+        DateOnly? dateFrom,
+        DateOnly? dateTo,
+        CancellationToken ct = default)
+    {
+        var scopeToken = scope switch
+        {
+            TripListScope.Shared => "shared",
+            TripListScope.Accessible => "accessible",
+            _ => "owned"
+        };
+        var query = new List<string>
+        {
+            $"scope={scopeToken}",
+            $"page={page}",
+            $"pageSize={pageSize}"
+        };
+        if (!string.IsNullOrWhiteSpace(search)) query.Add($"q={Uri.EscapeDataString(search.Trim())}");
+        if (dateFrom is { } from) query.Add($"from={from:yyyy-MM-dd}");
+        if (dateTo is { } to) query.Add($"to={to:yyyy-MM-dd}");
+        var path = $"/api/trips?{string.Join('&', query)}";
+        var result = await _http.GetFromJsonAsync<TripListResponse>(path, ct);
+        return result ?? new TripListResponse(Array.Empty<TripSummary>(), page, pageSize, 0);
+    }
 
     private async Task<TripListResponse> GetScopedTripsAsync(string scope, int page, int pageSize, CancellationToken ct)
     {

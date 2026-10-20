@@ -3,6 +3,8 @@
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
                 <LayoutView Layout="typeof(Layout.MainLayout)">
+                    <EntryPageHeading Title="Sign in required" Icon="sign-in"
+                                      Breadcrumbs="@(new TripPlanner.Web.Features.EntryPages.BreadcrumbItem[] { new("Home", "/"), new("Sign in required", IsCurrent: true) })" />
                     <TripAccessState State="TripAccessState.TripAccessStateKind.SignInRequired" />
                 </LayoutView>
             </NotAuthorized>

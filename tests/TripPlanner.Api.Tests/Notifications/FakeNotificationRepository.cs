@@ -17,6 +17,10 @@ internal sealed class FakeNotificationRepository : INotificationRepository
 
     public Task<int> GetUnreadCountAsync(string recipientUserId, CancellationToken ct = default) => Task.FromResult(0);
 
+    public Task<int> GetTotalCountAsync(string recipientUserId, CancellationToken ct = default) => Task.FromResult(0);
+
+    public Task<int> DeleteAllAsync(string recipientUserId, DateTimeOffset nowUtc, CancellationToken ct = default) => Task.FromResult(0);
+
     public Task<IReadOnlyList<NotificationRecord>> GetListAsync(string recipientUserId, int limit, CancellationToken ct = default)
         => Task.FromResult<IReadOnlyList<NotificationRecord>>(Array.Empty<NotificationRecord>());
 

@@ -20,7 +20,7 @@ public class HomepageBrandingRefreshTests : BunitContext
         var cut = Render<CascadingAuthenticationState>(p => p.AddChildContent<HomePage>());
 
         Assert.Contains("hero-welcome", cut.Markup);
-        Assert.Contains("img/brand/home-welcome.svg", cut.Markup);
+        Assert.DoesNotContain("rounded-4", cut.Find(".hero-welcome").ClassName);
         Assert.Contains("Plan your next great trip", cut.Markup);
 
         // Transport references: car, train, plane, boat.

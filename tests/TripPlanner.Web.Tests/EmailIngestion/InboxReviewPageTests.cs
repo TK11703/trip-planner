@@ -35,6 +35,34 @@ public class InboxReviewPageTests : BunitContext
             new DateTimeOffset(2026, 8, endDay, 0, 0, 0, TimeSpan.Zero));
 
     [Fact]
+    public void DraftsDescriptionExplainsTheSourceAndReviewProcessEvenWhenEmpty()
+    {
+        Services.AddSingleton<IEmailIngestionApiClient>(new StubEmailIngestionApiClient([]));
+
+        var cut = Render<InboxDrafts>();
+
+        Assert.Equal(
+            "These draft trip items were extracted from booking confirmation emails forwarded to your trip inbox. Review and edit the details, then confirm to add them to your itinerary or discard items you don't need.",
+            cut.Find(".inbox-drafts-page > .entry-page-tools > .entry-page-subtitle").TextContent);
+        Assert.NotNull(cut.Find(".entry-page-tools + .card.tp-table-card > .card-header"));
+        Assert.Empty(cut.FindAll(".entry-page-actions"));
+    }
+
+    [Fact]
+    public void HistoryDescriptionDistinguishesEmailsFromDraftTripItemsEvenWhenEmpty()
+    {
+        Services.AddSingleton<IInboxHistoryApiClient>(new StubInboxHistoryApiClient([]));
+
+        var cut = Render<InboxHistory>();
+
+        Assert.Equal(
+            "View emails received by your trip inbox, including who sent them, when they arrived, and their processing status. Review extracted trip items on the Drafts page.",
+            cut.Find(".inbox-history-page > .entry-page-tools > .entry-page-subtitle").TextContent);
+        Assert.NotNull(cut.Find(".entry-page-tools + .card.tp-table-card > .card-header"));
+        Assert.Empty(cut.FindAll(".entry-page-actions"));
+    }
+
+    [Fact]
     public void DraftsPageListsPendingItemsForReview()
     {
         var draft = Draft(Guid.NewGuid(), Guid.NewGuid(), new DateTime(2026, 8, 12, 9, 30, 0));
@@ -47,16 +75,18 @@ public class InboxReviewPageTests : BunitContext
             Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
             Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
             Assert.Equal("Inbox", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
-            Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
-            Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.inbox-drafts-page"));
-            Assert.Equal("Review parsed items", cut.Find("header.entry-page-heading h1").TextContent);
+            Assert.NotNull(cut.Find("section.inbox-drafts-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+            Assert.Equal("Review Draft Trip Items", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));
             Assert.Equal("inbox", cut.FindComponent<EntryPageHeading>().Instance.Icon);
             Assert.NotNull(cut.Find(".entry-page-icon svg[aria-hidden='true'] rect"));
-            Assert.Equal("Refresh", cut.Find(".entry-page-actions button").TextContent);
-            Assert.Equal("/inbox/history", cut.Find(".entry-page-actions a").GetAttribute("href"));
-            Assert.Equal("History", cut.Find(".entry-page-actions a svg + span:not(.visually-hidden)").TextContent);
+            Assert.Empty(cut.FindAll(".entry-page-actions"));
+            Assert.NotNull(cut.Find(".inbox-drafts-page > .card.tp-table-card > .card-header [role='toolbar'].justify-content-end[aria-label='Inbox draft actions']"));
+            Assert.Equal("Refresh", cut.Find(".card-header button.btn-sm").TextContent);
+            Assert.Equal("/inbox/history", cut.Find(".card-header a.btn-sm").GetAttribute("href"));
+            Assert.Equal("History", cut.Find(".card-header a svg + span:not(.visually-hidden)").TextContent);
+            Assert.NotNull(cut.Find($".inbox-drafts-page > .card.tp-table-card > .card-body.p-3 > ul > li#draft-{draft.ParsedItemDraftId}"));
             Assert.Equal(["Refresh pending inbox items", "View received emails and their processing status",
                 "Confirm this parsed item and add it to its trip", "Edit this parsed item before confirming",
                 "Discard this parsed item without adding it to a trip"],
@@ -103,6 +133,7 @@ public class InboxReviewPageTests : BunitContext
         cut.FindAll("button").Single(b => b.TextContent.Contains("Discard", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() => Assert.Contains("No items are waiting for review", cut.Markup, StringComparison.Ordinal));
+        Assert.NotNull(cut.Find(".alert.alert-info svg"));
         Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Single(client.Discarded);
     }
@@ -115,6 +146,44 @@ public class InboxReviewPageTests : BunitContext
         var cut = Render<InboxDrafts>();
 
         cut.WaitForAssertion(() => Assert.Contains("No items are waiting for review", cut.Markup, StringComparison.Ordinal));
+        Assert.NotNull(cut.Find(".inbox-drafts-page > .card.tp-table-card > .card-body.p-3 > .alert-info[role='status']"));
+        Assert.False(cut.Find(".card-header button.btn-sm").HasAttribute("disabled"));
+        Assert.Equal("/inbox/history", cut.Find(".card-header a.btn-sm").GetAttribute("href"));
+    }
+
+    [Fact]
+    public async Task LoadingDraftsKeepsTheToolbarInTheCardHeader()
+    {
+        var pending = new TaskCompletionSource<IReadOnlyList<ParsedItemDraftDto>>();
+        Services.AddSingleton<IEmailIngestionApiClient>(new StubEmailIngestionApiClient([]) { DraftsResult = pending.Task });
+
+        var cut = Render<InboxDrafts>();
+
+        Assert.Equal("Loading drafts...", cut.Find(".tp-table-card > .card-body > [role='status']").TextContent);
+        Assert.True(cut.Find(".card-header button.btn-sm").HasAttribute("disabled"));
+        Assert.Equal("/inbox/history", cut.Find(".card-header a.btn-sm").GetAttribute("href"));
+        pending.SetResult([]);
+        await cut.InvokeAsync(() => Task.CompletedTask);
+        cut.WaitForAssertion(() => Assert.False(cut.Find(".card-header button").HasAttribute("disabled")));
+    }
+
+    [Fact]
+    public void DraftLoadFailureAppearsInsideTheThemedCard()
+    {
+        Services.AddSingleton<IEmailIngestionApiClient>(new StubEmailIngestionApiClient([])
+        {
+            DraftsResult = Task.FromException<IReadOnlyList<ParsedItemDraftDto>>(new HttpRequestException("Connection failed"))
+        });
+
+        var cut = Render<InboxDrafts>();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("We couldn't load your draft items. Please try again.",
+                cut.Find(".tp-table-card > .card-body > .alert-warning[role='alert']").TextContent);
+            Assert.False(cut.Find(".card-header button.btn-sm").HasAttribute("disabled"));
+            Assert.Equal("/inbox/history", cut.Find(".card-header a.btn-sm").GetAttribute("href"));
+        });
     }
 
     // Feature 024: the review queue proposes a home for each draft, but the traveler always has
@@ -828,16 +897,20 @@ public class InboxReviewPageTests : BunitContext
             Assert.Equal(["Home", "Inbox", "History"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
             Assert.Equal(["/", "/inbox/drafts"], cut.FindAll(".entry-breadcrumb a").Select(link => link.GetAttribute("href")));
             Assert.Equal("History", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
-            Assert.Null(cut.Find(".entry-breadcrumb").PreviousElementSibling);
-            Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.inbox-history-page"));
+            Assert.NotNull(cut.Find("section.inbox-history-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
             Assert.Equal("Inbox history", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));
             Assert.Equal("inbox", cut.FindComponent<EntryPageHeading>().Instance.Icon);
             Assert.NotNull(cut.Find(".entry-page-icon svg[aria-hidden='true'] rect"));
-            Assert.Equal("Refresh", cut.Find(".entry-page-actions button").TextContent);
-            Assert.Equal("/inbox/drafts", cut.Find(".entry-page-actions a").GetAttribute("href"));
-            Assert.Equal("Drafts", cut.Find(".entry-page-actions a svg + span:not(.visually-hidden)").TextContent);
+            Assert.Empty(cut.FindAll(".entry-page-actions"));
+            Assert.NotNull(cut.Find(".card > .card-header [role='toolbar'].justify-content-end[aria-label='Inbox history actions']"));
+            Assert.Equal("Refresh", cut.Find(".card-header button").TextContent);
+            Assert.Equal("/inbox/drafts", cut.Find(".card-header a").GetAttribute("href"));
+            Assert.Equal("Drafts", cut.Find(".card-header a svg + span:not(.visually-hidden)").TextContent);
+            Assert.NotNull(cut.Find(".card.tp-table-card > .card-body.p-0 > .table-responsive > table.tp-card-table.mb-0[aria-label='Inbox email history']"));
+            Assert.Equal(2, cut.FindAll(".card tbody tr").Count);
+            Assert.NotNull(cut.Find("table.table-striped.table-hover.align-middle:not(.table-sm)"));
             Assert.Equal(["Refresh inbox email history", "Review parsed items waiting for confirmation",
                 "Try processing this email again"],
                 cut.FindAll(".btn").Select(control => control.GetAttribute("title")));
@@ -853,6 +926,23 @@ public class InboxReviewPageTests : BunitContext
             Assert.Contains("Newsletter", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("Parsed", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("Unsupported", cut.Markup, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void EmptyInboxHistoryKeepsActionsInsideTheCard()
+    {
+        Services.AddSingleton<IInboxHistoryApiClient>(new StubInboxHistoryApiClient([]));
+
+        var cut = Render<InboxHistory>();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("No emails have been received yet.", cut.Find(".card-body .alert-info[role='status']").TextContent);
+            Assert.NotNull(cut.Find(".card.tp-table-card > .card-header"));
+            Assert.False(cut.Find(".card-header button").HasAttribute("disabled"));
+            Assert.Equal("/inbox/drafts", cut.Find(".card-header a").GetAttribute("href"));
+            Assert.Empty(cut.FindAll("table"));
         });
     }
 

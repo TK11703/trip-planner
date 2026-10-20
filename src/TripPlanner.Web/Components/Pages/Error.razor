@@ -1,9 +1,10 @@
 ﻿@page "/Error"
 @using System.Diagnostics
+@using TripPlanner.Web.Features.EntryPages
 
 <PageTitle>Error</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
+<EntryPageHeading Title="Error" Icon="warning" Breadcrumbs="Breadcrumbs" />
 <h2 class="text-danger">An error occurred while processing your request.</h2>
 
 @if (ShowRequestId)
@@ -25,6 +26,7 @@
 </p>
 
 @code{
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Error", IsCurrent: true)];
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 

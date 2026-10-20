@@ -6,12 +6,13 @@ namespace TripPlanner.Web.Features.Notifications;
 
 public interface INotificationApiClient
 {
-    Task<int> GetUnreadCountAsync(CancellationToken ct = default);
+    Task<int> GetTotalCountAsync(CancellationToken ct = default);
     Task<IReadOnlyList<NotificationResponse>> GetListAsync(CancellationToken ct = default);
     Task<bool> MarkReadAsync(Guid notificationId, CancellationToken ct = default);
     Task<int> MarkAllReadAsync(CancellationToken ct = default);
     Task<CompleteNotificationResponse?> CompleteAsync(Guid notificationId, CancellationToken ct = default);
     Task<bool> DeleteAsync(Guid notificationId, CancellationToken ct = default);
+    Task<int> DeleteAllAsync(CancellationToken ct = default);
     Task<NotificationPreferencesResponse?> GetPreferencesAsync(CancellationToken ct = default);
     Task<NotificationPreferenceResponse?> UpdatePreferenceAsync(string category, UpdateNotificationPreferenceRequest request, CancellationToken ct = default);
 }
@@ -22,7 +23,7 @@ public sealed class NotificationApiClient : INotificationApiClient
 
     public NotificationApiClient(HttpClient http) => _http = http;
 
-    public async Task<int> GetUnreadCountAsync(CancellationToken ct = default)
+    public async Task<int> GetTotalCountAsync(CancellationToken ct = default)
     {
         var response = await _http.GetAsync("/api/notifications/count", ct);
         if (!response.IsSuccessStatusCode)
@@ -31,7 +32,7 @@ public sealed class NotificationApiClient : INotificationApiClient
         }
 
         var payload = await response.Content.ReadFromJsonAsync<NotificationCountResponse>(cancellationToken: ct);
-        return payload?.UnreadCount ?? 0;
+        return payload?.TotalCount ?? 0;
     }
 
     public async Task<IReadOnlyList<NotificationResponse>> GetListAsync(CancellationToken ct = default)
@@ -79,6 +80,18 @@ public sealed class NotificationApiClient : INotificationApiClient
     {
         var response = await _http.DeleteAsync($"/api/notifications/{notificationId}", ct);
         return response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.NoContent;
+    }
+
+    public async Task<int> DeleteAllAsync(CancellationToken ct = default)
+    {
+        var response = await _http.DeleteAsync("/api/notifications", ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return 0;
+        }
+
+        var payload = await response.Content.ReadFromJsonAsync<DeleteAllNotificationsResponse>(cancellationToken: ct);
+        return payload?.DeletedCount ?? 0;
     }
 
     public async Task<NotificationPreferencesResponse?> GetPreferencesAsync(CancellationToken ct = default)

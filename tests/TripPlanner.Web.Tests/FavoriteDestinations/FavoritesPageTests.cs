@@ -37,8 +37,19 @@ public sealed class FavoritesPageTests : BunitContext
             breadcrumb.QuerySelectorAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Equal("/", breadcrumb.QuerySelector("a")?.GetAttribute("href"));
         Assert.Equal("Favorites", breadcrumb.QuerySelector("[aria-current='page']")?.TextContent.Trim());
-        Assert.Null(breadcrumb.PreviousElementSibling);
-        Assert.NotNull(cut.Find("nav.entry-breadcrumb + section.favorites-page"));
+        Assert.NotNull(cut.Find("section.favorites-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+    }
+
+    [Fact]
+    public void List_UsesSharedThemedTableCardStyles()
+    {
+        Services.AddSingleton<IFavoriteDestinationApiClient>(
+            new RecordingFavoriteDestinationApiClient([Favorite("Museum Island", "Berlin", "Berlin", "Germany", null)]));
+
+        var cut = Render<FavoritesPage>();
+
+        cut.WaitForAssertion(() =>
+            Assert.NotNull(cut.Find(".favorites-card.tp-table-card > .card-body .favorites-table.tp-card-table.table-striped.table-hover")));
     }
 
     [Fact]
@@ -68,7 +79,7 @@ public sealed class FavoritesPageTests : BunitContext
         Assert.Equal(["Save", "Cancel"], cut.FindAll(".card-footer button").Select(button => button.TextContent.Trim()));
         Assert.Equal("Add a favorite", cut.Find("h1").TextContent);
         Assert.Equal("Keep a destination handy to use when planning your trips.", cut.Find(".entry-page-subtitle").TextContent);
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-form-card"));
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.Empty(cut.FindAll("[role='alert']"));
         Assert.Empty(cut.FindAll(".validation-message"));

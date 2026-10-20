@@ -59,8 +59,11 @@ public sealed record NotificationListResponse(
     IReadOnlyList<NotificationResponse> Items,
     string? NextCursor = null);
 
-/// <summary>The recipient's current unread notification count.</summary>
-public sealed record NotificationCountResponse(int UnreadCount);
+/// <summary>The recipient's current unread and total (undeleted) notification counts.</summary>
+public sealed record NotificationCountResponse(int UnreadCount, int TotalCount = 0);
+
+/// <summary>Result of deleting all of the recipient's notifications.</summary>
+public sealed record DeleteAllNotificationsResponse(int DeletedCount);
 
 /// <summary>Result of marking a single notification read.</summary>
 public sealed record MarkNotificationReadResponse(Guid NotificationId, DateTimeOffset ReadAtUtc);

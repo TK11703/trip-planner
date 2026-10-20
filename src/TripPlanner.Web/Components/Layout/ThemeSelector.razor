@@ -5,8 +5,10 @@
 @inject AccountThemeInitializer AccountThemeInitializer
 
 <div class="theme-selector @(_initialized ? null : "theme-selector-loading")" role="group" aria-label="Theme preference">
-    <button type="button" class="btn btn-sm @(ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Light ? "active" : null)" @onclick="() => SetThemeAsync(TripPlanner.Contracts.Theme.ThemeMode.Light)" aria-pressed="@(ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Light)">Light</button>
-    <button type="button" class="btn btn-sm @(ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Dark ? "active" : null)" @onclick="() => SetThemeAsync(TripPlanner.Contracts.Theme.ThemeMode.Dark)" aria-pressed="@(ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Dark)">Dark</button>
+    <button type="button" class="btn btn-sm theme-toggle" @onclick="ToggleThemeAsync"
+            aria-label="@ToggleLabel" title="@ToggleLabel" disabled="@(!_initialized || _saving)">
+        <ActionIcon Name="@(IsDark ? "moon" : "sun")" />
+    </button>
 </div>
 @if (!string.IsNullOrWhiteSpace(_message))
 {
@@ -16,6 +18,11 @@
 @code {
     private string? _message;
     private bool _initialized;
+    private bool _saving;
+    private bool IsDark => ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Dark;
+    private string ToggleLabel => IsDark
+        ? "Current theme: Dark. Switch to light theme."
+        : "Current theme: Light. Switch to dark theme.";
 
     protected override void OnInitialized()
     {
@@ -40,23 +47,32 @@
                 // a script that is not ready yet must not take the whole circuit down with it.
             }
 
-            // Reveal the selector only after the applied theme is synced so the
-            // active button doesn't visibly flip from Light to Dark on load.
+            // Reveal only after browser/account state is synced to avoid flashing the wrong icon.
             _initialized = true;
             StateHasChanged();
         }
     }
 
-    private async Task SetThemeAsync(TripPlanner.Contracts.Theme.ThemeMode mode)
+    private async Task ToggleThemeAsync()
     {
-        await CallApiAsync(
-            async () =>
-            {
-                var response = await ThemePreferenceApi.SaveAsync(mode);
-                await ThemeState.ApplyAccountPreferenceAsync(response.ThemeMode);
-                _message = $"{response.ThemeMode} theme saved to your account.";
-            },
-            _ => _message = "We couldn't save your theme preference. Please try again.");
+        if (!_initialized || _saving) return;
+        _saving = true;
+        var mode = IsDark ? TripPlanner.Contracts.Theme.ThemeMode.Light : TripPlanner.Contracts.Theme.ThemeMode.Dark;
+        try
+        {
+            await CallApiAsync(
+                async () =>
+                {
+                    var response = await ThemePreferenceApi.SaveAsync(mode);
+                    await ThemeState.ApplyAccountPreferenceAsync(response.ThemeMode);
+                    _message = $"{response.ThemeMode} theme saved to your account.";
+                },
+                _ => _message = "We couldn't save your theme preference. Please try again.");
+        }
+        finally
+        {
+            _saving = false;
+        }
     }
 
     public void Dispose() => ThemeState.Changed -= StateHasChanged;

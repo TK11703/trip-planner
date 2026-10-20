@@ -1,4 +1,7 @@
 .app-shell {
+    --app-sidebar-expanded-width: 16rem;
+    --app-sidebar-compact-width: 4.5rem;
+    --app-topbar-height: 4rem;
     display: flex;
     min-height: 100vh;
     min-height: 100dvh;
@@ -6,19 +9,21 @@
 }
 
 .app-main {
+    --app-content-gutter: clamp(.75rem, 2.5vw, 2rem);
     flex: 1 1 auto;
     min-width: 0;
+    padding-top: var(--app-topbar-height);
 }
 
 .app-content {
     min-width: 0;
     max-width: 100%;
-    padding: 1.25rem clamp(.75rem, 2.5vw, 2rem);
+    padding: 0 var(--app-content-gutter) 1.25rem;
 }
 
 @media (min-width: 992px) {
-    .app-content {
-        padding: 2rem clamp(1.25rem, 3vw, 3rem);
+    .app-main {
+        --app-content-gutter: clamp(1.25rem, 3vw, 3rem);
     }
 }
 

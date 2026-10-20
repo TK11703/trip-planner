@@ -10,6 +10,19 @@ public interface ITripReadRepository
 {
     Task<TripListResponse> GetPageAsync(string ownerUserId, string? callerEmail, int page, int pageSize, CancellationToken cancellationToken);
     Task<TripListResponse> GetScopedPageAsync(string ownerUserId, string? callerEmail, TripListScope scope, int page, int pageSize, CancellationToken cancellationToken);
+    Task<TripListResponse> GetFilteredPageAsync(
+        string ownerUserId,
+        string? callerEmail,
+        TripListScope scope,
+        string? search,
+        DateOnly? dateFrom,
+        DateOnly? dateTo,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+        => scope == TripListScope.Accessible
+            ? GetPageAsync(ownerUserId, callerEmail, page, pageSize, cancellationToken)
+            : GetScopedPageAsync(ownerUserId, callerEmail, scope, page, pageSize, cancellationToken);
     Task<IReadOnlyList<TripSummary>> GetRecentAsync(string ownerUserId, int limit, CancellationToken cancellationToken);
     Task<TripDetail?> GetDetailAsync(string ownerUserId, Guid tripId, CancellationToken cancellationToken);
 }
@@ -47,6 +60,62 @@ public sealed class TripReadRepository : ITripReadRepository
                 OwnerUserId = ownerUserId,
                 CallerEmail = callerEmail,
                 Scope = scope == TripListScope.Owned ? "owned" : "shared",
+                Limit = pageSize,
+                Offset = offset
+            },
+            cancellationToken: cancellationToken))).ToArray();
+
+        var total = rows.FirstOrDefault()?.TotalCount ?? 0;
+        var trips = rows
+            .Where(row => row.TripId.HasValue)
+            .Select(row => new TripSummary(
+                row.TripId!.Value,
+                row.Name!,
+                row.StartDate!.Value,
+                row.EndDate!.Value,
+                row.UpdatedAtUtc!.Value,
+                row.ItemCount!.Value,
+                TripAccessLevels.Parse(row.AccessLevel!),
+                row.IsOwner!.Value,
+                row.Description))
+            .ToArray();
+        return new TripListResponse(trips, page, pageSize, total);
+    }
+
+    public async Task<TripListResponse> GetFilteredPageAsync(
+        string ownerUserId,
+        string? callerEmail,
+        TripListScope scope,
+        string? search,
+        DateOnly? dateFrom,
+        DateOnly? dateTo,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        await using var conn = await _factory.CreateOpenConnectionAsync(cancellationToken);
+        var query = _sql.Get("Queries/Trips/GetFilteredTripsPage.sql");
+        var offset = ((long)page - 1L) * pageSize;
+        var escapedSearch = string.IsNullOrWhiteSpace(search)
+            ? null
+            : search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal)
+                .Replace("_", "\\_", StringComparison.Ordinal);
+        var rows = (await conn.QueryAsync<ScopedTripSummaryPageRow>(new CommandDefinition(
+            query,
+            new
+            {
+                OwnerUserId = ownerUserId,
+                CallerEmail = callerEmail,
+                Scope = scope switch
+                {
+                    TripListScope.Owned => "owned",
+                    TripListScope.Shared => "shared",
+                    _ => "accessible"
+                },
+                Search = escapedSearch,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
                 Limit = pageSize,
                 Offset = offset
             },

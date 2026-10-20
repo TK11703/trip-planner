@@ -3,17 +3,67 @@
 @rendermode InteractiveServer
 @inherits ApiComponentBase
 @inject ITripApiClient TripApi
+@inject NavigationManager Navigation
 @using TripPlanner.Web.Features.EntryPages
+@using System.Globalization
 
 <PageTitle>Trips</PageTitle>
 
-<EntryBreadcrumb Items="Breadcrumbs" />
+<EntryPageHeading Title="Trips" Context="Browse trips you own and trips shared with you." Icon="trip" Breadcrumbs="Breadcrumbs" />
 
-<EntryPageHeading Title="Trips" Context="Keep the travel plans you own organized in one place." Icon="trip">
-    <Actions>
-        <a class="btn btn-primary" href="@EntryPageUrls.TripCreate(OriginHref)">New trip</a>
-    </Actions>
-</EntryPageHeading>
+<form class="card trips-filter-card mb-4" @onsubmit="ApplyFiltersAsync" @onsubmit:preventDefault>
+    <div class="card-body">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-lg">
+                <label class="visually-hidden" for="trip-search">Search trips</label>
+                <input id="trip-search" class="form-control form-control-sm" type="search" maxlength="100"
+                       placeholder="Search trip name or description" title="Search trips by name or description" @bind="_search" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="visually-hidden" for="trip-date-from">From date</label>
+                <div class="trips-filter-date @(string.IsNullOrEmpty(_dateFrom) ? "trips-filter-date-empty" : null)">
+                    <input id="trip-date-from" class="form-control form-control-sm" type="date" title="Show trips ending on or after this date"
+                           value="@_dateFrom" @onchange="OnDateFromChanged" />
+                    @if (string.IsNullOrEmpty(_dateFrom))
+                    {
+                        <span class="trips-filter-placeholder" aria-hidden="true">From date</span>
+                    }
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="visually-hidden" for="trip-date-to">To date</label>
+                <div class="trips-filter-date @(string.IsNullOrEmpty(_dateTo) ? "trips-filter-date-empty" : null)">
+                    <input id="trip-date-to" class="form-control form-control-sm" type="date" title="Show trips starting on or before this date"
+                           value="@_dateTo" min="@(ParsedDateFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
+                           @onchange="OnDateToChanged" />
+                    @if (string.IsNullOrEmpty(_dateTo))
+                    {
+                        <span class="trips-filter-placeholder" aria-hidden="true">To date</span>
+                    }
+                </div>
+            </div>
+            <div class="col col-lg-2">
+                <label class="visually-hidden" for="trip-scope">Trip access</label>
+                <select id="trip-scope" class="form-select form-select-sm text-body-secondary" title="Choose trips you own or trips shared with you" @bind="_scopeValue">
+                    <option value="owned">Owned trips</option>
+                    <option value="shared">Shared trips</option>
+                </select>
+            </div>
+            <div class="col-auto d-flex gap-2">
+                <button class="btn btn-primary btn-sm trips-filter-action" type="submit" title="Apply trip filters" aria-label="Apply trip filters">
+                    <ActionIcon Name="filter" />
+                </button>
+                <button class="btn btn-outline-secondary btn-sm trips-filter-action" type="button" title="Clear filters" aria-label="Clear filters" @onclick="ClearFiltersAsync">
+                    <ActionIcon Name="cancel" />
+                </button>
+            </div>
+        </div>
+        @if (_filterError is not null)
+        {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">@_filterError</div>
+        }
+    </div>
+</form>
 
 @if (_isLoading)
 {
@@ -23,9 +73,19 @@ else if (_error is not null)
 {
     <PublicContentFallback Title="We couldn't load your trips right now." Detail="@_error" />
 }
-else if (_response.TotalCount == 0)
+else if (_filterError is not null)
+{
+    <div class="text-secondary" role="status">Correct the filter values and submit again to view trips.</div>
+}
+else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Owned)
 {
     <NoTripsEmptyState ReturnUrl="@OriginHref" />
+}
+else if (_response.TotalCount == 0)
+{
+    <div class="alert alert-info" role="status">
+        No trips match these filters. Try a different search, date range, or access type.
+    </div>
 }
 else
 {
@@ -43,8 +103,8 @@ else
             Page @_response.Page of @TotalPages (@_response.TotalCount trips)
         </div>
         <div class="btn-group">
-            <a class="btn btn-outline-secondary @(_response.Page <= 1 ? "disabled" : null)" aria-disabled="@(_response.Page <= 1 ? "true" : "false")" href="@EntryPageUrls.TripsList(Math.Max(1, _response.Page - 1), _response.PageSize)">Previous</a>
-            <a class="btn btn-outline-secondary @(_response.Page >= TotalPages ? "disabled" : null)" aria-disabled="@(_response.Page >= TotalPages ? "true" : "false")" href="@EntryPageUrls.TripsList(Math.Min(TotalPages, _response.Page + 1), _response.PageSize)">Next</a>
+            <a class="btn btn-outline-secondary @(_response.Page <= 1 ? "disabled" : null)" aria-disabled="@(_response.Page <= 1 ? "true" : "false")" href="@TripsHref(Math.Max(1, _response.Page - 1))">Previous</a>
+            <a class="btn btn-outline-secondary @(_response.Page >= TotalPages ? "disabled" : null)" aria-disabled="@(_response.Page >= TotalPages ? "true" : "false")" href="@TripsHref(Math.Min(TotalPages, _response.Page + 1))">Next</a>
         </div>
     </nav>
 
@@ -59,18 +119,117 @@ else
 @code {
     private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Trips", IsCurrent: true)];
     private const int DefaultPageSize = 12;
+    [SupplyParameterFromQuery(Name = "q")] public string? RequestedSearch { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? RequestedDateFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? RequestedDateTo { get; set; }
+    [SupplyParameterFromQuery(Name = "scope")] public string? RequestedScope { get; set; }
     [SupplyParameterFromQuery(Name = "page")] public int? RequestedPage { get; set; }
     [SupplyParameterFromQuery(Name = "pageSize")] public int? RequestedPageSize { get; set; }
     private int PageSize => Math.Clamp(RequestedPageSize ?? DefaultPageSize, 1, 100);
     private int Page => Math.Clamp(RequestedPage ?? 1, 1, 100000);
-    private string OriginHref => EntryPageUrls.TripsList(Page, PageSize);
+    private string _search = string.Empty;
+    private string _dateFrom = string.Empty;
+    private string _dateTo = string.Empty;
+    private string _scopeValue = "owned";
+    private string? _filterError;
+    private TripListScope _scope = TripListScope.Owned;
+    private DateOnly? ParsedDateFrom => ParseDate(_dateFrom);
+    private DateOnly? ParsedDateTo => ParseDate(_dateTo);
+    private bool HasFilters => !string.IsNullOrWhiteSpace(_search) || !string.IsNullOrEmpty(_dateFrom) || !string.IsNullOrEmpty(_dateTo);
+    private string OriginHref => EntryPageUrls.TripsList(Page, _response.PageSize, _search, ParsedDateFrom, ParsedDateTo, _scope);
+    private string TripsHref(int page) => EntryPageUrls.TripsList(page, _response.PageSize, _search, ParsedDateFrom, ParsedDateTo, _scope);
     private bool _isLoading = true;
     private string? _error;
     private TripListResponse _response = new(Array.Empty<TripSummary>(), 1, DefaultPageSize, 0);
 
     private int TotalPages => Math.Max(1, (int)Math.Ceiling(_response.TotalCount / (double)_response.PageSize));
 
-    protected override async Task OnParametersSetAsync() => await LoadPageAsync(Page);
+    protected override async Task OnParametersSetAsync()
+    {
+        _search = RequestedSearch ?? string.Empty;
+        _dateFrom = RequestedDateFrom ?? string.Empty;
+        _dateTo = RequestedDateTo ?? string.Empty;
+        _scopeValue = RequestedScope == "shared" ? "shared" : "owned";
+        _scope = _scopeValue == "shared" ? TripListScope.Shared : TripListScope.Owned;
+        _filterError = ValidateFilters(out _, out _);
+        if (_filterError is not null)
+        {
+            _isLoading = false;
+            return;
+        }
+
+        await LoadPageAsync(Page);
+    }
+
+    private Task ApplyFiltersAsync()
+    {
+        _filterError = null;
+        _filterError = ValidateFilters(out var dateFrom, out var dateTo);
+        if (_filterError is not null)
+        {
+            return Task.CompletedTask;
+        }
+
+        _scope = _scopeValue == "shared" ? TripListScope.Shared : TripListScope.Owned;
+        Navigation.NavigateTo(EntryPageUrls.TripsList(1, PageSize, _search, dateFrom, dateTo, _scope));
+        return Task.CompletedTask;
+    }
+
+    private async Task ClearFiltersAsync()
+    {
+        _search = string.Empty;
+        _dateFrom = string.Empty;
+        _dateTo = string.Empty;
+        _scopeValue = "owned";
+        _scope = TripListScope.Owned;
+        _filterError = null;
+        _error = null;
+        var destination = EntryPageUrls.TripsList(scope: TripListScope.Owned);
+        if (Navigation.Uri == Navigation.ToAbsoluteUri(destination).AbsoluteUri)
+        {
+            await LoadPageAsync(1);
+        }
+        else
+        {
+            Navigation.NavigateTo(destination);
+        }
+    }
+
+    private void OnDateFromChanged(ChangeEventArgs args)
+    {
+        _dateFrom = args.Value?.ToString() ?? string.Empty;
+        if (ParsedDateFrom is { } start && (ParsedDateTo is not { } end || end < start))
+        {
+            _dateTo = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void OnDateToChanged(ChangeEventArgs args) => _dateTo = args.Value?.ToString() ?? string.Empty;
+
+    private static DateOnly? ParseDate(string? value)
+        => DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date
+            : null;
+
+    private string? ValidateFilters(out DateOnly? dateFrom, out DateOnly? dateTo)
+    {
+        dateFrom = ParseDate(_dateFrom);
+        dateTo = ParseDate(_dateTo);
+        if (_search.Length > 100 || _search.Any(char.IsControl))
+        {
+            return "Search text must be 100 characters or fewer and contain no control characters.";
+        }
+
+        if ((!string.IsNullOrWhiteSpace(_dateFrom) && dateFrom is null)
+            || (!string.IsNullOrWhiteSpace(_dateTo) && dateTo is null))
+        {
+            return "Enter valid dates for the selected range.";
+        }
+
+        return dateFrom is { } from && dateTo is { } to && from > to
+            ? "The start date must be on or before the end date."
+            : null;
+    }
 
     private async Task LoadPageAsync(int page)
     {
@@ -78,7 +237,8 @@ else
         _error = null;
 
         await CallApiAsync(
-            async () => _response = await TripApi.GetOwnedTripsAsync(page, PageSize),
+            async () => _response = await TripApi.GetFilteredTripsAsync(_scope, page, PageSize,
+                string.IsNullOrWhiteSpace(_search) ? null : _search.Trim(), ParsedDateFrom, ParsedDateTo),
             message => _error = message);
 
         _isLoading = false;

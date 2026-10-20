@@ -1,0 +1,65 @@
+.trips-filter-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.9375rem;
+    height: 1.9375rem;
+}
+
+.trips-filter-card .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    opacity: 1;
+}
+
+.trips-filter-date {
+    position: relative;
+    font-size: .875rem;
+}
+
+.trips-filter-placeholder {
+    position: absolute;
+    top: 50%;
+    left: .5rem;
+    transform: translateY(-50%);
+    color: var(--bs-secondary-color);
+    font-size: inherit;
+    pointer-events: none;
+}
+
+/* Native date inputs ignore placeholder attributes; retain their picker and focus behavior. */
+.trips-filter-date-empty:not(:focus-within) .form-control {
+    color: transparent;
+}
+
+.trips-filter-date:focus-within .trips-filter-placeholder {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .trips-filter-card .form-control,
+    .trips-filter-card .form-select {
+        height: 2.75rem;
+        min-height: 2.75rem;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+    }
+
+    .trips-filter-card .form-select {
+        padding-right: 2.25rem;
+    }
+
+    .trips-filter-date {
+        font-size: 1rem;
+    }
+
+    .trips-filter-placeholder {
+        left: .75rem;
+    }
+
+    .trips-filter-action {
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1rem;
+    }
+}

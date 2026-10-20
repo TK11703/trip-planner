@@ -54,6 +54,18 @@ public class RecentTripsComponentTests : BunitContext
     }
 
     [Fact]
+    public void SignedInUser_RequestsOnlyTheThreeMostRecentTrips()
+    {
+        var client = new RecordingTripApiClient(Array.Empty<TripSummary>());
+        Services.AddSingleton<ITripApiClient>(client);
+        Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
+
+        var cut = Render<RecentTripsList>();
+
+        cut.WaitForAssertion(() => Assert.Equal(3, client.RequestedLimit));
+    }
+
+    [Fact]
     public void SignedInUser_WithTrips_RendersNameAndDescriptionWithoutTripLabel()
     {
         var trip = new TripSummary(Guid.NewGuid(), "Paris planning", new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 6), DateTimeOffset.UtcNow, 0,
@@ -124,6 +136,7 @@ public class RecentTripsComponentTests : BunitContext
     {
         private readonly IReadOnlyList<TripSummary> _trips;
         public int RecentCallCount { get; private set; }
+        public int? RequestedLimit { get; private set; }
 
         public RecordingTripApiClient(IReadOnlyList<TripSummary> trips) => _trips = trips;
 
@@ -133,6 +146,7 @@ public class RecentTripsComponentTests : BunitContext
         public Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default)
         {
             RecentCallCount++;
+            RequestedLimit = limit;
             return Task.FromResult(_trips);
         }
 

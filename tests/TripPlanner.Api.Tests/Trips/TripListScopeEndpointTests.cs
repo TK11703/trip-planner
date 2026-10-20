@@ -38,6 +38,22 @@ public sealed class TripListScopeEndpointTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("?q=first&q=second")]
+    [InlineData("?from=2026-04-01&from=2026-04-02")]
+    [InlineData("?from=04-01-2026")]
+    [InlineData("?to=2026-02-30")]
+    [InlineData("?from=2026-04-10&to=2026-04-01")]
+    [InlineData("?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]
+    public async Task InvalidTripFiltersAreRejected(string query)
+    {
+        using var client = CreateClient($"filter-user-{Guid.NewGuid():N}");
+
+        using var response = await client.GetAsync("/api/trips" + query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task OwnedScopeUsesAuthenticatedClaimRatherThanRequestIdentity()
     {
@@ -114,6 +130,55 @@ public sealed class TripListScopeEndpointTests
     }
 
     [Fact]
+    public async Task SearchDateRangeAndScopeFilterBeforeCountingAndPagination()
+    {
+        var caller = $"filter-user-{Guid.NewGuid():N}";
+        var otherOwner = $"filter-user-{Guid.NewGuid():N}";
+        var ownedMatch = await SeedAsync(caller, "Kyoto spring", "Cherry blossoms in Kyoto",
+            new DateOnly(2026, 4, 1), new DateOnly(2026, 4, 10));
+        var literalWildcardMatch = await SeedAsync(caller, "100% bonus", null,
+            new DateOnly(2026, 4, 1), new DateOnly(2026, 4, 10));
+        await SeedAsync(caller, "100X bonus", null,
+            new DateOnly(2026, 4, 1), new DateOnly(2026, 4, 10));
+        await SeedAsync(caller, "Kyoto later", "Cherry blossoms in Kyoto",
+            new DateOnly(2026, 4, 16), new DateOnly(2026, 4, 20));
+        var sharedMatch = await SeedAsync(otherOwner, "Kyoto shared", "A shared Kyoto trip",
+            new DateOnly(2026, 4, 8), new DateOnly(2026, 4, 12));
+        var privateTrip = await SeedAsync(otherOwner, "Kyoto private", "A private Kyoto trip",
+            new DateOnly(2026, 4, 8), new DateOnly(2026, 4, 12));
+        await using (var connection = await _factory.OpenAsync())
+        {
+            await connection.ExecuteAsync(
+                """
+                INSERT INTO trip_shares (trip_id, member_user_id, access_level, created_by_user_id)
+                VALUES (@sharedMatch, @caller, 'viewer', @otherOwner);
+                """, new { sharedMatch, caller, otherOwner });
+        }
+
+        using var client = CreateClient(caller);
+        var owned = await client.GetFromJsonAsync<TripListResponse>(
+            "/api/trips?scope=owned&q=cherry&from=2026-04-05&to=2026-04-15&page=1&pageSize=1");
+        var ownedSecondPage = await client.GetFromJsonAsync<TripListResponse>(
+            "/api/trips?scope=owned&q=cherry&from=2026-04-05&to=2026-04-15&page=2&pageSize=1");
+        var shared = await client.GetFromJsonAsync<TripListResponse>(
+            "/api/trips?scope=shared&q=Kyoto&from=2026-04-05&to=2026-04-15");
+        var escapedSearch = await client.GetFromJsonAsync<TripListResponse>(
+            "/api/trips?scope=owned&q=100%25");
+
+        Assert.NotNull(owned);
+        Assert.Equal([ownedMatch], owned.Trips.Select(trip => trip.TripId));
+        Assert.Equal(1, owned.TotalCount);
+        Assert.NotNull(ownedSecondPage);
+        Assert.Empty(ownedSecondPage.Trips);
+        Assert.Equal(1, ownedSecondPage.TotalCount);
+        Assert.NotNull(shared);
+        Assert.Equal([sharedMatch], shared.Trips.Select(trip => trip.TripId));
+        Assert.DoesNotContain(privateTrip, shared.Trips.Select(trip => trip.TripId));
+        Assert.NotNull(escapedSearch);
+        Assert.Equal([literalWildcardMatch], escapedSearch.Trips.Select(trip => trip.TripId));
+    }
+
+    [Fact]
     public async Task ScopeEndpointPreservesAuthenticationAndConfiguredScopeFailures()
     {
         using var anonymous = _factory.CreateClient();
@@ -135,15 +200,28 @@ public sealed class TripListScopeEndpointTests
         return client;
     }
 
-    private async Task<Guid> SeedAsync(string owner, string name)
+    private async Task<Guid> SeedAsync(
+        string owner,
+        string name,
+        string? description = null,
+        DateOnly? startDate = null,
+        DateOnly? endDate = null)
     {
         var tripId = Guid.NewGuid();
         await using var connection = await _factory.OpenAsync();
         await connection.ExecuteAsync(
             """
-            INSERT INTO trips (trip_id, owner_user_id, name, start_date, end_date)
-            VALUES (@tripId, @owner, @name, DATE '2026-07-10', DATE '2026-07-20');
-            """, new { tripId, owner, name });
+            INSERT INTO trips (trip_id, owner_user_id, name, description, start_date, end_date)
+            VALUES (@tripId, @owner, @name, CAST(@description AS text), CAST(@startDate AS date), CAST(@endDate AS date));
+            """, new
+            {
+                tripId,
+                owner,
+                name,
+                description,
+                startDate = startDate ?? new DateOnly(2026, 7, 10),
+                endDate = endDate ?? new DateOnly(2026, 7, 20)
+            });
         return tripId;
     }
 }

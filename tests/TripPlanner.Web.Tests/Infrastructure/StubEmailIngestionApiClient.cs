@@ -23,6 +23,7 @@ internal sealed class StubEmailIngestionApiClient(IReadOnlyList<ParsedItemDraftD
     public ApiError? NextError { get; set; }
 
     public int Fetches { get; private set; }
+    public Task<IReadOnlyList<ParsedItemDraftDto>>? DraftsResult { get; set; }
 
     /// <summary>The outcome the next confirm reports back. Tests set this to mimic a leg.</summary>
     public DraftOutcome NextConfirmOutcome { get; set; } = DraftOutcome.Item;
@@ -30,7 +31,7 @@ internal sealed class StubEmailIngestionApiClient(IReadOnlyList<ParsedItemDraftD
     public Task<IReadOnlyList<ParsedItemDraftDto>> GetDraftsAsync(CancellationToken ct = default)
     {
         Fetches++;
-        return Task.FromResult<IReadOnlyList<ParsedItemDraftDto>>([.. _drafts]);
+        return DraftsResult ?? Task.FromResult<IReadOnlyList<ParsedItemDraftDto>>([.. _drafts]);
     }
 
     public Task<DraftMutationResult<ParsedItemDraftDto>> UpdateDraftAsync(Guid draftId, UpdateParsedItemDraftRequest request, CancellationToken ct = default)

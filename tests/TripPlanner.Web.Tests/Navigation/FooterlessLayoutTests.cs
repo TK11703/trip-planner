@@ -44,12 +44,13 @@ public sealed class FooterlessLayoutTests : BunitContext
 
     private sealed class NoopNotifications : INotificationApiClient
     {
-        public Task<int> GetUnreadCountAsync(CancellationToken ct = default) => Task.FromResult(0);
+        public Task<int> GetTotalCountAsync(CancellationToken ct = default) => Task.FromResult(0);
         public Task<IReadOnlyList<NotificationResponse>> GetListAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> MarkReadAsync(Guid notificationId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<int> MarkAllReadAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<CompleteNotificationResponse?> CompleteAsync(Guid notificationId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> DeleteAsync(Guid notificationId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<int> DeleteAllAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<NotificationPreferencesResponse?> GetPreferencesAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<NotificationPreferenceResponse?> UpdatePreferenceAsync(string category, UpdateNotificationPreferenceRequest request, CancellationToken ct = default) => throw new NotSupportedException();
     }

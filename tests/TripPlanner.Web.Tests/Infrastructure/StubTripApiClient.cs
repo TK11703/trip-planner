@@ -40,6 +40,13 @@ public sealed class StubTripApiClient : ITripApiClient
     public int MapRequestCount { get; private set; }
     public int OwnedRequestCount { get; private set; }
     public int SharedRequestCount { get; private set; }
+    public int FilteredRequestCount { get; private set; }
+    public TripListScope? RequestedScope { get; private set; }
+    public int? RequestedPage { get; private set; }
+    public int? RequestedPageSize { get; private set; }
+    public string? RequestedSearch { get; private set; }
+    public DateOnly? RequestedDateFrom { get; private set; }
+    public DateOnly? RequestedDateTo { get; private set; }
     public TripMapResponse MapResponse { get; set; } = new(Array.Empty<TripMapLocation>());
 
     public Task<TripListResponse> GetTripsAsync(int page = 1, int pageSize = 12, CancellationToken ct = default)
@@ -56,6 +63,19 @@ public sealed class StubTripApiClient : ITripApiClient
     {
         SharedRequestCount++;
         return GetTripsAsync(page, pageSize, ct);
+    }
+    public Task<TripListResponse> GetFilteredTripsAsync(TripListScope scope, int page, int pageSize, string? search, DateOnly? dateFrom, DateOnly? dateTo, CancellationToken ct = default)
+    {
+        FilteredRequestCount++;
+        RequestedScope = scope;
+        RequestedPage = page;
+        RequestedPageSize = pageSize;
+        RequestedSearch = search;
+        RequestedDateFrom = dateFrom;
+        RequestedDateTo = dateTo;
+        return scope == TripListScope.Shared
+            ? GetSharedTripsAsync(page, pageSize, ct)
+            : GetOwnedTripsAsync(page, pageSize, ct);
     }
     public Task<IReadOnlyList<TripSummary>> GetRecentAsync(int? limit = null, CancellationToken ct = default) => RecentFailure is null
         ? Task.FromResult(_recent)

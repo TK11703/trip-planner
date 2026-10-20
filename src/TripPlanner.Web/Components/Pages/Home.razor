@@ -1,13 +1,16 @@
 @page "/"
 @rendermode InteractiveServer
+@using TripPlanner.Web.Features.EntryPages
 
 <PageTitle>Trip Planner</PageTitle>
 
-<section class="hero-welcome rounded-4 p-4 p-md-5 mb-4 shadow-sm">
+<EntryPageHeading Title="Home" Icon="home" Breadcrumbs="Breadcrumbs" />
+
+<section class="hero-welcome p-4 p-md-5 mb-4">
     <div class="row align-items-center g-4">
-        <div class="col-lg-6">
+        <div class="col-lg-7 col-xl-6">
             <p class="brand-eyebrow text-white-50">Plan trips with confidence</p>
-            <h1 class="display-5 fw-bold mb-3">Plan your next great trip before you pack.</h1>
+            <h2 class="display-5 fw-bold mb-3">Plan your next great trip before you pack.</h2>
             <p class="lead mb-4">Bring stays, activities, reservations, and day-by-day plans into one clear trip plan built for calm, confident travel by car, train, plane, or boat.</p>
             <AuthorizeView>
                 <Authorized>
@@ -23,15 +26,16 @@
                     </div>
                 </NotAuthorized>
             </AuthorizeView>
+
+            @code {
+                private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", IsCurrent: true)];
+            }
             <ul class="transport-cues" aria-label="Ways to travel">
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">🚗</span> Car</li>
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">🚆</span> Train</li>
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">✈️</span> Plane</li>
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">⛴️</span> Boat</li>
             </ul>
-        </div>
-        <div class="col-lg-6">
-            <img class="hero-media" src="img/brand/home-welcome.svg" alt="A globe under aurora light with car, train, plane, and boat travel icons" loading="eager" width="640" height="460" />
         </div>
     </div>
 </section>

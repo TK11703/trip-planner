@@ -12,10 +12,8 @@
 
 <PageTitle>Favorites</PageTitle>
 
-<EntryBreadcrumb Items="Breadcrumbs" />
-
 <section class="favorites-page">
-    <EntryPageHeading Title="Favorites" Context="Places you want to remember for a future trip." Icon="favorite" />
+    <EntryPageHeading Title="Favorites" Context="Places you want to remember for a future trip." Icon="favorite" Breadcrumbs="Breadcrumbs" />
 
     @if (_isLoading)
     {
@@ -53,7 +51,7 @@
             </span>
         </nav>
 
-        <div id="favorite-panel-list" class="card favorites-card">
+        <div id="favorite-panel-list" class="card favorites-card tp-table-card">
             <div class="card-header">
                 <div class="row g-2 align-items-center">
                     <div class="col-12 col-md-6">
@@ -99,7 +97,7 @@
                 else if (_favorites.Count > 0)
                 {
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle favorites-table mb-0">
+                        <table class="table table-striped table-hover align-middle favorites-table tp-card-table mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col" class="favorites-select-col">

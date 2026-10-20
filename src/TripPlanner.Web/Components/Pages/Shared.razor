@@ -7,9 +7,7 @@
 
 <PageTitle>Shared trips</PageTitle>
 
-<EntryBreadcrumb Items="Breadcrumbs" />
-
-<EntryPageHeading Title="Shared trips" Context="Trips other travelers have shared with you." Icon="share" />
+<EntryPageHeading Title="Shared trips" Context="Trips other travelers have shared with you." Icon="share" Breadcrumbs="Breadcrumbs" />
 
 @if (_isLoading)
 {
@@ -21,7 +19,10 @@ else if (_error is not null)
 }
 else if (_response.TotalCount == 0)
 {
-    <p class="text-secondary">No trips have been shared with you yet.</p>
+    <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+        <ActionIcon Name="info" CssClass="flex-shrink-0" />
+        <span>No trips have been shared with you yet.</span>
+    </div>
 }
 else
 {

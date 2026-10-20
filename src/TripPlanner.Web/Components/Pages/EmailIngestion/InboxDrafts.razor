@@ -8,184 +8,192 @@
 @inject IEmailIngestionApiClient EmailIngestionApi
 @inject NavigationManager Nav
 
-<PageTitle>Review parsed items</PageTitle>
-
-<EntryBreadcrumb Items="Breadcrumbs" />
+<PageTitle>Review Draft Trip Items</PageTitle>
 
 <section class="inbox-drafts-page">
-    <EntryPageHeading Title="Review parsed items" Icon="inbox">
-        <Actions>
-            <button type="button" class="btn btn-outline-secondary btn-sm" title="Refresh pending inbox items" @onclick="LoadAsync" disabled="@(_isLoading || _isBusy)"><ActionIcon Name="refresh" /><span class="visually-hidden">Refresh</span></button>
-            <a class="btn btn-outline-secondary btn-sm" title="View received emails and their processing status" href="/inbox/history"><ActionIcon Name="history" CssClass="me-1 align-text-bottom" /><span>History</span></a>
-        </Actions>
-    </EntryPageHeading>
+    <EntryPageHeading Title="Review Draft Trip Items"
+                      Context="These draft trip items were extracted from booking confirmation emails forwarded to your trip inbox. Review and edit the details, then confirm to add them to your itinerary or discard items you don't need."
+                      Icon="inbox" Breadcrumbs="Breadcrumbs" />
 
-    @if (_isLoading)
-    {
-        <div class="text-secondary">Loading drafts...</div>
-    }
-    else if (_loadError is not null)
-    {
-        <div class="alert alert-warning" role="alert">@_loadError</div>
-    }
-    else if (_drafts.Count == 0)
-    {
-        <div class="alert alert-info" role="status">No items are waiting for review. Forward a booking confirmation email to your trip inbox to get started.</div>
-    }
-    else
-    {
-        <ul class="list-unstyled">
-            @foreach (var draft in _drafts)
+    <div class="card tp-table-card">
+        <div class="card-header">
+            <div class="d-flex flex-wrap gap-2 justify-content-end" role="toolbar" aria-label="Inbox draft actions">
+                <button type="button" class="btn btn-outline-secondary btn-sm" title="Refresh pending inbox items" @onclick="LoadAsync" disabled="@(_isLoading || _isBusy)"><ActionIcon Name="refresh" /><span class="visually-hidden">Refresh</span></button>
+                <a class="btn btn-outline-secondary btn-sm" title="View received emails and their processing status" href="/inbox/history"><ActionIcon Name="history" CssClass="me-1 align-text-bottom" /><span>History</span></a>
+            </div>
+        </div>
+        <div class="card-body p-3">
+            @if (_isLoading)
             {
-                <li id="draft-@draft.ParsedItemDraftId" class="card mb-3">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-3">
-                            <div class="flex-grow-1">
-                                <div class="fw-semibold mb-1">@(draft.Title ?? draft.ItemType ?? "Untitled item")</div>
-                                @if (draft.ProposedOutcome == DraftOutcome.Leg)
-                                {
-                                    <span class="badge text-bg-primary me-1" data-testid="draft-outcome-badge">Trip leg</span>
-                                    @if (IsTravelLeg(draft) && !string.IsNullOrWhiteSpace(draft.TransportationMode))
-                                    {
-                                        <span class="badge text-bg-secondary me-1">@TransportationModes.Label(draft.TransportationMode)</span>
-                                    }
-                                }
-                                else if (!string.IsNullOrWhiteSpace(draft.ItemType))
-                                {
-                                    <span class="badge text-bg-secondary me-1">@draft.ItemType</span>
-                                }
-                                @if (draft.ProposedOutcome == DraftOutcome.Leg
-                                     && IsTravelLeg(draft)
-                                     && !string.IsNullOrWhiteSpace(draft.Origin)
-                                     && !string.IsNullOrWhiteSpace(draft.Destination))
-                                {
-                                    <div class="small text-secondary mt-1">@draft.Origin → @draft.Destination</div>
-                                }
-                                else if (!string.IsNullOrWhiteSpace(draft.Location))
-                                {
-                                    <div class="small text-secondary mt-1">📍 @draft.Location</div>
-                                }
-                                @if (draft.StartLocal is DateTime start)
-                                {
-                                    <div class="small text-secondary mt-1">
-                                        🕐 @start.ToString("MM/dd/yyyy HH:mm") @draft.StartTimeZoneId
-                                        @if (draft.EndLocal is DateTime end)
+                <div class="text-secondary" role="status">Loading drafts...</div>
+            }
+            else if (_loadError is not null)
+            {
+                <div class="alert alert-warning mb-0" role="alert">@_loadError</div>
+            }
+            else if (_drafts.Count == 0)
+            {
+                <div class="alert alert-info d-flex align-items-center gap-2 mb-0" role="status">
+                    <ActionIcon Name="info" CssClass="flex-shrink-0" />
+                    <span>No items are waiting for review. Forward a booking confirmation email to your trip inbox to get started.</span>
+                </div>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var draft in _drafts)
+                    {
+                        <li id="draft-@draft.ParsedItemDraftId" class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold mb-1">@(draft.Title ?? draft.ItemType ?? "Untitled item")</div>
+                                        @if (draft.ProposedOutcome == DraftOutcome.Leg)
                                         {
-                                            <text> – @end.ToString("MM/dd/yyyy HH:mm") @draft.EndTimeZoneId</text>
+                                            <span class="badge text-bg-primary me-1" data-testid="draft-outcome-badge">Trip leg</span>
+                                            @if (IsTravelLeg(draft) && !string.IsNullOrWhiteSpace(draft.TransportationMode))
+                                            {
+                                                <span class="badge text-bg-secondary me-1">@TransportationModes.Label(draft.TransportationMode)</span>
+                                            }
+                                        }
+                                        else if (!string.IsNullOrWhiteSpace(draft.ItemType))
+                                        {
+                                            <span class="badge text-bg-secondary me-1">@draft.ItemType</span>
+                                        }
+                                        @if (draft.ProposedOutcome == DraftOutcome.Leg
+                                             && IsTravelLeg(draft)
+                                             && !string.IsNullOrWhiteSpace(draft.Origin)
+                                             && !string.IsNullOrWhiteSpace(draft.Destination))
+                                        {
+                                            <div class="small text-secondary mt-1">@draft.Origin → @draft.Destination</div>
+                                        }
+                                        else if (!string.IsNullOrWhiteSpace(draft.Location))
+                                        {
+                                            <div class="small text-secondary mt-1">📍 @draft.Location</div>
+                                        }
+                                        @if (draft.StartLocal is DateTime start)
+                                        {
+                                            <div class="small text-secondary mt-1">
+                                                🕐 @start.ToString("MM/dd/yyyy HH:mm") @draft.StartTimeZoneId
+                                                @if (draft.EndLocal is DateTime end)
+                                                {
+                                                    <text> – @end.ToString("MM/dd/yyyy HH:mm") @draft.EndTimeZoneId</text>
+                                                }
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(draft.ConfirmationCode))
+                                        {
+                                            <div class="small text-secondary mt-1">Confirmation: @draft.ConfirmationCode</div>
+                                        }
+                                        <div class="small text-secondary mt-1">
+                                            Confidence: @draft.Confidence.ToString("P0")
+                                        </div>
+
+                                        @* A refusal names the input that caused it, so the traveler can
+                                           correct it here rather than guessing (FR-022). *@
+                                        @if (_errors.TryGetValue(draft.ParsedItemDraftId, out var draftError))
+                                        {
+                                            <div class="alert alert-danger mt-2 py-1 px-2 small" role="alert" data-draft-error="@draft.ParsedItemDraftId">@draftError</div>
+                                        }
+
+                                        @* Where this item could go. The suggestion is advisory — nothing
+                                           reaches the timeline until the traveler confirms (FR-006).
+                                           Suppressed for a leg outcome: a leg is not placed inside a leg. *@
+                                        @if (draft.ProposedOutcome == DraftOutcome.Item && draft.Placement is { } placement)
+                                        {
+                                            @switch (placement.Status)
+                                            {
+                                                case DraftPlacementStatus.Matched:
+                                                    var matched = placement.Candidates[0];
+                                                    <div class="alert alert-success mt-2 py-1 px-2 small" role="status" data-placement="matched">
+                                                        Goes on <strong>@matched.TripName</strong> — <strong>@matched.LegTitle</strong>,
+                                                        which runs @FormatLegWindow(matched).
+                                                    </div>
+                                                    break;
+
+                                                case DraftPlacementStatus.Ambiguous:
+                                                    <div class="mt-2" data-placement="ambiguous">
+                                                        <div class="alert alert-warning py-1 px-2 small mb-2" role="alert">
+                                                            More than one trip leg covers these dates. Choose where this item belongs.
+                                                        </div>
+                                                        <label class="form-label small mb-1" for="@($"placement-{draft.ParsedItemDraftId}")">Trip leg</label>
+                                                        <select id="@($"placement-{draft.ParsedItemDraftId}")" class="form-select form-select-sm"
+                                                                value="@SelectedLegValue(draft)"
+                                                                @onchange="e => OnCandidateChosen(draft, e)">
+                                                            <option value="">Choose a trip leg</option>
+                                                            @foreach (var candidate in placement.Candidates)
+                                                            {
+                                                                <option value="@candidate.TripLegId">@candidate.TripName — @candidate.LegTitle (@FormatLegWindow(candidate))</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                    break;
+
+                                                case DraftPlacementStatus.InsufficientData:
+                                                    <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="insufficient-data">
+                                                        We couldn't read a start date and time zone from this email, so we can't tell
+                                                        which trip leg it belongs to. Add them to place this item.
+                                                    </div>
+                                                    break;
+
+                                                case DraftPlacementStatus.NoLegCovers:
+                                                    <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="no-leg-covers">
+                                                        @DraftDates(draft) falls inside one of your trips, but no leg of that trip
+                                                        covers it. Confirm it without a leg and relate it to one later, or add a leg
+                                                        that covers these dates first.
+                                                    </div>
+                                                    break;
+
+                                                default:
+                                                    <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="outside-trip-dates">
+                                                        @DraftDates(draft) falls outside every trip you can edit. Check the dates, or
+                                                        plan a trip that covers them.
+                                                    </div>
+                                                    break;
+                                            }
+                                        }
+                                        else if (draft.ProposedOutcome == DraftOutcome.Item && draft.TripId is null)
+                                        {
+                                            <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert">
+                                                Assign this item to a trip before confirming.
+                                            </div>
+                                        }
+                                        @if (draft.ProposedOutcome == DraftOutcome.Leg
+                                             && draft.TripId is null
+                                             && draft.Placement?.SuggestedTripId is not null)
+                                        {
+                                            <div class="alert alert-success mt-2 py-1 px-2 small" role="status" data-placement="trip-matched">
+                                                Will be added to <strong>@draft.Placement.SuggestedTripName</strong>, whose dates cover this trip leg.
+                                            </div>
+                                        }
+                                        else if (draft.ProposedOutcome == DraftOutcome.Leg && draft.TripId is null)
+                                        {
+                                            <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="trip-ambiguous">
+                                                Assign this trip leg to a trip before confirming. Use Edit to choose the right trip.
+                                            </div>
                                         }
                                     </div>
-                                }
-                                @if (!string.IsNullOrWhiteSpace(draft.ConfirmationCode))
-                                {
-                                    <div class="small text-secondary mt-1">Confirmation: @draft.ConfirmationCode</div>
-                                }
-                                <div class="small text-secondary mt-1">
-                                    Confidence: @draft.Confidence.ToString("P0")
+                                    <div class="d-flex flex-column gap-2 align-items-end">
+                                        <button type="button" class="btn btn-sm btn-success" title="Confirm this parsed item and add it to its trip"
+                                                @onclick="() => ConfirmAsync(draft)"
+                                                disabled="@(_isBusy || !CanConfirm(draft))">
+                                            <ActionIcon Name="success" /><span class="visually-hidden">Confirm</span>
+                                        </button>
+                                        <a class="btn btn-sm btn-outline-secondary" title="Edit this parsed item before confirming" href="@DraftHref(draft)"><ActionIcon Name="edit" /><span class="visually-hidden">Edit</span></a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Discard this parsed item without adding it to a trip"
+                                                @onclick="() => DiscardAsync(draft.ParsedItemDraftId)"
+                                                disabled="@_isBusy">
+                                            <ActionIcon Name="delete" /><span class="visually-hidden">Discard</span>
+                                        </button>
+                                    </div>
                                 </div>
-
-                                @* A refusal names the input that caused it, so the traveler can
-                                   correct it here rather than guessing (FR-022). *@
-                                @if (_errors.TryGetValue(draft.ParsedItemDraftId, out var draftError))
-                                {
-                                    <div class="alert alert-danger mt-2 py-1 px-2 small" role="alert" data-draft-error="@draft.ParsedItemDraftId">@draftError</div>
-                                }
-
-                                          @* Where this item could go. The suggestion is advisory — nothing
-                                   reaches the timeline until the traveler confirms (FR-006).
-                                   Suppressed for a leg outcome: a leg is not placed inside a leg. *@
-                                @if (draft.ProposedOutcome == DraftOutcome.Item && draft.Placement is { } placement)
-                                {
-                                    @switch (placement.Status)
-                                    {
-                                        case DraftPlacementStatus.Matched:
-                                            var matched = placement.Candidates[0];
-                                            <div class="alert alert-success mt-2 py-1 px-2 small" role="status" data-placement="matched">
-                                                Goes on <strong>@matched.TripName</strong> — <strong>@matched.LegTitle</strong>,
-                                                which runs @FormatLegWindow(matched).
-                                            </div>
-                                            break;
-
-                                        case DraftPlacementStatus.Ambiguous:
-                                            <div class="mt-2" data-placement="ambiguous">
-                                                <div class="alert alert-warning py-1 px-2 small mb-2" role="alert">
-                                                    More than one trip leg covers these dates. Choose where this item belongs.
-                                                </div>
-                                                <label class="form-label small mb-1" for="@($"placement-{draft.ParsedItemDraftId}")">Trip leg</label>
-                                                <select id="@($"placement-{draft.ParsedItemDraftId}")" class="form-select form-select-sm"
-                                                        value="@SelectedLegValue(draft)"
-                                                        @onchange="e => OnCandidateChosen(draft, e)">
-                                                    <option value="">Choose a trip leg</option>
-                                                    @foreach (var candidate in placement.Candidates)
-                                                    {
-                                                        <option value="@candidate.TripLegId">@candidate.TripName — @candidate.LegTitle (@FormatLegWindow(candidate))</option>
-                                                    }
-                                                </select>
-                                            </div>
-                                            break;
-
-                                        case DraftPlacementStatus.InsufficientData:
-                                            <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="insufficient-data">
-                                                We couldn't read a start date and time zone from this email, so we can't tell
-                                                which trip leg it belongs to. Add them to place this item.
-                                            </div>
-                                            break;
-
-                                        case DraftPlacementStatus.NoLegCovers:
-                                            <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="no-leg-covers">
-                                                @DraftDates(draft) falls inside one of your trips, but no leg of that trip
-                                                covers it. Confirm it without a leg and relate it to one later, or add a leg
-                                                that covers these dates first.
-                                            </div>
-                                            break;
-
-                                        default:
-                                            <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="outside-trip-dates">
-                                                @DraftDates(draft) falls outside every trip you can edit. Check the dates, or
-                                                plan a trip that covers them.
-                                            </div>
-                                            break;
-                                    }
-                                }
-                                else if (draft.ProposedOutcome == DraftOutcome.Item && draft.TripId is null)
-                                {
-                                    <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert">
-                                        Assign this item to a trip before confirming.
-                                    </div>
-                                }
-                                @if (draft.ProposedOutcome == DraftOutcome.Leg
-                                     && draft.TripId is null
-                                     && draft.Placement?.SuggestedTripId is not null)
-                                {
-                                    <div class="alert alert-success mt-2 py-1 px-2 small" role="status" data-placement="trip-matched">
-                                        Will be added to <strong>@draft.Placement.SuggestedTripName</strong>, whose dates cover this trip leg.
-                                    </div>
-                                }
-                                else if (draft.ProposedOutcome == DraftOutcome.Leg && draft.TripId is null)
-                                {
-                                    <div class="alert alert-warning mt-2 py-1 px-2 small" role="alert" data-placement="trip-ambiguous">
-                                        Assign this trip leg to a trip before confirming. Use Edit to choose the right trip.
-                                    </div>
-                                }
                             </div>
-                            <div class="d-flex flex-column gap-2 align-items-end">
-                                <button type="button" class="btn btn-sm btn-success" title="Confirm this parsed item and add it to its trip"
-                                        @onclick="() => ConfirmAsync(draft)"
-                                        disabled="@(_isBusy || !CanConfirm(draft))">
-                                    <ActionIcon Name="success" /><span class="visually-hidden">Confirm</span>
-                                </button>
-                                <a class="btn btn-sm btn-outline-secondary" title="Edit this parsed item before confirming" href="@DraftHref(draft)"><ActionIcon Name="edit" /><span class="visually-hidden">Edit</span></a>
-                                <button type="button" class="btn btn-sm btn-outline-danger" title="Discard this parsed item without adding it to a trip"
-                                        @onclick="() => DiscardAsync(draft.ParsedItemDraftId)"
-                                        disabled="@_isBusy">
-                                    <ActionIcon Name="delete" /><span class="visually-hidden">Discard</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </li>
+                        </li>
+                    }
+                </ul>
             }
-        </ul>
-    }
+        </div>
+    </div>
 </section>
 
 @code {

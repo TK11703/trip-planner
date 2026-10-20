@@ -56,6 +56,20 @@ public class BrandingPaletteCssTests
     }
 
     [Fact]
+    public void TableCards_UseSharedThemeSurfacesAndTransparentTableBackgrounds()
+    {
+        var card = Regex.Match(Css, @"\.tp-table-card\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var header = Regex.Match(Css, @"\.tp-table-card > \.card-header\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var table = Regex.Match(Css, @"\.tp-card-table\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+
+        Assert.Contains("background: var(--tp-surface-raised);", card.Groups["body"].Value);
+        Assert.Contains("border: 1px solid var(--tp-border);", card.Groups["body"].Value);
+        Assert.Contains("background: var(--tp-surface-raised);", header.Groups["body"].Value);
+        Assert.Contains("border-bottom: 1px solid var(--tp-border);", header.Groups["body"].Value);
+        Assert.Contains("--bs-table-bg: transparent;", table.Groups["body"].Value);
+    }
+
+    [Fact]
     public void BothThemes_DeclareColorScheme()
     {
         Assert.Contains("color-scheme: light", Css);

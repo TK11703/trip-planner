@@ -21,7 +21,7 @@ namespace TripPlanner.Web.Tests.EntryPages;
 public sealed class EntryPageLifecycleTests : BunitContext
 {
     [Fact]
-    public void Shell_ShowsBannerAboveCardWithContextAndIcon()
+    public void Shell_ShowsHeaderWithContextBelowItAndAboveTheCard()
     {
         var cut = Render<EntryPageShell>(parameters => parameters
             .Add(component => component.Title, "Entry")
@@ -34,7 +34,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
         Assert.Equal("Plan your trip.", cut.Find(".entry-page-subtitle").TextContent);
         Assert.Equal("trip", cut.FindComponent<ActionIcon>().Instance.Name);
         Assert.Equal("true", cut.Find(".entry-page-icon svg").GetAttribute("aria-hidden"));
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-form-card"));
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.NotNull(cut.Find(".entry-form-card > form > .card-body"));
         Assert.NotNull(cut.Find(".entry-form-card > form > .card-footer"));
@@ -397,7 +397,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
 
     private static void AssertFooter<TComponent>(IRenderedComponent<TComponent> cut) where TComponent : IComponent
     {
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-form-card"));
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.Empty(cut.FindAll(".card-body button[type='submit']"));
         var actions = cut.Find(".card-footer .entry-form-actions");
@@ -415,7 +415,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
 
     private static void AssertBanner<TComponent>(IRenderedComponent<TComponent> cut, string icon, string subtitle) where TComponent : class, IComponent
     {
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-form-card"));
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.Equal(subtitle, cut.Find(".entry-page-subtitle").TextContent);
         Assert.Equal(icon, cut.FindComponent<EntryPageShell>().Instance.Icon);
@@ -484,6 +484,35 @@ public sealed class EntryPageLifecycleTests : BunitContext
         Assert.Contains(message, cut.Markup, StringComparison.Ordinal);
         Assert.Equal(backHref, cut.Find("a.btn").GetAttribute("href"));
         Assert.Empty(cut.FindAll("#must-not-render"));
+        Assert.Equal("Edit entry", Assert.Single(cut.FindAll("h1")).TextContent);
+        Assert.Equal(message, cut.Find("[role='alert'] h2").TextContent);
+        Assert.NotNull(cut.Find(".entry-page-shell > header.entry-page-heading:first-child"));
+        Assert.Empty(cut.FindAll(".entry-page-tools"));
+    }
+
+    [Fact]
+    public void Shell_KeepsFullBreadcrumbInHeaderWhileLoadingWithoutShowingActionsOrForm()
+    {
+        var breadcrumbs = new BreadcrumbItem[]
+        {
+            new("Home", "/"), new("Trips", "/trips"), new("A very long trip name", "/trips/example"),
+            new("New Item", IsCurrent: true)
+        };
+        var cut = Render<EntryPageShell>(parameters => parameters
+            .Add(component => component.Title, "Create an item")
+            .Add(component => component.Breadcrumbs, breadcrumbs)
+            .Add(component => component.LoadState, EntryPageShell.EntryLoadState.Loading)
+            .Add(component => component.Context, "Not ready")
+            .Add(component => component.Actions, builder => builder.AddMarkupContent(0, "<button>Action</button>"))
+            .AddChildContent("<form></form>"));
+
+        Assert.Equal("Create an item", Assert.Single(cut.FindAll("h1")).TextContent);
+        Assert.Equal(breadcrumbs.Select(item => item.Label), cut.FindAll("header .breadcrumb-item").Select(item => item.TextContent.Trim()));
+        Assert.Equal(["/", "/trips", "/trips/example"], cut.FindAll("header .breadcrumb-item a").Select(item => item.GetAttribute("href")));
+        Assert.Equal("0", cut.Find("header nav").GetAttribute("tabindex"));
+        Assert.Equal("New Item", cut.Find("header [aria-current='page']").TextContent);
+        Assert.NotNull(cut.Find("[role='status']"));
+        Assert.Empty(cut.FindAll(".entry-page-tools, form, button"));
     }
 
     [Fact]

@@ -11,12 +11,10 @@
 @inject IProfileApiClient ProfileApi
 @inject TripPlanner.Web.Features.Maps.IMapPreferenceProvider MapPreference
 
-<PageTitle>Profile</PageTitle>
-
-<EntryBreadcrumb Items="Breadcrumbs" />
+<PageTitle>Profile Settings</PageTitle>
 
 <section class="profile-page">
-<EntryPageHeading Title="Profile" Icon="profile" />
+<EntryPageHeading Title="Profile Settings" Icon="profile" Breadcrumbs="Breadcrumbs" />
 
 @if (_isLoading)
 {
@@ -47,6 +45,7 @@ else if (_model is not null)
     <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="profile-form" class="card entry-form-card">
         <div class="card-body">
             <DataAnnotationsValidator />
+            <h2 class="h5 mb-3">User Data</h2>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="firstName">First name</label>
@@ -126,7 +125,7 @@ else if (_model is not null)
 </section>
 
 @code {
-    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Profile", IsCurrent: true)];
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Profile Settings", IsCurrent: true)];
     private bool _isLoading = true;
     private bool _isSaving;
     private bool _isComplete;

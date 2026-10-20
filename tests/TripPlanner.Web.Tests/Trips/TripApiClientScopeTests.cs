@@ -1,4 +1,5 @@
 using System.Net;
+using TripPlanner.Contracts.Trips;
 using TripPlanner.Web.Features.Trips;
 
 namespace TripPlanner.Web.Tests.Trips;
@@ -27,6 +28,24 @@ public sealed class TripApiClientScopeTests
         Assert.Equal(expected, handler.RequestUri);
         Assert.Equal(HttpMethod.Get, handler.Method);
         Assert.True(handler.CancellationToken.CanBeCanceled);
+    }
+
+    [Fact]
+    public async Task FilteredTripsSendEncodedSearchDatesScopeAndPagination()
+    {
+        var handler = new RecordingHandler();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://trip-planner.test") };
+        var client = new TripApiClient(http);
+
+        await client.GetFilteredTripsAsync(
+            TripListScope.Shared,
+            2,
+            24,
+            "Kyoto & Osaka",
+            new DateOnly(2026, 4, 1),
+            new DateOnly(2026, 4, 30));
+
+        Assert.Equal("/api/trips?scope=shared&page=2&pageSize=24&q=Kyoto%20%26%20Osaka&from=2026-04-01&to=2026-04-30", handler.RequestUri);
     }
 
     private sealed class RecordingHandler : HttpMessageHandler

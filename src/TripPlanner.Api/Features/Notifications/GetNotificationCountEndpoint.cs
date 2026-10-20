@@ -20,7 +20,8 @@ public static class GetNotificationCountEndpoint
         INotificationRepository repository,
         CancellationToken cancellationToken)
     {
-        var count = await repository.GetUnreadCountAsync(currentUser.UserId, cancellationToken);
-        return TypedResults.Ok(new NotificationCountResponse(count));
+        var unread = await repository.GetUnreadCountAsync(currentUser.UserId, cancellationToken);
+        var total = await repository.GetTotalCountAsync(currentUser.UserId, cancellationToken);
+        return TypedResults.Ok(new NotificationCountResponse(unread, total));
     }
 }
