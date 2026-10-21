@@ -12,6 +12,7 @@ using TripPlanner.Database.Audit;
 using TripPlanner.Database.TripItems;
 using TripPlanner.Database.Trips;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.TripItems;
 
@@ -82,7 +83,13 @@ public static class TripLegEndpoints
             await audit.RecordAsync(callerId, AuditOperations.TripLegCreate, "trip-leg", tripId.ToString(), AuditResults.ValidationFailed, clock.UtcNow, ct);
             return TypedResults.BadRequest(validation.Error!);
         }
-        var id = await items.CreateLegAsync(ownerId, tripId, request, clock.UtcNow, ct);
+        var id = await items.CreateLegAsync(
+            ownerId,
+            tripId,
+            request,
+            clock.UtcNow,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName));
         if (id is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-leg", tripId.ToString(), AuditResults.Denied, clock.UtcNow, ct);
@@ -134,7 +141,14 @@ public static class TripLegEndpoints
         int affected;
         try
         {
-            affected = await items.UpdateLegAsync(ownerId, tripId, tripLegId, request, ct);
+            affected = await items.UpdateLegAsync(
+                ownerId,
+                tripId,
+                tripLegId,
+                request,
+                ct,
+                new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+                clock.UtcNow);
         }
         catch (TripLegItemEligibilityException)
         {
@@ -174,7 +188,13 @@ public static class TripLegEndpoints
                 "This trip leg still has related items. Reassign or remove those items before deleting the leg.",
                 "tripLegId"));
         }
-        var affected = await items.DeleteLegAsync(ownerId, tripId, tripLegId, ct);
+        var affected = await items.DeleteLegAsync(
+            ownerId,
+            tripId,
+            tripLegId,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+            clock.UtcNow);
         if (affected == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-leg", tripLegId.ToString(), AuditResults.Denied, clock.UtcNow, ct);

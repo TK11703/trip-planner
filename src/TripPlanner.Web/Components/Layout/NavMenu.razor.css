@@ -315,6 +315,15 @@
     font-weight: 600;
 }
 
+.topbar-sign-in-content {
+    line-height: 1;
+}
+
+.topbar-sign-in-content ::deep svg {
+    margin-inline-end: .5rem;
+    vertical-align: -.125em;
+}
+
 .sidebar-toggle:hover,
 .topbar-new-trip:hover,
 .topbar-sign-in:hover {

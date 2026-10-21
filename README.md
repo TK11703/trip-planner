@@ -115,15 +115,19 @@ beneath the details. Names, dates/timezones, and routes stay grouped together;
 icon sizes and spacing adapt on mobile. Routes, chronological ordering, and permission-aware
 edit links are unchanged. The Details tab's table and day timeline are unaffected.
 
-Trip pages open on **Overview**, with the description (or an explicit
-missing-description message) in an About card aligned to the travel legs' left-column
-width, with Sharing beside it in the right column. Both stack on mobile.
+Trip pages open on **Overview**, with Latest Trip Updates in a full-width card above
+the travel legs and Sharing panel. The feed presents newest-first, bounded pages of
+trip audit, leg, itinerary-item, sharing, and Note activity; links are shown only
+for subjects that still exist in the same trip. Owners and collaborators can add
+trip-specific Notes from the fixed composer without changing itinerary data. The
+entry list scrolls independently when needed, while the composer remains available.
+The former Legs and Travel Items widgets and estimated-total widget are not shown
+on Overview; itinerary costs remain available in the other trip views.
+
 The travel date range appears as a subtitle beneath the trip title on all tabs,
-without a separate dates widget. Chronological travel legs occupy the left column
-below; Legs and Travel Items, followed by estimated total, occupy the right column.
-Legs and Travel Items widgets include prominent left-aligned leg and item icons
-alongside their content rather than inside their headings. Sharing keeps a small
-share icon in its heading; owners manage access through the title-bar Share action.
+without a separate dates widget. Chronological travel legs occupy the left column,
+with Sharing in the right column. Sharing keeps a small share icon in its heading;
+owners manage access through the title-bar Share action.
 Owners and collaborators can
 select a leg to open its edit page and return to Overview afterward; viewers see
 read-only leg names. Overview legs use compact spacing and labeled travel-mode

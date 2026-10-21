@@ -1,10 +1,9 @@
 @page "/"
 @rendermode InteractiveServer
-@using TripPlanner.Web.Features.EntryPages
 
 <PageTitle>Trip Planner</PageTitle>
 
-<EntryPageHeading Title="Home" Icon="home" Breadcrumbs="Breadcrumbs" />
+<EntryPageHeading Title="Home" Icon="home" />
 
 <section class="hero-welcome p-4 p-md-5 mb-4">
     <div class="row align-items-center g-4">
@@ -27,9 +26,6 @@
                 </NotAuthorized>
             </AuthorizeView>
 
-            @code {
-                private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", IsCurrent: true)];
-            }
             <ul class="transport-cues" aria-label="Ways to travel">
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">🚗</span> Car</li>
                 <li class="transport-cue"><span class="transport-glyph" aria-hidden="true">🚆</span> Train</li>

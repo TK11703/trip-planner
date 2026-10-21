@@ -268,6 +268,45 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
         }
     }
 
+    [AppUnderTestTheory]
+    [InlineData(1200, 800)]
+    [InlineData(360, 640)]
+    public async Task ToolbarSignInIconAlignsWithTheVisibleText(int width, int height)
+    {
+        var (context, page) = await browsers.NewPageAsync(new ViewportScenario("sign-in", width, height));
+        await using var _ = context;
+        await page.GotoAsync(E2EEnvironment.Url("/"));
+        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+
+        var signIn = page.Locator(".app-topbar .topbar-sign-in");
+        await Assertions.Expect(signIn).ToHaveAccessibleNameAsync("Sign in");
+        await Assertions.Expect(signIn).ToHaveAttributeAsync("href", "MicrosoftIdentity/Account/SignIn");
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
+            var offset = await signIn.EvaluateAsync<double>("""
+                button => {
+                    const icon = button.querySelector('svg').getBoundingClientRect();
+                    const label = button.querySelector('.topbar-sign-in-content > span');
+                    const font = getComputedStyle(label);
+                    const canvas = document.createElement('canvas').getContext('2d');
+                    canvas.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+                    const cap = canvas.measureText('H');
+                    const range = document.createRange();
+                    range.selectNodeContents(label);
+                    const baseline = range.getBoundingClientRect().top + cap.fontBoundingBoxAscent;
+                    return Math.abs(icon.top + icon.height / 2
+                        - (baseline - cap.actualBoundingBoxAscent / 2));
+                }
+                """);
+            Assert.True(offset <= .75, $"Sign-in icon was {offset}px away from the text's cap-height center in {theme} theme at {width}px.");
+            var size = await signIn.BoundingBoxAsync();
+            Assert.NotNull(size);
+            Assert.True(size.Height >= 44);
+            Assert.True(size.Width >= 44);
+        }
+    }
+
     private static async Task AssertHomeBreadcrumbIsNormalAnchorAsync(IPage page)
     {
         var home = page.Locator("nav[aria-label='Breadcrumb'] a").First;

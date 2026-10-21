@@ -15,6 +15,7 @@ using TripPlanner.Database.EmailIngestion;
 using TripPlanner.Database.TripItems;
 using TripPlanner.Database.Trips;
 using TripPlanner.Database.UserProfiles;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.EmailIngestion;
 
@@ -98,6 +99,7 @@ public static class ConfirmDraftEndpoint
         }
 
         var ownerId = access.OwnerUserId;
+        var activityActor = new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName);
         var trip = await tripReads.GetDetailAsync(ownerId, tripId, cancellationToken);
         if (trip is null)
         {
@@ -110,8 +112,8 @@ public static class ConfirmDraftEndpoint
         if (outcome == DraftOutcome.Leg)
         {
             return await ConfirmAsLegAsync(
-                id, draft, trip, tripId, callerId, ownerId, currentUser.DisplayName,
-                draftRepository, legValidator, items, audit, itineraryNotifications, clock, cancellationToken);
+                id, draft, trip, tripId, callerId, ownerId, currentUser.DisplayName, activityActor,
+                legValidator, items, audit, itineraryNotifications, clock, cancellationToken);
         }
 
         // The three ! below are the item-branch guards above: title, start, and start zone were
@@ -142,22 +144,22 @@ public static class ConfirmDraftEndpoint
             return TypedResults.BadRequest(validation.Error!);
         }
 
-        var createdId = await items.CreateTrackedItemAsync(ownerId, tripId, request, clock.UtcNow, cancellationToken);
-        if (createdId is null)
+        var confirmation = await items.ConfirmTrackedItemFromDraftAsync(
+            ownerId, tripId, id, request, activityActor, clock.UtcNow, cancellationToken);
+        if (confirmation is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "tracked-item", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);
             return TypedResults.NotFound(ApiError.NotFoundOrDenied());
         }
 
-        // The draft points at the item it became, keeping the path from a forwarded email to an
-        // itinerary entry traceable (FR-025).
-        await draftRepository.SetReviewStatusAsync(id, callerId, "confirmed", createdId.Value,
-            DraftOutcome.Item.ToPersisted(), null, cancellationToken);
-        await audit.RecordAsync(callerId, AuditOperations.TrackedItemCreate, "tracked-item", createdId.Value.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
-        await itineraryNotifications.NotifyChangeAsync(tripId, ownerId, callerId, currentUser.DisplayName, ItineraryChangeKind.TripItemCreated, createdId.Value, cancellationToken);
+        if (!confirmation.AlreadyConfirmed)
+        {
+            await audit.RecordAsync(callerId, AuditOperations.TrackedItemCreate, "tracked-item", confirmation.EntityId.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
+            await itineraryNotifications.NotifyChangeAsync(tripId, ownerId, callerId, currentUser.DisplayName, ItineraryChangeKind.TripItemCreated, confirmation.EntityId, cancellationToken);
+        }
 
         return TypedResults.Ok(new ConfirmParsedItemDraftResponse(
-            DraftOutcome.Item, tripId, createdId.Value, draft.TripLegId, null));
+            DraftOutcome.Item, confirmation.TripId, confirmation.EntityId, draft.TripLegId, null));
     }
 
     /// <summary>
@@ -180,7 +182,7 @@ public static class ConfirmDraftEndpoint
         string callerId,
         string ownerId,
         string? displayName,
-        IParsedItemDraftRepository draftRepository,
+        TripUpdateActorContext activityActor,
         TripLegValidator legValidator,
         ITripItemRepository items,
         IAuditRepository audit,
@@ -197,20 +199,22 @@ public static class ConfirmDraftEndpoint
             return TypedResults.BadRequest(validation.Error!);
         }
 
-        var createdLegId = await items.CreateLegAsync(ownerId, tripId, legRequest, clock.UtcNow, cancellationToken);
-        if (createdLegId is null)
+        var confirmation = await items.ConfirmLegFromDraftAsync(
+            ownerId, tripId, id, legRequest, activityActor, clock.UtcNow, cancellationToken);
+        if (confirmation is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-leg", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);
             return TypedResults.NotFound(ApiError.NotFoundOrDenied());
         }
 
-        await draftRepository.SetReviewStatusAsync(id, callerId, "confirmed", null,
-            DraftOutcome.Leg.ToPersisted(), createdLegId.Value, cancellationToken);
-        await audit.RecordAsync(callerId, AuditOperations.TripLegCreate, "trip-leg", createdLegId.Value.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
-        await itineraryNotifications.NotifyChangeAsync(tripId, ownerId, callerId, displayName, ItineraryChangeKind.TripLegCreated, createdLegId.Value, cancellationToken);
+        if (!confirmation.AlreadyConfirmed)
+        {
+            await audit.RecordAsync(callerId, AuditOperations.TripLegCreate, "trip-leg", confirmation.EntityId.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
+            await itineraryNotifications.NotifyChangeAsync(tripId, ownerId, callerId, displayName, ItineraryChangeKind.TripLegCreated, confirmation.EntityId, cancellationToken);
+        }
 
         return TypedResults.Ok(new ConfirmParsedItemDraftResponse(
-            DraftOutcome.Leg, tripId, null, null, createdLegId.Value));
+            DraftOutcome.Leg, confirmation.TripId, null, null, confirmation.EntityId));
     }
 
 }

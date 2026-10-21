@@ -231,6 +231,9 @@ else
                 </section>
             </div>
             <div class="col-12 col-lg-4">
+                <div class="mb-4">
+                    <TripUpdatesCard @key="TripId" TripId="TripId" CanEdit="CanEditContent" />
+                </div>
                 <div class="card">
                     <div class="card-header">
                         <h2 class="h6 mb-0"><ActionIcon Name="share" CssClass="me-2" />Sharing</h2>
@@ -273,35 +276,6 @@ else
                         }
                     }
                 </div>
-            <div class="row g-3 mb-3" aria-label="Trip dashboard">
-                <div class="col-6">
-                    <div class="card h-100 trip-stat trip-icon-widget"><span class="trip-widget-icon"><ActionIcon Name="leg" /></span><div class="card-body"><h2 class="h6 text-secondary">Legs</h2><div class="h3 mb-0">@_trip.Legs.Count</div></div></div>
-                </div>
-                <div class="col-6">
-                    <div class="card h-100 trip-stat trip-icon-widget"><span class="trip-widget-icon"><ActionIcon Name="item" /></span><div class="card-body"><h2 class="h6 text-secondary">Travel Items</h2><div class="h3 mb-0">@_trip.TrackedItems.Count</div></div></div>
-                </div>
-                <div class="col-12">
-                    <div class="card trip-stat"><div class="card-body"><h2 class="h6 text-secondary">Estimated total</h2>
-                        @if (_trip.EstimatedCostTotal > 0)
-                        {
-                            <div class="h3 mb-0">@_trip.EstimatedCostTotal.ToDisplayAmount()</div>
-                        }
-                        else
-                        {
-                            <div class="text-secondary">No estimates yet</div>
-                        }
-                    </div></div>
-                </div>
-            </div>
-            <div class="card modern-card" id="trip-details-tip">
-                <div class="card-body planning-tip">
-                    <span class="planning-tip-badge" aria-hidden="true">🗂️</span>
-                    <div>
-                        <h2 class="h6 mb-1">There's more to explore</h2>
-                        <p class="mb-0 text-secondary">See more information about this trip in the <a href="@TripTabHref("details")">Details tab</a>.</p>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 

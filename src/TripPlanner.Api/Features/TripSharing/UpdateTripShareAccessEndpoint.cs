@@ -11,6 +11,7 @@ using TripPlanner.Contracts.Trips;
 using TripPlanner.Database.Audit;
 using TripPlanner.Database.Notifications;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.TripSharing;
 
@@ -50,7 +51,14 @@ public static class UpdateTripShareAccessEndpoint
             return TypedResults.BadRequest(validation.Error!);
         }
 
-        var member = await sharing.UpdateAccessAsync(access.OwnerUserId, tripId, userId, request.AccessLevel, clock.UtcNow, ct);
+        var member = await sharing.UpdateAccessAsync(
+            access.OwnerUserId,
+            tripId,
+            userId,
+            request.AccessLevel,
+            clock.UtcNow,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName));
         if (member is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-share", $"{tripId}:{userId}", AuditResults.Denied, clock.UtcNow, ct);

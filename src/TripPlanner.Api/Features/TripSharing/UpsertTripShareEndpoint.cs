@@ -11,6 +11,7 @@ using TripPlanner.Contracts.Trips;
 using TripPlanner.Database.Audit;
 using TripPlanner.Database.Notifications;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.TripSharing;
 
@@ -55,7 +56,13 @@ public static class UpsertTripShareEndpoint
             return TypedResults.BadRequest(ApiError.ValidationFailed("You already have full access to this trip as its owner.", "userId"));
         }
 
-        var member = await sharing.UpsertShareAsync(access.OwnerUserId, tripId, request, clock.UtcNow, ct);
+        var member = await sharing.UpsertShareAsync(
+            access.OwnerUserId,
+            tripId,
+            request,
+            clock.UtcNow,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName));
         if (member is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-share", tripId.ToString(), AuditResults.Denied, clock.UtcNow, ct);

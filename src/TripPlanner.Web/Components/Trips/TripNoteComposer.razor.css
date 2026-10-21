@@ -1,0 +1,10 @@
+.trip-note-composer {
+    padding: 1rem;
+    flex: 0 0 auto;
+}
+
+.trip-note-composer textarea {
+    resize: vertical;
+    min-height: 4.5rem;
+    overflow-wrap: anywhere;
+}

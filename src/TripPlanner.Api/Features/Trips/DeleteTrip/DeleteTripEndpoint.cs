@@ -7,6 +7,7 @@ using TripPlanner.Contracts.Audit;
 using TripPlanner.Contracts.Common;
 using TripPlanner.Contracts.Errors;
 using TripPlanner.Database.Audit;
+using TripPlanner.Database.TripUpdates;
 using TripPlanner.Database.Trips;
 
 namespace TripPlanner.Api.Features.Trips.DeleteTrip;
@@ -38,7 +39,11 @@ public static class DeleteTripEndpoint
             return TypedResults.NotFound(ApiError.NotFoundOrDenied());
         }
 
-        var affected = await commands.DeleteAsync(access.OwnerUserId, tripId, cancellationToken);
+        var affected = await commands.DeleteAsync(
+            access.OwnerUserId,
+            tripId,
+            cancellationToken,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName));
         if (affected == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);

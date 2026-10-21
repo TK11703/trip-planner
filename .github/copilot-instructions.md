@@ -82,5 +82,5 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/032-left-sidebar-navigation/plan.md
+at specs/033-trip-detail-updates/plan.md
 <!-- SPECKIT END -->

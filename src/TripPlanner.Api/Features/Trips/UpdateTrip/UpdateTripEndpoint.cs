@@ -9,6 +9,7 @@ using TripPlanner.Contracts.Common;
 using TripPlanner.Contracts.Errors;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Database.Audit;
+using TripPlanner.Database.TripUpdates;
 using TripPlanner.Database.Trips;
 using TripPlanner.Database.TripSharing;
 
@@ -49,7 +50,13 @@ public static class UpdateTripEndpoint
             await audit.RecordAsync(callerId, AuditOperations.TripUpdate, "trip", tripId.ToString(), AuditResults.ValidationFailed, clock.UtcNow, cancellationToken);
             return TypedResults.BadRequest(validation.Error!);
         }
-        var affected = await commands.UpdateAsync(access.OwnerUserId, tripId, request, cancellationToken);
+        var affected = await commands.UpdateAsync(
+            access.OwnerUserId,
+            tripId,
+            request,
+            cancellationToken,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+            clock.UtcNow);
         if (affected == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);

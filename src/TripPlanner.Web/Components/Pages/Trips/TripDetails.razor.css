@@ -1,9 +1,4 @@
 .trip-detail-tabs .nav-link { min-height: 44px; padding: .75rem 1.5rem; font-weight: 600; }
-.trip-stat { border-top: 3px solid var(--tp-brand); background: linear-gradient(135deg, var(--tp-brand-soft), var(--tp-surface)); }
-.trip-icon-widget { --trip-widget-icon-width: clamp(1.75rem, 3vw, 3rem); position: relative; padding-inline-start: calc(var(--trip-widget-icon-width) + .5rem); }
-.trip-widget-icon { position: absolute; inset-block: 1rem; inset-inline-start: .75rem; width: var(--trip-widget-icon-width); color: var(--tp-brand); display: flex; align-items: flex-start; }
-.trip-widget-icon ::deep svg { width: 100%; height: auto; max-height: 100%; }
-.trip-icon-widget .card-body { min-width: 0; }
 .trip-overview { min-width: 0; }
 .trip-overview .card-body { overflow-wrap: anywhere; }
 .trip-overview ::deep .btn { display: inline-flex; align-items: center; }

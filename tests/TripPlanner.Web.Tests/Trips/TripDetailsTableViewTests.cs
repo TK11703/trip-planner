@@ -20,28 +20,31 @@ public class TripDetailsTableViewTests : BunitContext
     [InlineData(TripAccessLevel.Owner)]
     [InlineData(TripAccessLevel.Collaborator)]
     [InlineData(TripAccessLevel.Viewer)]
-    public void OverviewPlacesTravelLegsAndSharingAtTopAndPreservesDashboardAndPermissions(TripAccessLevel access)
+    public void OverviewPlacesUpdatesAboveSharingAndPreservesTravelLegsAndPermissions(TripAccessLevel access)
     {
         var cut = RenderDetails("timeline", tab: "overview",
             tripOverride: TripFixtures.Representative() with { IsOwner = access == TripAccessLevel.Owner, AccessLevel = access });
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
 
         var overview = cut.Find(".trip-overview");
-        var topRow = overview.FirstElementChild!;
-        Assert.Contains("row", topRow.ClassList);
+        var contentRow = overview.FirstElementChild!;
+        Assert.Contains("row", contentRow.ClassList);
+        Assert.Empty(cut.FindAll(".trip-stat, .trip-icon-widget, [aria-label='Trip dashboard']"));
         Assert.Empty(cut.FindAll(".trip-about"));
-        Assert.Contains("col-lg-8", topRow.Children[0].ClassList);
-        Assert.NotNull(topRow.Children[0].QuerySelector(".trip-legs-card"));
-        Assert.DoesNotContain("Created", topRow.TextContent, StringComparison.Ordinal);
-        Assert.Contains("col-lg-4", topRow.Children[1].ClassList);
-        Assert.Contains("Sharing", topRow.Children[1].TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("Travel dates", topRow.TextContent, StringComparison.Ordinal);
-        Assert.Null(topRow.NextElementSibling);
-        var dashboard = topRow.Children[1].QuerySelector("[aria-label='Trip dashboard']")!;
-        Assert.NotNull(dashboard);
-        Assert.Equal(new[] { "Legs", "Travel Items", "Estimated total" },
-            dashboard.QuerySelectorAll("h2").Select(heading => heading.TextContent.Trim()));
-        Assert.Contains("Travel Items", topRow.Children[1].TextContent, StringComparison.Ordinal);
+        Assert.Contains("col-lg-8", contentRow.Children[0].ClassList);
+        Assert.NotNull(contentRow.Children[0].QuerySelector(".trip-legs-card"));
+        Assert.DoesNotContain("Created", contentRow.TextContent, StringComparison.Ordinal);
+        Assert.Contains("col-lg-4", contentRow.Children[1].ClassList);
+        var rightColumn = contentRow.Children[1];
+        var updatesCard = rightColumn.QuerySelector(".trip-updates-card")!;
+        Assert.Equal("Latest Trip Updates", updatesCard.QuerySelector("h2")!.TextContent);
+        Assert.Same(rightColumn, updatesCard.Closest(".col-lg-4"));
+        Assert.Contains("Sharing", contentRow.Children[1].TextContent, StringComparison.Ordinal);
+        Assert.NotNull(rightColumn.Children[0].QuerySelector(".trip-updates-card"));
+        Assert.Equal("Sharing", rightColumn.Children[1].QuerySelector("h2")!.TextContent.Trim());
+        Assert.Empty(rightColumn.QuerySelectorAll("#trip-details-tip"));
+        Assert.DoesNotContain("Travel dates", contentRow.TextContent, StringComparison.Ordinal);
+        Assert.Null(contentRow.NextElementSibling);
         if (access == TripAccessLevel.Viewer)
         {
             Assert.Empty(cut.FindAll(".trip-leg-list h3 a"));
@@ -59,48 +62,27 @@ public class TripDetailsTableViewTests : BunitContext
     }
 
     [Fact]
-    public void OverviewEndsRightColumnWithPlanningTipLinkingToDetails()
+    public void OverviewRemovesThePlanningTipAndKeepsTheUpdatesCardAboveSharing()
     {
         var cut = RenderDetails("timeline", new DateOnly(2026, 7, 16), tab: "overview");
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
 
-        var tip = cut.Find("#trip-details-tip.card.modern-card");
-        var rightColumn = tip.ParentElement!;
-        Assert.Contains("col-lg-4", rightColumn.ClassList);
-        Assert.Equal(tip.Id, rightColumn.LastElementChild!.Id);
-        Assert.Equal("Trip dashboard", tip.PreviousElementSibling!.GetAttribute("aria-label"));
-        Assert.NotNull(tip.QuerySelector(".card-body.planning-tip"));
-        var badge = tip.QuerySelector(".planning-tip-badge")!;
-        Assert.Equal("true", badge.GetAttribute("aria-hidden"));
-        Assert.Equal("🗂️", badge.TextContent);
-        Assert.Equal("There's more to explore", tip.QuerySelector("h2")!.TextContent);
-        Assert.Equal("See more information about this trip in the Details tab.", tip.QuerySelector("p")!.TextContent);
-        var link = tip.QuerySelector("a")!;
-        var detailsTab = cut.FindAll("[aria-label='Trip sections'] a").Single(a => a.TextContent == "Details");
-        Assert.Equal(detailsTab.GetAttribute("href"), link.GetAttribute("href"));
-        Assert.Contains("view=timeline", link.GetAttribute("href"), StringComparison.Ordinal);
-        Assert.Contains("date=2026-07-16", link.GetAttribute("href"), StringComparison.Ordinal);
-        Assert.Contains("tab=details", link.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("#trip-details-tip"));
+        var rightColumn = cut.Find(".trip-updates-card").Closest(".col-lg-4")!;
+        Assert.Equal("Latest Trip Updates", rightColumn.QuerySelector(".trip-updates-card h2")!.TextContent);
+        Assert.Equal("Sharing", rightColumn.Children[1].QuerySelector("h2")!.TextContent.Trim());
     }
 
     [Fact]
-    public void OverviewDashboardUsesLargeIconsAndSharingKeepsSmallHeaderIcon()
+    public void OverviewReplacesSummaryWidgetsAndSharingKeepsItsHeaderIcon()
     {
         var cut = RenderDetails(view: null);
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
 
-        foreach (var title in new[] { "Legs", "Travel Items" })
-        {
-            var heading = Assert.Single(cut.FindAll(".trip-overview h2"),
-                element => element.TextContent.Trim() == title);
-            Assert.Null(heading.QuerySelector("svg"));
-            var widget = heading.Closest(".trip-icon-widget");
-            Assert.NotNull(widget);
-            var icon = widget.QuerySelector(":scope > .trip-widget-icon > svg");
-            Assert.NotNull(icon);
-            Assert.NotEmpty(icon.Children);
-            Assert.Equal("true", icon.GetAttribute("aria-hidden"));
-        }
+        Assert.DoesNotContain(cut.FindAll(".trip-overview h2"), heading =>
+            heading.TextContent.Trim() is "Legs" or "Travel Items" or "Estimated total");
+        Assert.Empty(cut.FindAll(".trip-stat, .trip-icon-widget, [aria-label='Trip dashboard']"));
+        Assert.Single(cut.FindAll(".trip-updates-card"));
         var sharing = Assert.Single(cut.FindAll(".trip-overview h2"),
             element => element.TextContent.Trim() == "Sharing");
         Assert.NotNull(sharing.QuerySelector("svg"));
@@ -240,7 +222,7 @@ public class TripDetailsTableViewTests : BunitContext
     }
 
     [Fact]
-    public void OverviewShowsSharedPeopleAndTripSpecificEstimatedTotal()
+    public void OverviewShowsSharedPeopleWithoutTheReplacedEstimateWidget()
     {
         var trip = TripFixtures.Representative() with
         {
@@ -254,7 +236,8 @@ public class TripDetailsTableViewTests : BunitContext
         };
         var cut = RenderDetails(view: null, tripOverride: trip);
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
-        Assert.Contains("420", cut.Find("[aria-label='Trip dashboard']").TextContent, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[aria-label='Trip dashboard']"));
+        Assert.DoesNotContain("420", cut.Find(".trip-overview").TextContent, StringComparison.Ordinal);
         var members = cut.FindAll(".trip-overview .list-group-item");
         Assert.Equal(3, members.Count);
         Assert.Contains("Travel companion", members[1].TextContent, StringComparison.Ordinal);
@@ -264,7 +247,7 @@ public class TripDetailsTableViewTests : BunitContext
     }
 
     [Fact]
-    public void PlainTripUrlOpensOverviewWithTitleDatesAndTripDashboard()
+    public void PlainTripUrlOpensOverviewWithTitleDatesAndTripUpdates()
     {
         var cut = RenderDetails(view: null);
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-overview")));
@@ -276,7 +259,8 @@ public class TripDetailsTableViewTests : BunitContext
             cut.Find("header + .entry-page-tools .entry-page-subtitle").TextContent);
         Assert.DoesNotContain("Travel dates", cut.Find(".trip-overview").TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("Cherry blossoms", cut.Find(".trip-overview").TextContent, StringComparison.Ordinal);
-        Assert.NotNull(cut.Find("[aria-label='Trip dashboard']"));
+        Assert.Contains("Latest Trip Updates", cut.Find(".trip-overview").TextContent, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[aria-label='Trip dashboard']"));
         Assert.Equal(new[] { "Arrival", "Free day", "Departure" },
             cut.FindAll(".trip-leg-list h3").Select(heading => heading.TextContent.Trim()));
         Assert.Contains("Sharing", cut.Markup, StringComparison.Ordinal);
@@ -605,6 +589,7 @@ public class TripDetailsTableViewTests : BunitContext
         if (!_servicesConfigured)
         {
             Services.AddSingleton<TripPlanner.Web.Features.Trips.ITripApiClient>(api);
+            Services.AddSingleton<TripPlanner.Web.Features.TripUpdates.ITripUpdatesApiClient>(new StubTripUpdatesApiClient());
             Services.AddSingleton<ITimezoneOptionsProvider>(new TimezoneOptionsProvider());
             Services.AddSingleton<TripPlanner.Web.Features.Maps.IMapPreferenceProvider>(new StubMapPreferenceProvider());
             _servicesConfigured = true;

@@ -48,5 +48,6 @@ public class HomepageBrandingRefreshTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Recent trips", cut.Markup));
         Assert.Contains("Plan a trip", cut.Markup);
+        Assert.Empty(cut.FindAll("nav[aria-label='Breadcrumb']"));
     }
 }

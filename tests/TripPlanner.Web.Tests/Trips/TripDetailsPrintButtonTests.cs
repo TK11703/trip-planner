@@ -6,6 +6,8 @@ using TripPlanner.Contracts.TripItems;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Web.Components.Pages.Trips;
 using TripPlanner.Web.Features.Trips;
+using TripPlanner.Web.Features.TripUpdates;
+using TripPlanner.Web.Tests.Infrastructure;
 using Xunit;
 
 namespace TripPlanner.Web.Tests.Trips;
@@ -18,6 +20,7 @@ public class TripDetailsPrintButtonTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<ITripApiClient>(new DetailsStubTripApiClient(isOwner, tripId));
+        Services.AddSingleton<ITripUpdatesApiClient>(new StubTripUpdatesApiClient());
         return Render<TripDetails>(p => p.Add(x => x.TripId, tripId));
     }
 

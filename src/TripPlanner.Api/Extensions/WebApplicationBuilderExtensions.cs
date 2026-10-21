@@ -35,6 +35,8 @@ using TripPlanner.Database.FavoriteDestinations;
 using TripPlanner.Api.Features.TripDataChat;
 using TripPlanner.Api.Features.FavoriteDestinations;
 using TripPlanner.Api.Features.TripMaps;
+using TripPlanner.Database.TripUpdates;
+using TripPlanner.Api.Features.TripUpdates;
 
 namespace TripPlanner.Api.Extensions;
 
@@ -66,6 +68,8 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IFavoriteDestinationImportRepository, FavoriteDestinationImportRepository>();
         builder.Services.AddScoped<ITimelineRepository, TimelineRepository>();
         builder.Services.AddScoped<ITripSharingRepository, TripSharingRepository>();
+        builder.Services.AddScoped<ITripUpdateRepository, TripUpdateRepository>();
+        builder.Services.AddScoped<TripUpdateService>();
         builder.Services.AddScoped<ITripSearchDocumentRepository, TripSearchDocumentRepository>();
         builder.Services.AddScoped<ITripAccessResolver, TripAccessResolver>();
         builder.Services.AddScoped<IAuditRepository, AuditRepository>();
@@ -78,6 +82,7 @@ public static class WebApplicationBuilderExtensions
 
         builder.Services.AddSingleton<CreateTripValidator>();
         builder.Services.AddSingleton<UpdateTripValidator>();
+        builder.Services.AddSingleton<TripUpdateNoteValidator>();
         builder.Services.AddSingleton<TripLegValidator>();
         builder.Services.AddSingleton<TrackedItemValidator>();
         builder.Services.AddSingleton<TripSharingValidator>();

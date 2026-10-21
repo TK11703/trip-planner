@@ -8,6 +8,7 @@ using TripPlanner.Contracts.Common;
 using TripPlanner.Contracts.Errors;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Database.Audit;
+using TripPlanner.Database.TripUpdates;
 using TripPlanner.Database.Trips;
 
 namespace TripPlanner.Api.Features.Trips.CreateTrip;
@@ -37,7 +38,12 @@ public static class CreateTripEndpoint
             await audit.RecordAsync(ownerId, AuditOperations.TripCreate, "trip", null, AuditResults.ValidationFailed, clock.UtcNow, cancellationToken);
             return TypedResults.BadRequest(validation.Error!);
         }
-        var tripId = await commands.InsertAsync(ownerId, request, clock.UtcNow, cancellationToken);
+        var tripId = await commands.InsertAsync(
+            ownerId,
+            request,
+            clock.UtcNow,
+            cancellationToken,
+            new TripUpdateActorContext(ownerId, currentUser.Email, currentUser.DisplayName));
         await indexer.IndexTripAsync(tripId, cancellationToken);
         await audit.RecordAsync(ownerId, AuditOperations.TripCreate, "trip", tripId.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
         var response = new CreateTripResponse(tripId, request.Name, request.Description, request.StartDate, request.EndDate);

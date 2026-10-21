@@ -1,0 +1,171 @@
+.trip-updates-card {
+    --trip-updates-list-max-height: calc(100vh - 24rem);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 20rem;
+    max-height: var(--trip-updates-card-max-height, 75vh);
+}
+
+.trip-updates-card-header,
+.trip-updates-footer {
+    flex: 0 0 auto;
+}
+
+.trip-updates-card.trip-updates-collapsed {
+    min-height: 0;
+    max-height: none;
+}
+
+.trip-updates-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.trip-updates-body[hidden] {
+    display: none;
+}
+
+.trip-updates-list-region {
+    min-width: 0;
+    min-height: 7rem;
+    max-height: var(--trip-updates-list-max-height);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+.trip-updates-list {
+    --trip-update-icon-size: 2.25rem;
+    --trip-update-entry-padding: 1rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.trip-update-entry {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .875rem;
+    min-width: 0;
+    padding: var(--trip-update-entry-padding) var(--trip-update-entry-padding) 0;
+}
+
+.trip-update-entry::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--trip-update-entry-padding) + var(--trip-update-icon-size) / 2 - .5px);
+    inset-block-start: calc(var(--trip-update-entry-padding) + var(--trip-update-icon-size));
+    inset-block-end: calc(-1 * var(--trip-update-entry-padding));
+    border-inline-start: 1px dotted var(--bs-border-color);
+    pointer-events: none;
+}
+
+.trip-update-entry:last-child::before {
+    content: none;
+}
+
+.trip-update-entry:last-child .trip-update-content {
+    border-block-end: 0;
+}
+
+.trip-update-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--trip-update-icon-size);
+    width: var(--trip-update-icon-size);
+    height: var(--trip-update-icon-size);
+    border-radius: 50%;
+}
+
+.trip-update-category {
+    font-weight: 600;
+}
+
+.category-audit { color: var(--bs-secondary-text-emphasis); }
+.trip-update-icon.category-audit,
+.trip-update-category.category-audit { background-color: var(--bs-secondary-bg); }
+.trip-update-icon.category-audit { color: var(--bs-secondary-color); }
+
+.category-leg { color: var(--bs-primary-text-emphasis); }
+.trip-update-icon.category-leg,
+.trip-update-category.category-leg { background-color: var(--bs-primary-bg-subtle); }
+.trip-update-icon.category-leg { color: var(--bs-primary); }
+
+.category-item { color: var(--bs-success-text-emphasis); }
+.trip-update-icon.category-item,
+.trip-update-category.category-item { background-color: var(--bs-success-bg-subtle); }
+.trip-update-icon.category-item { color: var(--bs-success); }
+
+.category-share { color: var(--bs-warning-text-emphasis); }
+.trip-update-icon.category-share,
+.trip-update-category.category-share { background-color: var(--bs-warning-bg-subtle); }
+.trip-update-icon.category-share { color: #8a5a00; }
+[data-bs-theme="dark"] .trip-update-icon.category-share { color: #ffda6a; }
+
+.category-note { color: #087990; }
+.trip-update-icon.category-note,
+.trip-update-category.category-note { background-color: #cff4fc; }
+.trip-update-icon.category-note { color: #087990; }
+
+.trip-update-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-block-end: var(--trip-update-entry-padding);
+    border-block-end: 1px dotted var(--bs-border-color);
+}
+
+.trip-update-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.trip-update-content time {
+    max-width: 50%;
+}
+
+.trip-update-content h3,
+.trip-update-message,
+.trip-update-content time {
+    overflow-wrap: anywhere;
+}
+
+.trip-update-message {
+    white-space: pre-wrap;
+}
+
+.trip-update-source {
+    font-weight: 600;
+}
+
+.trip-updates-read-only {
+    flex: 0 0 auto;
+    padding: 1rem;
+}
+
+@media (max-width: 575.98px) {
+    .trip-updates-card {
+        min-height: 18rem;
+        max-height: none;
+    }
+    .trip-updates-list-region {
+        max-height: max(8rem, var(--trip-updates-list-max-height));
+    }
+    .trip-update-entry {
+        --trip-update-entry-padding: .875rem;
+        gap: .625rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trip-updates-card *,
+    .trip-updates-card *::before,
+    .trip-updates-card *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}

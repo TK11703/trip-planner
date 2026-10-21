@@ -14,6 +14,7 @@ using TripPlanner.Database.Notifications;
 using TripPlanner.Database.TripItems;
 using TripPlanner.Database.Trips;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 using TripPlanner.Database.UserProfiles;
 
 namespace TripPlanner.Api.Tests.EmailIngestion;
@@ -77,6 +78,7 @@ internal sealed class EmailIngestionApiFactory : TestApiFactory
             services.AddSingleton<ITripAccessResolver>(new StubTripAccessResolver(Trips));
             services.AddSingleton<IAuditRepository>(Audit);
             services.AddSingleton<IItineraryNotificationService>(ItineraryNotifications);
+            TripItems.Drafts = Drafts;
 
             // Lets a test model a recognizer that cannot even be constructed.
             services.AddScoped<Func<IItemRecognizer>>(_ => () => RecognizerFactory());
@@ -483,7 +485,9 @@ internal sealed class StubProfileDirectory : IUserProfileRepository
 /// </summary>
 internal sealed class RecordingTripItemRepository : ITripItemRepository
 {
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, TripDraftConfirmationResult> _confirmations = new();
     private readonly List<(Guid TripId, Guid? TripLegId, CreateTrackedItemRequest Request)> _rows = [];
+    internal InMemoryParsedItemDraftRepository? Drafts { private get; set; }
 
     public IReadOnlyList<(Guid TripId, Guid? TripLegId, CreateTrackedItemRequest Request)> Rows
     {
@@ -524,6 +528,36 @@ internal sealed class RecordingTripItemRepository : ITripItemRepository
     public Task<int> UpdateTrackedItemAsync(string ownerUserId, Guid tripId, Guid trackedItemId, UpdateTrackedItemRequest request, CancellationToken ct) => Task.FromResult(1);
     public Task<int> DeleteTrackedItemAsync(string ownerUserId, Guid tripId, Guid trackedItemId, CancellationToken ct) => Task.FromResult(1);
     public Task<int> CountItemsForLegAsync(string ownerUserId, Guid tripId, Guid tripLegId, CancellationToken ct) => Task.FromResult(0);
+
+    public async Task<TripDraftConfirmationResult?> ConfirmTrackedItemFromDraftAsync(
+        string ownerUserId, Guid tripId, Guid draftId, CreateTrackedItemRequest request,
+        TripUpdateActorContext actor, DateTimeOffset nowUtc, CancellationToken ct)
+    {
+        if (_confirmations.TryGetValue(draftId, out var existing))
+            return existing with { AlreadyConfirmed = true };
+        var itemId = await CreateTrackedItemAsync(ownerUserId, tripId, request, nowUtc, ct);
+        if (itemId is null) return null;
+        if (Drafts is not null)
+            await Drafts.SetReviewStatusAsync(draftId, actor.ActorUserId, "confirmed", itemId, DraftOutcomes.Item);
+        var created = new TripDraftConfirmationResult(tripId, itemId.Value, AlreadyConfirmed: false);
+        var stored = _confirmations.GetOrAdd(draftId, created);
+        return stored with { AlreadyConfirmed = stored.EntityId != created.EntityId };
+    }
+
+    public async Task<TripDraftConfirmationResult?> ConfirmLegFromDraftAsync(
+        string ownerUserId, Guid tripId, Guid draftId, CreateTripLegRequest request,
+        TripUpdateActorContext actor, DateTimeOffset nowUtc, CancellationToken ct)
+    {
+        if (_confirmations.TryGetValue(draftId, out var existing))
+            return existing with { AlreadyConfirmed = true };
+        var legId = await CreateLegAsync(ownerUserId, tripId, request, nowUtc, ct);
+        if (legId is null) return null;
+        if (Drafts is not null)
+            await Drafts.SetReviewStatusAsync(draftId, actor.ActorUserId, "confirmed", null, DraftOutcomes.Leg, legId);
+        var created = new TripDraftConfirmationResult(tripId, legId.Value, AlreadyConfirmed: false);
+        var stored = _confirmations.GetOrAdd(draftId, created);
+        return stored with { AlreadyConfirmed = stored.EntityId != created.EntityId };
+    }
 }
 
 /// <summary>Trips the confirm path can read. A trip absent here is treated as not found.</summary>

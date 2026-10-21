@@ -12,6 +12,7 @@ using TripPlanner.Database.Audit;
 using TripPlanner.Database.TripItems;
 using TripPlanner.Database.Trips;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.TripItems;
 
@@ -55,7 +56,13 @@ public static class TrackedItemEndpoints
         Guid? id;
         try
         {
-            id = await items.CreateTrackedItemAsync(ownerId, tripId, request, clock.UtcNow, ct);
+            id = await items.CreateTrackedItemAsync(
+                ownerId,
+                tripId,
+                request,
+                clock.UtcNow,
+                ct,
+                new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName));
         }
         catch (TripLegItemEligibilityException ex)
         {
@@ -105,7 +112,14 @@ public static class TrackedItemEndpoints
         int affected;
         try
         {
-            affected = await items.UpdateTrackedItemAsync(ownerId, tripId, trackedItemId, request, ct);
+            affected = await items.UpdateTrackedItemAsync(
+                ownerId,
+                tripId,
+                trackedItemId,
+                request,
+                ct,
+                new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+                clock.UtcNow);
         }
         catch (TripLegItemEligibilityException ex)
         {
@@ -136,7 +150,13 @@ public static class TrackedItemEndpoints
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "tracked-item", trackedItemId.ToString(), AuditResults.Denied, clock.UtcNow, ct);
             return TypedResults.NotFound(ApiError.NotFoundOrDenied());
         }
-        var affected = await items.DeleteTrackedItemAsync(access.OwnerUserId, tripId, trackedItemId, ct);
+        var affected = await items.DeleteTrackedItemAsync(
+            access.OwnerUserId,
+            tripId,
+            trackedItemId,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+            clock.UtcNow);
         if (affected == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "tracked-item", trackedItemId.ToString(), AuditResults.Denied, clock.UtcNow, ct);

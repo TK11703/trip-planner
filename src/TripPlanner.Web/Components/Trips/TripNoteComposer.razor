@@ -1,0 +1,130 @@
+@using System.Net
+@using TripPlanner.Contracts.TripUpdates
+@using TripPlanner.Web.Features.TripUpdates
+@inject ITripUpdatesApiClient UpdatesApi
+
+<form class="trip-note-composer" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+    <label for="trip-note-message" class="form-label fw-semibold">Add a trip note</label>
+    <textarea id="trip-note-message"
+              class="form-control"
+              rows="3"
+              maxlength="@TripUpdateLimits.MaximumMessageLength"
+              aria-describedby="trip-note-help trip-note-feedback"
+              aria-invalid="@(_fieldError is null ? "false" : "true")"
+              @oninput="HandleInput"
+              value="@_message"></textarea>
+    <div id="trip-note-help" class="form-text">Plain text, shared with everyone who can view this trip. Limit: @TripUpdateLimits.MaximumMessageLength characters.</div>
+    @if (_fieldError is not null)
+    {
+        <div id="trip-note-feedback" class="small text-danger mt-1" role="alert">@_fieldError</div>
+    }
+    else if (_error is not null)
+    {
+        <div id="trip-note-feedback" class="small text-danger mt-1" role="alert">@_error</div>
+    }
+    else
+    {
+        <div id="trip-note-feedback" class="small text-success mt-1" role="status" aria-live="polite">@_status</div>
+    }
+    <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+        <span class="small text-secondary">@_message.Length / @TripUpdateLimits.MaximumMessageLength</span>
+        <button type="submit" class="btn btn-sm btn-primary" disabled="@_saving">
+            @(_saving ? "Saving…" : "Add note")
+        </button>
+    </div>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public Guid TripId { get; set; }
+    [Parameter] public EventCallback<TripUpdateResponse> OnSaved { get; set; }
+    [Parameter] public EventCallback OnAccessLost { get; set; }
+
+    private string _message = string.Empty;
+    private string? _fieldError;
+    private string? _error;
+    private string? _status;
+    private Guid? _clientRequestId;
+    private string? _attemptedMessage;
+    private bool _saving;
+
+    private void HandleInput(ChangeEventArgs args)
+    {
+        _message = TripUpdateText.SanitizePlainText(args.Value?.ToString());
+        _fieldError = null;
+        _status = null;
+        if (_clientRequestId is not null
+            && !string.Equals(_message.Trim(), _attemptedMessage, StringComparison.Ordinal))
+        {
+            // A changed draft is a new logical submission. An unchanged retry keeps its id.
+            _clientRequestId = null;
+            _attemptedMessage = null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        var normalized = TripUpdateText.NormalizePlainText(_message);
+        if (normalized.Length == 0)
+        {
+            _fieldError = "Enter a note before saving.";
+            _error = null;
+            _status = null;
+            return;
+        }
+        if (normalized.Length > TripUpdateLimits.MaximumMessageLength)
+        {
+            _fieldError = $"A note must be {TripUpdateLimits.MaximumMessageLength} characters or fewer.";
+            return;
+        }
+
+        var requestId = _clientRequestId ?? Guid.NewGuid();
+        _clientRequestId = requestId;
+        _attemptedMessage = normalized;
+        _saving = true;
+        _fieldError = null;
+        _error = null;
+        _status = "Saving note…";
+
+        try
+        {
+            var saved = await UpdatesApi.CreateNoteAsync(
+                TripId,
+                new CreateTripNoteRequest(requestId, normalized));
+            if (saved.TripId != TripId || requestId != _clientRequestId) return;
+
+            _message = string.Empty;
+            _clientRequestId = null;
+            _attemptedMessage = null;
+            _status = "Note added.";
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (TripUpdatesApiException ex) when (
+            ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            _message = string.Empty;
+            _clientRequestId = null;
+            _attemptedMessage = null;
+            _error = "You no longer have access to this trip.";
+            await OnAccessLost.InvokeAsync();
+        }
+        catch (TripUpdatesApiException ex)
+        {
+            _error = ex.Message;
+            _status = null;
+        }
+        catch (OperationCanceledException)
+        {
+            // Route change or component disposal; do not surface a stale completion.
+        }
+        catch
+        {
+            _error = "The note could not be saved. Your text is still here; try again.";
+            _status = null;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

@@ -108,6 +108,7 @@ public class PublicPageTests : BunitContext
         Assert.False(client.WasCalled);
         Assert.Equal("Home", Assert.Single(cut.FindAll("h1")).TextContent);
         Assert.NotNull(cut.Find(".hero-welcome h2"));
+        Assert.Empty(cut.FindAll("nav[aria-label='Breadcrumb']"));
     }
 
     private sealed class ThrowingTripApiClient : ITripApiClient

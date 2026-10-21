@@ -12,6 +12,7 @@ using TripPlanner.Web.Features.EmailIngestion;
 using TripPlanner.Web.Features.InboxHistory;
 using TripPlanner.Web.Features.TripDataChat;
 using TripPlanner.Web.Features.FavoriteDestinations;
+using TripPlanner.Web.Features.TripUpdates;
 using TripPlanner.Web.Health;
 
 namespace TripPlanner.Web.Extensions;
@@ -40,6 +41,12 @@ public static class WebApplicationBuilderExtensions
 
         // HTTP client to the authenticated Minimal API resolved via Aspire service discovery.
         builder.Services.AddHttpClient<ITripApiClient, TripApiClient>(client =>
+        {
+            client.BaseAddress = new Uri("https+http://api");
+        })
+        .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
+
+        builder.Services.AddHttpClient<ITripUpdatesApiClient, TripUpdatesApiClient>(client =>
         {
             client.BaseAddress = new Uri("https+http://api");
         })

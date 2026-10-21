@@ -10,6 +10,7 @@ using TripPlanner.Contracts.Notifications;
 using TripPlanner.Database.Audit;
 using TripPlanner.Database.Notifications;
 using TripPlanner.Database.TripSharing;
+using TripPlanner.Database.TripUpdates;
 
 namespace TripPlanner.Api.Features.TripSharing;
 
@@ -44,7 +45,13 @@ public static class DeleteTripShareEndpoint
         var member = (await sharing.GetSharesAsync(tripId, ct))
             .FirstOrDefault(m => string.Equals(m.UserId, userId, StringComparison.OrdinalIgnoreCase));
 
-        var affected = await sharing.DeleteShareAsync(access.OwnerUserId, tripId, userId, ct);
+        var affected = await sharing.DeleteShareAsync(
+            access.OwnerUserId,
+            tripId,
+            userId,
+            ct,
+            new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
+            clock.UtcNow);
         if (affected == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip-share", $"{tripId}:{userId}", AuditResults.Denied, clock.UtcNow, ct);

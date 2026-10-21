@@ -31,7 +31,9 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.DoesNotContain("href=\"/favorites\"", cut.Markup);
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.NotNull(cut.Find(".app-topbar .sidebar-toggle"));
-        Assert.NotNull(cut.Find(".app-topbar a[href='MicrosoftIdentity/Account/SignIn']"));
+        var signIn = cut.Find(".app-topbar a[href='MicrosoftIdentity/Account/SignIn']");
+        Assert.Equal("Sign in", signIn.TextContent);
+        Assert.NotNull(signIn.QuerySelector(".topbar-sign-in-content > svg[aria-hidden='true'] + span"));
         Assert.Empty(cut.FindAll(".app-topbar a[href='/notifications']"));
         Assert.Empty(cut.FindAll(".sidebar-profile"));
         Assert.Empty(cut.FindAll(".theme-selector"));
