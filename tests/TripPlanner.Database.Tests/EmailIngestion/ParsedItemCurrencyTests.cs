@@ -86,7 +86,9 @@ public sealed class ParsedItemCurrencyTests(PostgresFixture fixture)
         var unchanged = await drafts.GetByIdAsync(draft!.ParsedItemDraftId, userId);
         Assert.Equal("pending_review", unchanged!.ReviewStatus);
         Assert.Empty(await items.GetTrackedItemsAsync(userId, tripId, default));
-        Assert.Empty((await updates.GetPageAsync(userId, tripId, userId, null, 50, null, default)).Items);
+        // Creating the trip records its own update; the rolled-back confirmation must add nothing.
+        var recorded = Assert.Single((await updates.GetPageAsync(userId, tripId, userId, null, 50, null, default)).Items);
+        Assert.Equal("trip.created", recorded.Operation);
 
         Assert.True(await drafts.SetReviewStatusAsync(draft.ParsedItemDraftId, userId, "discarded"));
         Assert.Empty(await items.GetTrackedItemsAsync(userId, tripId, default));
