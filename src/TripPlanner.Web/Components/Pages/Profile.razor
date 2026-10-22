@@ -4,6 +4,7 @@
 @inherits ApiComponentBase
 @implements IDisposable
 @using System.ComponentModel.DataAnnotations
+@using TripPlanner.Contracts.Currencies
 @using TripPlanner.Contracts.Profile
 @using TripPlanner.Contracts.TripItems
 @using TripPlanner.Web.Features.EntryPages
@@ -67,6 +68,11 @@ else if (_model is not null)
                     <label class="form-label" for="timeZoneId">Default timezone</label>
                     <TimezoneSelect Id="timeZoneId" @bind-Value="_model.TimeZoneId" Placeholder="Select a timezone" />
                     <ValidationMessage For="@(() => _model.TimeZoneId)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="defaultCurrencyCode">Default currency</label>
+                    <CurrencySelect Id="defaultCurrencyCode" @bind-Value="_model.DefaultCurrencyCode" Placeholder="Search currencies" />
+                    <ValidationMessage For="@(() => _model.DefaultCurrencyCode)" />
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="mapProvider">Default map</label>
@@ -178,7 +184,8 @@ else if (_model is not null)
                         .ToArray()),
                     new PersonalizationPreferences(
                         _model.ItemTypeColors.Where(preference => !string.IsNullOrEmpty(preference.Color))
-                            .ToDictionary(preference => preference.ItemType, preference => preference.Color)));
+                            .ToDictionary(preference => preference.ItemType, preference => preference.Color)),
+                    _model.DefaultCurrencyCode);
 
                 var saved = await ProfileApi.SaveAsync(request);
                 MapPreference.Invalidate();
@@ -232,6 +239,7 @@ else if (_model is not null)
             DisplayName = profile.DisplayName,
             Email = profile.Email,
             TimeZoneId = profile.TimeZoneId,
+            DefaultCurrencyCode = profile.DefaultCurrencyCode,
             MapProvider = MapProviders.Normalize(profile.MapProvider),
             NotificationCategories = profile.NotificationPreferences.Categories
                 .Select(c => new CategoryPreferenceModel
@@ -281,6 +289,8 @@ else if (_model is not null)
         public string? Email { get; set; }
         [Required(ErrorMessage = "Timezone is required.")]
         public string TimeZoneId { get; set; } = "UTC";
+        [Required(ErrorMessage = "Default currency is required.")]
+        public string DefaultCurrencyCode { get; set; } = "USD";
         public string MapProvider { get; set; } = MapProviders.Bing;
         public List<CategoryPreferenceModel> NotificationCategories { get; set; } = new();
         public List<ItemTypeColorModel> ItemTypeColors { get; set; } = new();

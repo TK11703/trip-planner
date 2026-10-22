@@ -167,7 +167,7 @@ public class TripItineraryTableTests : BunitContext
         Assert.Equal("Itinerary", caption.TextContent.Trim());
         Assert.Contains("visually-hidden", caption.ClassList);
         Assert.Equal(
-            new[] { "Title", "Location", "Start", "End", "Confirmation", "Est. Cost" },
+            new[] { "Title", "Location", "Start", "End", "Confirmation", "Cost" },
             cut.FindAll("thead th").Select(header => header.TextContent.Trim()).ToArray());
     }
 

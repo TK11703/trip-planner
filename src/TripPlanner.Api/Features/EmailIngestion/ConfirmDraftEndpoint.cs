@@ -6,6 +6,7 @@ using TripPlanner.Api.Features.TripItems;
 using TripPlanner.Api.Security;
 using TripPlanner.Contracts.Audit;
 using TripPlanner.Contracts.Common;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Contracts.EmailIngestion;
 using TripPlanner.Contracts.Errors;
 using TripPlanner.Contracts.TripItems;
@@ -109,6 +110,17 @@ public static class ConfirmDraftEndpoint
 
         trip = trip with { Legs = await items.GetLegsAsync(ownerId, tripId, cancellationToken) };
 
+        if (outcome == DraftOutcome.Item
+            && draft.EstimatedCost is not null
+            && (!CurrencyCatalog.TryGet(draft.EstimatedCostCurrencyCode, out var estimateCurrency)
+                || !CurrencyCatalog.TryGet(trip.CurrencyCode, out var tripCurrency)
+                || !string.Equals(estimateCurrency!.Code, tripCurrency!.Code, StringComparison.Ordinal)))
+        {
+            return TypedResults.BadRequest(ApiError.ValidationFailed(
+                "Choose or convert the estimated cost to the selected trip currency before confirming.",
+                "estimatedCostCurrencyCode"));
+        }
+
         if (outcome == DraftOutcome.Leg)
         {
             return await ConfirmAsLegAsync(
@@ -144,8 +156,18 @@ public static class ConfirmDraftEndpoint
             return TypedResults.BadRequest(validation.Error!);
         }
 
-        var confirmation = await items.ConfirmTrackedItemFromDraftAsync(
-            ownerId, tripId, id, request, activityActor, clock.UtcNow, cancellationToken);
+        TripDraftConfirmationResult? confirmation;
+        try
+        {
+            confirmation = await items.ConfirmTrackedItemFromDraftAsync(
+                ownerId, tripId, id, request, activityActor, clock.UtcNow, cancellationToken);
+        }
+        catch (TripDraftCurrencyMismatchException)
+        {
+            return TypedResults.BadRequest(ApiError.ValidationFailed(
+                "The trip currency changed during review. Review or convert the estimated cost again before confirming.",
+                "estimatedCostCurrencyCode"));
+        }
         if (confirmation is null)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "tracked-item", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);

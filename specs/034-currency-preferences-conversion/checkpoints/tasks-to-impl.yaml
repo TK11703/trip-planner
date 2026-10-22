@@ -1,0 +1,181 @@
+feature: 034-currency-preferences-conversion
+checkpoint: Currency Converter and Inbox Review
+updated: 2026-10-22
+source:
+  specification: specs/034-currency-preferences-conversion/spec.md
+  plan: specs/034-currency-preferences-conversion/plan.md
+  tasks: specs/034-currency-preferences-conversion/tasks.md
+progress:
+  completed_task_ids:
+    - T001
+    - T002
+    - T003
+    - T004
+    - T005
+    - T006
+    - T007
+    - T008
+    - T009
+    - T010
+    - T011
+    - T012
+    - T013
+    - T014
+    - T015
+    - T016
+    - T017
+    - T018
+    - T019
+    - T020
+    - T021
+  pending_task_ids:
+    - T022
+implemented:
+  - task: T001
+    files:
+      - tests/TripPlanner.Api.Tests/Currencies/CurrencyCatalogTests.cs
+    details: Tests cover supported catalog values, code validation, normalization, and display precision.
+  - task: T002
+    files:
+      - src/TripPlanner.Contracts/Currencies/CurrencyContracts.cs
+    details: Added the shared immutable catalog and converter request/result contracts.
+  - task: T003
+    files:
+      - tests/TripPlanner.Database.Tests/Currencies/CurrencyPreferenceMigrationTests.cs
+    details: Tests verify USD defaults, existing estimate backfill, nullable unknown currency, amount preservation, and trip detail mapping.
+  - task: T004
+    files:
+      - src/TripPlanner.Database/Scripts/Schema/028_currency_preferences_and_inbox_cost_currency.sql
+    details: Adds profile/trip currency codes and nullable Inbox estimate currency with compatibility defaults and backfill.
+  - task: T005
+    files:
+      - src/TripPlanner.Contracts/Trips/TripContracts.cs
+      - src/TripPlanner.Database/Trips/TripReadRepository.cs
+      - src/TripPlanner.Database/Scripts/Queries/Trips/GetTripDetail.sql
+    details: Exposes trip currency in detail responses and explicit read mappings.
+  - task: T006
+    files:
+      - tests/TripPlanner.Api.Tests/UserProfiles/CurrencyPreferenceTests.cs
+      - tests/TripPlanner.Database.Tests/UserProfiles/CurrencyPreferenceRepositoryTests.cs
+    details: Tests profile save/read, invalid codes, isolation, USD defaults, and preservation of existing trip denominations.
+  - task: T007
+    files:
+      - src/TripPlanner.Contracts/Profile/UserProfileContracts.cs
+      - src/TripPlanner.Api/Features/UserProfiles/UserProfileValidator.cs
+      - src/TripPlanner.Database/UserProfiles/UserProfileRepository.cs
+      - src/TripPlanner.Database/Scripts/Commands/UserProfiles/UpdateUserProfile.sql
+      - src/TripPlanner.Database/Scripts/Queries/UserProfiles/GetUserProfile.sql
+      - src/TripPlanner.Database/Scripts/Commands/UserProfiles/EnsureUserProfileFromClaims.sql
+    details: Validates supported currency codes and persists/canonicalizes the preference by authenticated user.
+  - task: T008
+    files:
+      - src/TripPlanner.Web/Components/Shared/CurrencySelect.razor
+      - src/TripPlanner.Web/Components/Pages/Profile.razor
+    details: Adds a searchable supported-currency selector to profile load/save.
+  - task: T009
+    files:
+      - tests/TripPlanner.Api.Tests/Trips/TripCurrencyTests.cs
+      - tests/TripPlanner.Database.Tests/Trips/TripCurrencyTests.cs
+    details: Verifies profile-default trip creation, confirmation requirement, zero-valued costs, preservation, and non-owner denial.
+  - task: T010
+    files:
+      - src/TripPlanner.Contracts/Trips/TripMutationContracts.cs
+      - src/TripPlanner.Api/Features/Trips/CreateTrip/CreateTripEndpoint.cs
+      - src/TripPlanner.Api/Features/Trips/UpdateTrip/UpdateTripEndpoint.cs
+      - src/TripPlanner.Database/Trips/TripCommandRepository.cs
+      - src/TripPlanner.Database/Scripts/Commands/Trips/InsertTrip.sql
+      - src/TripPlanner.Database/Scripts/Commands/Trips/UpdateTrip.sql
+      - src/TripPlanner.Database/Scripts/Queries/Trips/TripHasCosts.sql
+    details: Uses the authenticated user's profile currency for legacy create requests and atomically checks existing item/leg costs before changing trip currency.
+  - task: T011
+    files:
+      - src/TripPlanner.Web/Components/Trips/TripForm.razor
+      - src/TripPlanner.Web/Components/Pages/Trips/NewTrip.razor
+      - src/TripPlanner.Web/Components/Pages/Trips/EditTrip.razor
+    details: Preselects default/saved currency and displays an acknowledgement checkbox when existing costs would retain their numeric values.
+  - task: T012
+    files:
+      - src/TripPlanner.Web/Features/Trips/MoneyFormatting.cs
+      - src/TripPlanner.Web/Features/Trips/TripPrintFormatting.cs
+      - src/TripPlanner.Web/Components/Pages/Trips/TripDetails.razor
+      - src/TripPlanner.Web/Components/Timeline/TripTimeline.razor
+      - src/TripPlanner.Contracts/Timeline/TimelineContracts.cs
+      - src/TripPlanner.Api/Features/Timeline/GetTripTimelineEndpoint.cs
+    details: Uses the saved trip denomination on trip details, timeline costs, and printable costs/totals.
+  - task: T013
+    files:
+      - tests/TripPlanner.Api.Tests/Currencies/CurrencyConversionTests.cs
+    details: Tests provider parsing, request validation, rounding, same-currency and zero cases, timeout, and provider failures.
+  - task: T014
+    files:
+      - src/TripPlanner.Api/Features/Currencies/CurrencyEndpointRouteBuilderExtensions.cs
+      - src/TripPlanner.Api/Features/Currencies/CurrencyConversionService.cs
+      - src/TripPlanner.Api/Features/Currencies/CurrencyRateProvider.cs
+      - src/TripPlanner.Api/Extensions/WebApplicationBuilderExtensions.cs
+    details: Adds the authenticated stateless converter endpoint and fixed-origin Frankfurter rate provider.
+  - task: T015
+    files:
+      - src/TripPlanner.Web/Components/Currencies/CurrencyConverter.razor
+      - src/TripPlanner.Web/Components/Pages/Currencies/CurrencyConverterPage.razor
+      - src/TripPlanner.Web/Components/Layout/NavMenu.razor
+    details: Adds the standalone converter and explicit apply handoff; no automated UI tests were added.
+  - task: T016
+    files:
+      - tests/TripPlanner.Api.Tests/EmailIngestion/ParsedItemCurrencyRecognitionTests.cs
+      - src/TripPlanner.Api/Features/EmailIngestion/EmailCostCurrencyInterpreter.cs
+    details: Covers explicit supported codes and unknown/malformed values without location inference; amount normalization rounds midpoint values away from zero.
+  - task: T017
+    files:
+      - src/TripPlanner.Api/Features/EmailIngestion/EmailParserService.cs
+      - src/TripPlanner.Api/Features/EmailIngestion/DraftReRecognitionService.cs
+      - src/TripPlanner.Contracts/EmailIngestion/EmailIngestionContracts.cs
+      - src/TripPlanner.Database/EmailIngestion/IParsedItemDraftRepository.cs
+      - src/TripPlanner.Database/EmailIngestion/ParsedItemDraftRepository.cs
+      - src/TripPlanner.Database/Scripts/Commands/EmailIngestion/InsertParsedItemDraft.sql
+      - src/TripPlanner.Database/Scripts/Commands/EmailIngestion/UpdateParsedItemDraft.sql
+      - src/TripPlanner.Database/Scripts/Commands/EmailIngestion/MergeParsedItemDraftRecognition.sql
+      - src/TripPlanner.Database/Scripts/Queries/EmailIngestion/GetParsedItemDrafts.sql
+      - src/TripPlanner.Database/Scripts/Queries/EmailIngestion/GetParsedItemDraftById.sql
+    details: Carries the suggested item estimate currency through recognition, editable draft contracts, persistence, and rerecognition.
+  - task: T018
+    files:
+      - src/TripPlanner.Web/Components/EmailIngestion/DraftEditForm.razor
+    details: Adds estimate/currency review and optional transient conversion targeting the trip currency or profile default.
+  - task: T019
+    files:
+      - tests/TripPlanner.Api.Tests/EmailIngestion/ParsedItemCurrencyConfirmationTests.cs
+    details: Covers matching-currency confirmation and rejection of missing or mismatched estimate currency.
+  - task: T020
+    files:
+      - src/TripPlanner.Api/Features/EmailIngestion/UpdateDraftEndpoint.cs
+      - src/TripPlanner.Api/Features/EmailIngestion/ConfirmDraftEndpoint.cs
+      - src/TripPlanner.Database/TripItems/TripItemRepository.cs
+      - src/TripPlanner.Database/Scripts/Commands/EmailIngestion/LockParsedItemDraftForConfirmation.sql
+    details: Validates supported currency and matching current trip denomination, including an atomic locked database recheck.
+  - task: T021
+    files:
+      - tests/TripPlanner.Database.Tests/EmailIngestion/ParsedItemCurrencyTests.cs
+    details: Adds PostgreSQL coverage for currency round-trip, traveler edits, confirmation mismatch rollback, and discard behavior; runtime verification requires Docker.
+verification:
+  passed:
+    - "API currency catalog tests: 12 passed."
+    - "Currency preference migration test: 1 passed using isolated Testcontainers PostgreSQL."
+    - "Authenticated trip detail ownership API test: 1 passed; owner gets 200 and non-owner gets 404."
+    - "Profile currency API tests: 3 passed; profile/repository database tests: 14 passed."
+    - "Trip currency API tests: 3 passed; trip command/currency/activity database tests: 10 passed."
+    - "Trip currency formatting and print projection tests: 27 passed."
+    - "Focused API currency and Inbox tests: 43 passed, 0 failed."
+    - "Release solution build: passed with 0 errors."
+  not_run:
+    - Automated UI tests
+    - E2E tests
+  blocked:
+    - "ParsedItemCurrencyTests: 2 tests could not start because Docker is unavailable at npipe://./pipe/docker_engine."
+    - "T022 remains pending until PostgreSQL integration tests can run in an isolated disposable Testcontainers environment."
+  database_safety:
+    persistent_local_database_started: false
+    persistent_local_migration_applied: false
+    ephemeral_testcontainers_database_used: true
+  outstanding:
+    - Complete T022 after isolated PostgreSQL integration tests can run.
+    - Provide the user with a manual UI verification checklist; do not claim automated UI/E2E coverage.

@@ -24,6 +24,7 @@ using TripPlanner.Api.Features.TripSharing;
 using TripPlanner.Database.ThemePreferences;
 using TripPlanner.Api.Features.ThemePreferences;
 using TripPlanner.Api.Features.UserProfiles;
+using TripPlanner.Api.Features.Currencies;
 using TripPlanner.Api.Features.Timezones;
 using TripPlanner.Api.Features.Notifications;
 using TripPlanner.Api.Features.Places;
@@ -58,6 +59,13 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddTripDataChatRateLimit(builder.Configuration);
 
         builder.Services.AddSingleton<ISqlFileProvider>(_ => new SqlFileProvider());
+        builder.Services.AddHttpClient<FrankfurterRateProvider>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.frankfurter.dev/");
+            client.Timeout = TimeSpan.FromSeconds(8);
+        });
+        builder.Services.AddScoped<ICurrencyRateProvider>(sp => sp.GetRequiredService<FrankfurterRateProvider>());
+        builder.Services.AddScoped<CurrencyConversionService>();
         // Singleton: the factory owns an NpgsqlDataSource, and a per-scope instance would
         // create a separate connection pool and token cache for every request.
         builder.Services.AddSingleton<IPostgresConnectionFactory, PostgresConnectionFactory>();

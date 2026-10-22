@@ -110,11 +110,11 @@ public sealed class TrackedItemValidator
         if (estimatedCost is { } cost)
         {
             if (cost < 0)
-                return ValidationResult.Fail("Estimated cost cannot be negative.", "estimatedCost");
+                return ValidationResult.Fail("Cost cannot be negative.", "estimatedCost");
             if (cost > EstimatedCostMax)
-                return ValidationResult.Fail("Estimated cost is too large.", "estimatedCost");
+                return ValidationResult.Fail("Cost is too large.", "estimatedCost");
             if (decimal.Round(cost, 2) != cost)
-                return ValidationResult.Fail("Enter an estimated cost with up to two decimal places.", "estimatedCost");
+                return ValidationResult.Fail("Enter a cost with up to two decimal places.", "estimatedCost");
         }
         return ValidationResult.Success;
     }

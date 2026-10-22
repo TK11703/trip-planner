@@ -16,6 +16,19 @@
     {
         <div class="alert alert-danger" role="alert"><h2 class="h4">We couldn't load this page</h2><p>@(ErrorMessage ?? "Please try again.")</p><a class="btn btn-outline-secondary" href="@SafeBackHref">Back</a></div>
     }
+    else if (Sidebar is not null)
+    {
+        <div class="row g-4">
+            <div class="col-12 col-lg-8">
+                <div class="card entry-form-card">
+                    @ChildContent
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+                @Sidebar
+            </div>
+        </div>
+    }
     else
     {
         <div class="card entry-form-card">
@@ -32,6 +45,7 @@
     [Parameter] public IReadOnlyList<BreadcrumbItem> Breadcrumbs { get; set; } = Array.Empty<BreadcrumbItem>();
     [Parameter] public RenderFragment? Actions { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Sidebar { get; set; }
     [Parameter] public EntryLoadState LoadState { get; set; } = EntryLoadState.Ready;
     [Parameter] public string? ErrorMessage { get; set; }
     [Parameter] public string LoadingMessage { get; set; } = "Loading…";

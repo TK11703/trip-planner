@@ -5,6 +5,7 @@ using TripPlanner.Api.Security;
 using TripPlanner.Api.Features.TripItems;
 using TripPlanner.Contracts.EmailIngestion;
 using TripPlanner.Contracts.Errors;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Contracts.TripItems;
 using TripPlanner.Database.EmailIngestion;
 
@@ -37,6 +38,12 @@ public static class UpdateDraftEndpoint
         var costValidation = TrackedItemValidator.ValidateEstimatedCost(request.EstimatedCost);
         if (!costValidation.IsValid)
             return TypedResults.BadRequest(costValidation.Error!);
+
+        var estimatedCostCurrencyCode = NormalizeCurrencyCode(request.EstimatedCostCurrencyCode);
+        if (request.EstimatedCostCurrencyCode is not null && estimatedCostCurrencyCode is null)
+            return TypedResults.BadRequest(ApiError.ValidationFailed(
+                "Select a supported estimated-cost currency.",
+                "estimatedCostCurrencyCode"));
 
         // The candidate legs double as the authority on which legs the caller may point a draft
         // at, so one read covers both the check below and the placement returned afterwards.
@@ -75,7 +82,8 @@ public static class UpdateDraftEndpoint
             request.ProposedOutcome.ToPersisted(),
             request.Origin, request.Destination,
             TransportationModes.Normalize(request.TransportationMode), request.TravelCost, request.EstimatedCost,
-            request.LegKind is null ? null : TripLegKinds.Normalize(request.LegKind));
+            request.LegKind is null ? null : TripLegKinds.Normalize(request.LegKind),
+            estimatedCostCurrencyCode);
 
         var record = await draftRepository.UpdateAsync(id, currentUser.UserId, update, cancellationToken);
         if (record is null) return TypedResults.NotFound();
@@ -83,4 +91,9 @@ public static class UpdateDraftEndpoint
         // The edit may have moved the dates, so the suggestion is recomputed against them.
         return TypedResults.Ok(record.ToDto(placementMatcher.Match(record, candidateLegs)));
     }
+
+    private static string? NormalizeCurrencyCode(string? code)
+        => string.IsNullOrWhiteSpace(code)
+            ? null
+            : CurrencyCatalog.TryGet(code, out var currency) ? currency!.Code : null;
 }

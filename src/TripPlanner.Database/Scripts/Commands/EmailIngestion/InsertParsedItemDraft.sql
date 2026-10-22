@@ -4,14 +4,14 @@ INSERT INTO parsed_item_drafts (
     start_local, start_timezone_id, end_local, end_timezone_id,
     confirmation_code, notes, confidence, review_status,
     proposed_outcome, origin, destination, transportation_mode,
-    travel_cost, travel_cost_currency, estimated_cost, leg_kind)
+    travel_cost, travel_cost_currency, estimated_cost, leg_kind, estimated_cost_currency_code)
 VALUES (
     @ParsedItemDraftId, @InboxEmailId, @UserId, @TripId, @TripLegId,
     @ItemType, @Title, @Location,
     @StartLocal, @StartTimeZoneId, @EndLocal, @EndTimeZoneId,
     @ConfirmationCode, @Notes, @Confidence, 'pending_review',
     @ProposedOutcome, @Origin, @Destination, @TransportationMode,
-    @TravelCost, @TravelCostCurrency, @EstimatedCost, @LegKind)
+    @TravelCost, @TravelCostCurrency, @EstimatedCost, @LegKind, @EstimatedCostCurrencyCode)
 RETURNING parsed_item_draft_id AS ParsedItemDraftId,
           inbox_email_id AS InboxEmailId,
           user_id AS UserId,
@@ -40,4 +40,5 @@ RETURNING parsed_item_draft_id AS ParsedItemDraftId,
           transport_recognition_state AS TransportRecognitionState,
           traveler_edited_fields AS TravelerEditedFields,
           estimated_cost AS EstimatedCost,
-          leg_kind AS LegKind;
+          leg_kind AS LegKind,
+          estimated_cost_currency_code AS EstimatedCostCurrencyCode;

@@ -57,6 +57,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, FormKey)) return;
         _state = EntryPageShell.EntryLoadState.Loading; _favorite = null; _error = null;
         if (!FavoriteId.HasValue) { _state = EntryPageShell.EntryLoadState.Ready; return; }
         await CallApiAsync(async () =>

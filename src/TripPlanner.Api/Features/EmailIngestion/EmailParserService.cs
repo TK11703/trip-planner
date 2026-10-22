@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using OpenAI.Chat;
 using TripPlanner.Api.Features.Places;
 using TripPlanner.Contracts.Common;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Database.EmailIngestion;
 
 namespace TripPlanner.Api.Features.EmailIngestion;
@@ -89,6 +90,11 @@ public sealed partial class EmailParserService : IItemRecognizer
             "endTimeZoneId (IANA tz id), " +
             "confirmationCode (string), notes (string), " +
             "confidence (number 0.0-1.0 reflecting how certain you are). " +
+            "For an itinerary item that is not transportation, you may also return " +
+            "estimatedCost (number: digits and decimal point only, no currency symbol) and " +
+            "estimatedCostCurrencyCode (ISO currency code, e.g. 'USD') only when the email " +
+            "explicitly states the amount and its currency. Never infer currency from the venue, " +
+            "destination, traveler, or location; omit the currency when it is not explicit or is ambiguous. " +
             "For a transportation booking — a flight, train, bus, boat, or car rental — also return: " +
             "origin (string: where the journey departs from), " +
             "destination (string: where it arrives), " +
@@ -213,6 +219,7 @@ public sealed partial class EmailParserService : IItemRecognizer
         var origin = Redact(recognized.Origin);
         var destination = Redact(recognized.Destination);
         var mode = TransportationModeInterpreter.Resolve(recognized.ItemType, recognized.TransportationMode);
+        var outcome = DraftOutcomeClassifier.Classify(recognized.ItemType, recognized.TransportationMode);
 
         return new NewParsedItemDraft(
             InboxEmailId: inboxEmailId,
@@ -229,12 +236,18 @@ public sealed partial class EmailParserService : IItemRecognizer
             ConfirmationCode: Redact(recognized.ConfirmationCode),
             Notes: Redact(recognized.Notes),
             Confidence: recognized.Confidence,
-            ProposedOutcome: DraftOutcomeClassifier.Classify(recognized.ItemType, recognized.TransportationMode),
+            ProposedOutcome: outcome,
             Origin: origin,
             Destination: destination,
             TransportationMode: mode,
             TravelCost: NormalizeTravelCost(recognized.TravelCost),
-            TravelCostCurrency: Redact(recognized.TravelCostCurrency));
+            TravelCostCurrency: Redact(recognized.TravelCostCurrency),
+            EstimatedCost: outcome == DraftOutcomes.Item
+                ? EmailCostCurrencyInterpreter.NormalizeAmount(recognized.EstimatedCost)
+                : null,
+            EstimatedCostCurrencyCode: outcome == DraftOutcomes.Item
+                ? EmailCostCurrencyInterpreter.Normalize(recognized.EstimatedCostCurrencyCode)
+                : null);
     }
 
     /// <summary>
@@ -351,5 +364,7 @@ public sealed partial class EmailParserService : IItemRecognizer
         public string? TransportationMode { get; set; }
         public decimal? TravelCost { get; set; }
         public string? TravelCostCurrency { get; set; }
+        public decimal? EstimatedCost { get; set; }
+        public string? EstimatedCostCurrencyCode { get; set; }
     }
 }

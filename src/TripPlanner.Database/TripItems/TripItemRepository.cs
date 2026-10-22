@@ -23,6 +23,8 @@ public sealed class TripLegItemEligibilityException : Exception
     public TripLegItemEligibilityException(string message, Exception inner) : base(message, inner) { }
 }
 
+public sealed class TripDraftCurrencyMismatchException : Exception { }
+
 public interface ITripItemRepository
 {
     Task<IReadOnlyList<TripLegDto>> GetLegsAsync(string ownerUserId, Guid tripId, CancellationToken ct);
@@ -396,6 +398,11 @@ public sealed class TripItemRepository : ITripItemRepository
                     ? new TripDraftConfirmationResult(tripId, existingItemId, AlreadyConfirmed: true)
                     : null;
             }
+            if (draft.EstimatedCost is not null
+               && !string.Equals(draft.EstimatedCostCurrencyCode, trip.CurrencyCode, StringComparison.Ordinal))
+            {
+               throw new TripDraftCurrencyMismatchException();
+            }
 
             var itemId = Guid.NewGuid();
             var created = await ExecuteGuardedAsync(
@@ -539,7 +546,9 @@ public sealed class TripItemRepository : ITripItemRepository
         string ProposedOutcome,
         string ReviewStatus,
         Guid? TrackedItemId,
-        Guid? CreatedTripLegId);
+        Guid? CreatedTripLegId,
+        decimal? EstimatedCost,
+        string? EstimatedCostCurrencyCode);
 
     public async Task<int> CountItemsForLegAsync(string ownerUserId, Guid tripId, Guid tripLegId, CancellationToken ct)
     {

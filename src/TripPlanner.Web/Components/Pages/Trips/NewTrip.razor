@@ -1,15 +1,28 @@
 @page "/trips/new"
 @attribute [Authorize]
 @rendermode InteractiveServer
+@inherits ApiComponentBase
 @using TripPlanner.Web.Features.EntryPages
 @inject ITripApiClient TripApi
+@inject TripPlanner.Web.Features.Profile.IProfileApiClient ProfileApi
 @inject NavigationManager Nav
 
 <div class="new-trip-entry">
 <PageTitle>Create trip</PageTitle>
 <EntryNavigationGuard IsDirty="_isDirty" IsDirtyChanged="SetDirty" IsSubmitting="_isSubmitting">
 <EntryPageShell Title="Create trip" Context="Give your next adventure a name and set your travel dates." Icon="trip" Breadcrumbs="Breadcrumbs" SafeBackHref="@Destination">
-    <TripForm Model="_model" CancelHref="@Destination" OnSubmit="HandleSubmitAsync" />
+    @if (_profileError is not null)
+    {
+        <div class="alert alert-danger m-3" role="alert">@_profileError</div>
+    }
+    else if (_profileLoading)
+    {
+        <div class="card-body text-secondary">Loading your default currency...</div>
+    }
+    else
+    {
+        <TripForm Model="_model" CancelHref="@Destination" OnSubmit="HandleSubmitAsync" />
+    }
 </EntryPageShell>
 </EntryNavigationGuard>
 </div>
@@ -17,6 +30,8 @@
 @code {
     private bool _isDirty;
     private bool _isSubmitting;
+    private bool _profileLoading = true;
+    private string? _profileError;
     private string? _pendingDestination;
     private Task SetDirty(bool value) { _isDirty = value; return Task.CompletedTask; }
     [SupplyParameterFromQuery(Name = "returnUrl")] public string? ReturnUrl { get; set; }
@@ -25,9 +40,30 @@
     private string Destination => EntryPageUrls.NormalizeReturnUrl(ReturnUrl, "/trips");
     private IReadOnlyList<BreadcrumbItem> Breadcrumbs => [new("Home", "/"), new("Trips", "/trips"), new("Create trip", IsCurrent: true)];
 
+    protected override async Task OnInitializedAsync()
+    {
+        await CallApiAsync(async () =>
+        {
+            var profile = await ProfileApi.GetAsync();
+            if (profile is null)
+            {
+                _profileError = "Your default currency couldn't be loaded. Try again before creating a trip.";
+                return;
+            }
+
+            _model.CurrencyCode = profile.DefaultCurrencyCode;
+        }, message => _profileError = message);
+        _profileLoading = false;
+    }
+
     private async Task HandleSubmitAsync(TripPlanner.Web.Components.Trips.TripForm.TripFormModel model)
     {
-        var request = new CreateTripRequest(model.Name.Trim(), string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(), DateOnly.FromDateTime(model.StartDate), DateOnly.FromDateTime(model.EndDate));
+        var request = new CreateTripRequest(
+            model.Name.Trim(),
+            string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
+            DateOnly.FromDateTime(model.StartDate),
+            DateOnly.FromDateTime(model.EndDate),
+            model.CurrencyCode);
         _isSubmitting = true;
         try
         {

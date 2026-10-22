@@ -63,7 +63,7 @@ public class TripItineraryProjectionTests
         Assert.Equal("Event", dinner.TypeText);
         Assert.Equal("07/14/2026 19:00 EDT", dinner.StartText);
         Assert.Equal("07/14/2026 21:00 EDT", dinner.EndText);
-        Assert.Equal("$80.00", dinner.EstimatedCostText);
+        Assert.Equal("$80.00 USD", dinner.EstimatedCostText);
     }
 
     [Fact]

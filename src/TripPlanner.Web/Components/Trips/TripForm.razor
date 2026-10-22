@@ -1,5 +1,6 @@
 @inherits ApiComponentBase
 @using System.ComponentModel.DataAnnotations
+@using TripPlanner.Contracts.Currencies
 
 <EditForm Model="Model" OnValidSubmit="SubmitAsync" FormName="trip-form">
     <DataAnnotationsValidator />
@@ -20,9 +21,27 @@
         </div>
     </div>
     <div class="mb-3 mt-3">
+        <label class="form-label" for="tripCurrencyCode">Trip currency</label>
+        <CurrencySelect Id="tripCurrencyCode" Value="@Model.CurrencyCode" ValueChanged="OnCurrencyChanged"
+                        ValueExpression="@(() => Model.CurrencyCode)" Placeholder="Search currencies" />
+        <ValidationMessage For="@(() => Model.CurrencyCode)" />
+        <div class="form-text">This is the default currency used to display costs for this trip. Changing it does not convert existing amounts.</div>
+    </div>
+    <div class="mb-3 mt-3">
         <label class="form-label" for="description">Description</label>
         <InputTextArea id="description" rows="3" class="form-control" @bind-Value="Model.Description" />
     </div>
+
+    @if (NeedsCostWarning)
+    {
+        <div class="alert alert-warning" role="alert">
+            <p class="mb-2">Existing cost amounts will not be converted when you change this trip's currency. Review and correct those amounts manually after saving.</p>
+            <div class="form-check">
+                <InputCheckbox id="confirmCurrencyChange" class="form-check-input" @bind-Value="Model.ConfirmCurrencyChangeWithCosts" />
+                <label class="form-check-label" for="confirmCurrencyChange">I understand existing amounts will remain unchanged.</label>
+            </div>
+        </div>
+    }
 
     @if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
@@ -32,7 +51,7 @@
     </div>
     <div class="card-footer entry-form-footer">
         <div class="entry-form-actions d-flex flex-wrap justify-content-start gap-3 w-100">
-            <button type="submit" class="btn btn-primary" title="@(IsEdit ? "Save changes to this trip" : "Create this new trip")" disabled="@_isSubmitting"><ActionIcon Name="@(IsEdit ? "save" : "add")" CssClass="me-1 align-text-bottom" />@(IsEdit ? "Save" : "Create trip")</button>
+            <button type="submit" class="btn btn-primary" title="@(IsEdit ? "Save changes to this trip" : "Create this new trip")" disabled="@(_isSubmitting || (NeedsCostWarning && !Model.ConfirmCurrencyChangeWithCosts))"><ActionIcon Name="@(IsEdit ? "save" : "add")" CssClass="me-1 align-text-bottom" />@(IsEdit ? "Save" : "Create trip")</button>
             @if (OnCancel.HasDelegate || !string.IsNullOrWhiteSpace(CancelHref))
             {
                 @if (OnCancel.HasDelegate)
@@ -56,10 +75,15 @@
         public string? Description { get; set; }
         public DateTime StartDate { get; set; } = DateTime.Today;
         public DateTime EndDate { get; set; } = DateTime.Today;
+        [Required(ErrorMessage = "Trip currency is required.")]
+        public string CurrencyCode { get; set; } = "USD";
+        public bool ConfirmCurrencyChangeWithCosts { get; set; }
     }
 
     [Parameter] public TripFormModel Model { get; set; } = new();
     [Parameter] public bool IsEdit { get; set; }
+    [Parameter] public string OriginalCurrencyCode { get; set; } = "USD";
+    [Parameter] public bool HasExistingCosts { get; set; }
     [Parameter] public string? CancelHref { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback<TripFormModel> OnSubmit { get; set; }
@@ -67,6 +91,10 @@
     private bool _isSubmitting;
     private string? _errorMessage;
     private bool _endDateChosen;
+    private bool NeedsCostWarning =>
+        IsEdit
+        && HasExistingCosts
+        && !string.Equals(Model.CurrencyCode, OriginalCurrencyCode, StringComparison.OrdinalIgnoreCase);
 
     protected override void OnParametersSet() => _endDateChosen |= IsEdit;
 
@@ -83,6 +111,12 @@
     {
         _endDateChosen = true;
         Model.EndDate = value;
+    }
+
+    private void OnCurrencyChanged(string currencyCode)
+    {
+        Model.CurrencyCode = currencyCode;
+        Model.ConfirmCurrencyChangeWithCosts = false;
     }
 
     private async Task SubmitAsync()

@@ -1,0 +1,235 @@
+superseded_notice: "Historical progress for the rolled-back expanded scope only; current tasks are embedded in plan.md."
+metadata:
+  generated: "2026-10-21"
+  source_tasks: "specs/034-currency-preferences-conversion/tasks.md"
+  last_updated: "2026-10-21"
+
+summary:
+  total_tasks: 61
+  completed_tasks: 35
+  in_progress_tasks: 1
+  pending_tasks: 25
+  completion_percentage: 57.4
+
+tasks:
+  - task_id: "T034"
+    description: "Add PostgreSQL cost write and provenance tests"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "tests/TripPlanner.Database.Tests/TripItems/CurrencyCostRepositoryTests.cs"
+          changes:
+            - change_type: "added"
+              description: "Covers direct, preserve, convert, refresh, clear, cost versions, trip revisions and unchanged edits for items and legs."
+        - file: "src/TripPlanner.Database/TripItems/TripItemRepository.cs"
+          changes:
+            - change_type: "modified"
+              description: "Adds transactional cost-intent resolution, caller/trip/subject/revision-bound quote validation, exact database rounding and revision updates."
+        - file: "src/TripPlanner.Database/Scripts/Commands/TrackedItems/UpsertAndDeleteTrackedItems.sql"
+          changes:
+            - change_type: "modified"
+              description: "Persists full cost provenance and version on tracked-item updates; direct inserts initialize trip-currency provenance."
+        - file: "src/TripPlanner.Database/Scripts/Commands/TripLegs/UpsertAndDeleteTripLegs.sql"
+          changes:
+            - change_type: "modified"
+              description: "Persists full cost provenance and version on leg updates; direct inserts initialize trip-currency provenance."
+    verification:
+      build_passed: true
+      test_results:
+        command: "dotnet test tests\\TripPlanner.Database.Tests\\TripPlanner.Database.Tests.csproj -c Release --no-restore --filter \"FullyQualifiedName~CurrencyCostRepositoryTests\" --verbosity minimal"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Repeated-transition arithmetic is also covered by TripCurrencyTransitionTests."
+    upstream_trace:
+      plan_item: "Phase 5 / US3"
+      requirements: ["FR-007", "FR-008", "FR-009", "FR-010", "FR-011", "FR-012", "FR-013", "FR-015", "FR-016", "FR-017", "FR-018"]
+      full_trace: "US3 requirements -> Phase 5 -> T034 -> CurrencyCostRepositoryTests"
+
+  - task_id: "T035"
+    description: "Add API authorization, quote binding and atomicity tests"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "tests/TripPlanner.Api.Tests/TripItems/CurrencyCostMutationTests.cs"
+          changes:
+            - change_type: "added"
+              description: "Covers collaborator/editor versus viewer/unrelated access, forged amounts, valid bound quotes, stale revisions/cost versions and absence of partial cost/activity writes."
+    verification:
+      build_passed: true
+      test_results:
+        command: "dotnet test tests\\TripPlanner.Api.Tests\\TripPlanner.Api.Tests.csproj -c Release --no-restore --filter \"FullyQualifiedName~CurrencyCostMutationTests\" --verbosity minimal"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Existing CurrencyCatalogAndQuoteEndpointTests cover provider outage handling. Full solution run later encountered one unrelated, isolated-flaky trip-map cancellation timeout."
+    upstream_trace:
+      plan_item: "Phase 5 / US3"
+      requirements: ["FR-007", "FR-008", "FR-009", "FR-010", "FR-011", "FR-012", "FR-013", "FR-015", "FR-016", "FR-017", "FR-018"]
+      full_trace: "US3 requirements -> Phase 5 -> T035 -> CurrencyCostMutationTests"
+
+  - task_id: "T038"
+    description: "Implement shared cost-intent persistence and quote-bound monetary writes"
+    status: "in-progress"
+    implementation:
+      files_changed:
+        - file: "src/TripPlanner.Database/TripItems/TripItemRepository.cs"
+          changes:
+            - change_type: "modified"
+              description: "Implements item/leg update intents and financial revision updates; create-time conversion, deletes and membership-change revision paths remain to be completed."
+        - file: "src/TripPlanner.Database/Scripts/Commands/TrackedItems/UpsertAndDeleteTrackedItems.sql"
+          changes:
+            - change_type: "modified"
+              description: "Adds provenance-aware update columns and direct insert provenance."
+        - file: "src/TripPlanner.Database/Scripts/Commands/TripLegs/UpsertAndDeleteTripLegs.sql"
+          changes:
+            - change_type: "modified"
+              description: "Adds provenance-aware update columns and direct insert provenance."
+    verification:
+      build_passed: true
+      test_results:
+        command: "dotnet test TripPlanner.slnx -c Release --no-build --verbosity minimal"
+        passed: 1377
+        failed: 1
+        skipped: 68
+        failures:
+          - "TripPlanner.Api.Tests.TripMaps.TripMapLocationResolverTests.Cancellation_StopsPendingLookupsAndDoesNotStartRemainingLocations timed out in the full run; isolated rerun passed."
+      notes: "Partial implementation only. Do not mark T038 complete."
+    upstream_trace:
+      plan_item: "Phase 5 / US3"
+      requirements: ["FR-007", "FR-008", "FR-009", "FR-010", "FR-011", "FR-012", "FR-013", "FR-015", "FR-016", "FR-017", "FR-018"]
+      full_trace: "US3 requirements -> Phase 5 -> T038 -> TripItemRepository and SQL scripts"
+
+pending_tasks:
+  - task_id: "T036"
+    description: "Add bUnit cost-form interaction tests"
+    blocked_by: []
+    priority: "P1"
+  - task_id: "T037"
+    description: "Add cost totals and consistent-snapshot tests"
+    blocked_by: []
+    priority: "P1"
+  - task_id: "T038"
+    description: "Complete repository cost write behavior, including create conversion, deletes and membership revisions"
+    blocked_by: ["T036", "T037"]
+    priority: "P1"
+  - task_id: "T039"
+    description: "Validate cost intent and map stale/invalid writes in API endpoints"
+    blocked_by: ["T038"]
+    priority: "P1"
+  - task_id: "T040"
+    description: "Implement item and leg converter panels"
+    blocked_by: ["T036", "T039"]
+    priority: "P1"
+  - task_id: "T041"
+    description: "Pass currency/provenance through trip detail and timeline projections"
+    blocked_by: ["T037"]
+    priority: "P1"
+  - task_id: "T042"
+    description: "Format all trip monetary surfaces with explicit currency"
+    blocked_by: ["T041"]
+    priority: "P1"
+  - task_id: "T043"
+    description: "Validate US3 acceptance behavior"
+    blocked_by: ["T038", "T039", "T040", "T041", "T042"]
+    priority: "P1"
+  - task_id: "T044"
+    description: "Add standalone converter bUnit tests"
+    blocked_by: ["T043"]
+    priority: "P2"
+  - task_id: "T045"
+    description: "Add standalone converter API tests"
+    blocked_by: ["T043"]
+    priority: "P2"
+  - task_id: "T046"
+    description: "Add standalone converter Playwright journey"
+    blocked_by: ["T043"]
+    priority: "P2"
+  - task_id: "T047"
+    description: "Implement reusable converter component"
+    blocked_by: ["T044", "T045"]
+    priority: "P2"
+  - task_id: "T048"
+    description: "Add standalone converter page"
+    blocked_by: ["T047"]
+    priority: "P2"
+  - task_id: "T049"
+    description: "Add converter navigation link"
+    blocked_by: ["T048"]
+    priority: "P2"
+  - task_id: "T050"
+    description: "Validate standalone converter"
+    blocked_by: ["T046", "T047", "T048", "T049"]
+    priority: "P2"
+  - task_id: "T051"
+    description: "Recognize item estimate currency separately from travel currency"
+    blocked_by: ["T043"]
+    priority: "P1"
+  - task_id: "T052"
+    description: "Persist original currencies on Inbox drafts"
+    blocked_by: ["T051"]
+    priority: "P1"
+  - task_id: "T053"
+    description: "Add Inbox review/confirmation currency tests"
+    blocked_by: ["T051", "T052"]
+    priority: "P1"
+  - task_id: "T054"
+    description: "Add Inbox conversion review UI"
+    blocked_by: ["T053"]
+    priority: "P1"
+  - task_id: "T055"
+    description: "Confirm Inbox costs through authoritative conversion"
+    blocked_by: ["T053", "T054"]
+    priority: "P1"
+  - task_id: "T056"
+    description: "Update print and existing trip-data monetary answers"
+    blocked_by: ["T042"]
+    priority: "P1"
+  - task_id: "T057"
+    description: "Add currency browser journeys"
+    blocked_by: ["T043", "T050", "T055", "T056"]
+    priority: "P1"
+  - task_id: "T058"
+    description: "Document currency and rate limitations"
+    blocked_by: []
+    priority: "P2"
+  - task_id: "T059"
+    description: "Run final focused and canonical Release validation"
+    blocked_by: ["T043", "T050", "T055", "T056", "T058"]
+    priority: "P1"
+  - task_id: "T060"
+    description: "Run authenticated Playwright journeys"
+    blocked_by: ["T057", "T059"]
+    priority: "P1"
+  - task_id: "T061"
+    description: "Run complete quickstart and success-criteria validation"
+    blocked_by: ["T060"]
+    priority: "P1"
+
+untracked_changes: []
+
+traceability_chain:
+  - chain_id: "US3-COST-WRITES"
+    requirement: "FR-007 through FR-018"
+    plan_phase: "Phase 5"
+    plan_item: "T034-T043"
+    tasks: ["T034", "T035", "T038"]
+    files:
+      - "tests/TripPlanner.Database.Tests/TripItems/CurrencyCostRepositoryTests.cs"
+      - "tests/TripPlanner.Api.Tests/TripItems/CurrencyCostMutationTests.cs"
+      - "src/TripPlanner.Database/TripItems/TripItemRepository.cs"
+      - "src/TripPlanner.Database/Scripts/Commands/TrackedItems/UpsertAndDeleteTrackedItems.sql"
+      - "src/TripPlanner.Database/Scripts/Commands/TripLegs/UpsertAndDeleteTripLegs.sql"
+    status: "partial"
+
+validation:
+  passed: false
+  errors: []
+  warnings:
+    - "Feature remains incomplete; T036 onward are not complete."
+    - "The latest full-suite run had one timeout in an unrelated TripMapLocationResolver cancellation test; the same test passed when isolated, and a subsequent full API-project rerun passed all 457 tests."
+    - "All 65 E2E tests remain skipped because the browser app/session is unconfigured; they are not claimed as passing."
+  blocking_issues:
+    - "T038 repository implementation is partial and T039-T061 remain."

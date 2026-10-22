@@ -1,0 +1,46 @@
+@page "/currency-converter"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using TripPlanner.Web.Features.EntryPages
+
+<PageTitle>Currency converter</PageTitle>
+
+<section class="currency-converter-page">
+    <EntryPageHeading Title="Currency converter" Context="Check an indicative exchange rate without changing saved trip data." Icon="refresh"
+                      Breadcrumbs="Breadcrumbs" />
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <CurrencyConverter InitialAmount="@Amount" InitialSourceCurrencyCode="@FromCurrency" InitialTargetCurrencyCode="@ToCurrency" />
+        </div>
+        <div class="col-12 col-lg-6">
+            <aside class="card entry-form-card" aria-label="Currency conversion guidance">
+                <div class="card-body">
+                    <div class="alert alert-primary border-0 d-flex align-items-start gap-3 mb-0" role="note" aria-labelledby="currency-rate-guidance">
+                        <ActionIcon Name="money" CssClass="flex-shrink-0 fs-4" />
+                        <div>
+                            <h2 id="currency-rate-guidance" class="alert-heading h6 mb-2">Today's indicative conversion</h2>
+                            <p class="small mb-0">Use the latest available reference rate for a current-day estimate. This tool does not calculate historical purchase-date conversions.</p>
+                            <hr />
+                            <p class="small mb-2">Rates come from <a class="alert-link" href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a>. Check the rate date shown with your result; the latest available rate may be from an earlier day.</p>
+                            <p class="small mb-0">Your bank or card provider may use a different rate or add fees.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs =
+        [new("Home", "/"), new("Currency converter", IsCurrent: true)];
+
+    [SupplyParameterFromQuery(Name = "amount")]
+    public decimal? Amount { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromCurrency { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")]
+    public string? ToCurrency { get; set; }
+}

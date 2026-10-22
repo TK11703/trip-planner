@@ -64,11 +64,11 @@ public sealed class TripMutationAuthorizationConcurrencyTests(PostgresFixture fi
             owner, tripId, collaboratorActor, Guid.NewGuid(), "Must be denied after revocation.",
             DateTimeOffset.UtcNow, default);
         Assert.Equal(TripUpdateNoteStatus.NotFoundOrDenied, note.Status);
-        Assert.Equal(0, await trips.UpdateAsync(
+        Assert.Equal(0, (await trips.UpdateAsync(
             owner,
             tripId,
             new UpdateTripRequest("Denied update", null, new DateOnly(2027, 2, 1), new DateOnly(2027, 2, 10)),
             default,
-            collaboratorActor));
+            collaboratorActor)).AffectedRows);
     }
 }

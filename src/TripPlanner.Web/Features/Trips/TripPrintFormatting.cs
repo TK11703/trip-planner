@@ -138,15 +138,15 @@ public static class TripPrintFormatting
                 FormatDateTimeWithZone(leg.StartLocal, leg.StartTimeZoneId),
                 FormatDateTimeWithZone(leg.EndLocal, leg.EndTimeZoneId),
                 byLeg.TryGetValue(leg.TripLegId, out var legItems)
-                    ? legItems.Select(ToItineraryItem).ToList()
+                    ? legItems.Select(item => ToItineraryItem(item, trip.CurrencyCode)).ToList()
                     : Array.Empty<ItineraryItemRow>(),
                 TransportationModes.Label(leg.TransportationMode) is { Length: > 0 } mode ? mode : null,
                 string.IsNullOrWhiteSpace(leg.ConfirmationCode) ? null : leg.ConfirmationCode,
-                leg.TravelCost is { } travelCost ? travelCost.ToDisplayAmount() : null,
+                leg.TravelCost is { } travelCost ? travelCost.ToDisplayAmount(trip.CurrencyCode) : null,
                 leg.CanContainItems))
             .ToList();
 
-        return new ItineraryTableModel(legs, unassigned.Select(ToItineraryItem).ToList());
+        return new ItineraryTableModel(legs, unassigned.Select(item => ToItineraryItem(item, trip.CurrencyCode)).ToList());
     }
 
     /// <summary>Builds the printable metadata wrapper around the shared itinerary projection.</summary>
@@ -159,13 +159,13 @@ public static class TripPrintFormatting
             trip.Name,
             BuildDateRangeText(trip.StartDate, trip.EndDate),
             description,
-            trip.EstimatedCostTotal.ToDisplayAmount(),
+            trip.EstimatedCostTotal.ToDisplayAmount(trip.CurrencyCode),
             table.Legs.Select(ToPrintableLeg).ToList(),
             table.UnassignedItems.Select(ToPrintableItem).ToList(),
             table);
     }
 
-    private static ItineraryItemRow ToItineraryItem(TrackedItemDto item) => new(
+    private static ItineraryItemRow ToItineraryItem(TrackedItemDto item, string currencyCode) => new(
         item.TrackedItemId,
         item.TripLegId,
         CultureInfo.InvariantCulture.TextInfo.ToTitleCase(item.ItemType),
@@ -174,7 +174,7 @@ public static class TripPrintFormatting
         FormatDateTimeWithZone(item.StartLocal, item.StartTimeZoneId),
         item.EndLocal is { } end ? FormatDateTimeWithZone(end, item.EndTimeZoneId ?? item.StartTimeZoneId) : null,
         string.IsNullOrWhiteSpace(item.ConfirmationCode) ? null : item.ConfirmationCode,
-        item.EstimatedCost is { } cost ? cost.ToDisplayAmount() : null);
+        item.EstimatedCost is { } cost ? cost.ToDisplayAmount(currencyCode) : null);
 
     private static PrintableLeg ToPrintableLeg(ItineraryLegRow leg) => new(
         leg.TripLegId,

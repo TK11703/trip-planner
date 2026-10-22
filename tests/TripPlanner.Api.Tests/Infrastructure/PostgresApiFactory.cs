@@ -7,6 +7,7 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 using TripPlanner.Database.Connections;
 using TripPlanner.Database.Sql;
+using TripPlanner.Database.UserProfiles;
 
 namespace TripPlanner.Api.Tests.Infrastructure;
 
@@ -54,6 +55,8 @@ public class PostgresApiFactory : TestApiFactory, IAsyncLifetime
             // repositories talking to a real database.
             services.RemoveAll<IPostgresConnectionFactory>();
             services.AddSingleton<IPostgresConnectionFactory>(new ContainerConnectionFactory(ConnectionString));
+            services.RemoveAll<IUserProfileRepository>();
+            services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         });
     }
 

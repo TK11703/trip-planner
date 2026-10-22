@@ -8,7 +8,8 @@ public sealed record TripTimelineResponse(
     DateOnly EndDate,
     int SlotMinutes,
     IReadOnlyList<TimelineLeg> Legs,
-    IReadOnlyList<TimelineItem> UnassignedItems);
+    IReadOnlyList<TimelineItem> UnassignedItems,
+    string CurrencyCode = "USD");
 
 public sealed record TimelineLeg(
     Guid TripLegId,

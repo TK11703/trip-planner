@@ -36,6 +36,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, DraftId.ToString("D"))) return;
         _state = EntryPageShell.EntryLoadState.Loading; _draft = null; _error = null;
         await CallApiAsync(async () =>
         {

@@ -51,7 +51,14 @@ public static class GetTripTimelineEndpoint
         var projection = await timeline.GetTimelineAsync(ownerId, tripId, ct);
         var (startDate, endDate) = ComputeRange(trip, projection);
         await audit.RecordAsync(callerId, AuditOperations.TimelineRead, "timeline", tripId.ToString(), AuditResults.Success, clock.UtcNow, ct);
-        return TypedResults.Ok(new TripTimelineResponse(tripId, startDate, endDate, SlotMinutes, projection.Legs, projection.UnassignedItems));
+        return TypedResults.Ok(new TripTimelineResponse(
+            tripId,
+            startDate,
+            endDate,
+            SlotMinutes,
+            projection.Legs,
+            projection.UnassignedItems,
+            trip.CurrencyCode));
     }
 
     private static (DateOnly Start, DateOnly End) ComputeRange(TripDetail trip, TimelineProjection projection)

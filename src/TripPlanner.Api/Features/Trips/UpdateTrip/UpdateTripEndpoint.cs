@@ -50,14 +50,21 @@ public static class UpdateTripEndpoint
             await audit.RecordAsync(callerId, AuditOperations.TripUpdate, "trip", tripId.ToString(), AuditResults.ValidationFailed, clock.UtcNow, cancellationToken);
             return TypedResults.BadRequest(validation.Error!);
         }
-        var affected = await commands.UpdateAsync(
+        var result = await commands.UpdateAsync(
             access.OwnerUserId,
             tripId,
             request,
             cancellationToken,
             new TripUpdateActorContext(callerId, currentUser.Email, currentUser.DisplayName),
             clock.UtcNow);
-        if (affected == 0)
+        if (result.RequiresCurrencyConfirmation)
+        {
+            await audit.RecordAsync(callerId, AuditOperations.TripUpdate, "trip", tripId.ToString(), AuditResults.ValidationFailed, clock.UtcNow, cancellationToken);
+            return TypedResults.BadRequest(ApiError.ValidationFailed(
+                "Existing cost amounts will not be converted. Confirm this currency change to continue.",
+                nameof(request.CurrencyCode)));
+        }
+        if (result.AffectedRows == 0)
         {
             await audit.RecordAsync(callerId, AuditOperations.AccessDenied, "trip", tripId.ToString(), AuditResults.Denied, clock.UtcNow, cancellationToken);
             return TypedResults.NotFound(ApiError.NotFoundOrDenied());
@@ -65,6 +72,12 @@ public static class UpdateTripEndpoint
         await audit.RecordAsync(callerId, AuditOperations.TripUpdate, "trip", tripId.ToString(), AuditResults.Success, clock.UtcNow, cancellationToken);
         await indexer.IndexTripAsync(tripId, cancellationToken);
         await itineraryNotifications.NotifyChangeAsync(tripId, access.OwnerUserId, callerId, currentUser.DisplayName, ItineraryChangeKind.TripUpdated, tripId, cancellationToken);
-        return TypedResults.Ok(new CreateTripResponse(tripId, request.Name, request.Description, request.StartDate, request.EndDate));
+        return TypedResults.Ok(new CreateTripResponse(
+            tripId,
+            request.Name,
+            request.Description,
+            request.StartDate,
+            request.EndDate,
+            result.CurrencyCode ?? request.CurrencyCode ?? "USD"));
     }
 }

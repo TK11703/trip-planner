@@ -78,7 +78,8 @@ public sealed record TripDetail(
     TripAccessLevel AccessLevel = TripAccessLevel.Owner,
     bool IsOwner = true,
     IReadOnlyList<TripShareMember>? SharedPeople = null,
-    decimal EstimatedCostTotal = 0m);
+    decimal EstimatedCostTotal = 0m,
+    string CurrencyCode = "USD");
 
 public sealed record TripLegDto(
     Guid TripLegId,

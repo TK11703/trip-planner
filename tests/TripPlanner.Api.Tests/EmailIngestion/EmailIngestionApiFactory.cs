@@ -229,7 +229,8 @@ internal sealed class InMemoryParsedItemDraftRepository : IParsedItemDraftReposi
             TransportRecognitionState: DraftRecognitionStates.Current,
             TravelerEditedFields: [],
             EstimatedCost: draft.EstimatedCost,
-            LegKind: draft.LegKind);
+            LegKind: draft.LegKind,
+            EstimatedCostCurrencyCode: draft.EstimatedCostCurrencyCode);
         lock (_rows) { _rows.Add(record); }
         return Task.FromResult<ParsedItemDraftRecord?>(record);
     }
@@ -271,6 +272,8 @@ internal sealed class InMemoryParsedItemDraftRepository : IParsedItemDraftReposi
             if (update.Destination != current.Destination) edited.Add("destination");
             if (update.TransportationMode != current.TransportationMode) edited.Add("transportation_mode");
             if (update.TravelCost != current.TravelCost) edited.Add("travel_cost");
+            if (update.EstimatedCost != current.EstimatedCost) edited.Add("estimated_cost");
+            if (update.EstimatedCostCurrencyCode != current.EstimatedCostCurrencyCode) edited.Add("estimated_cost_currency_code");
 
             _rows[index] = current with
             {
@@ -292,6 +295,7 @@ internal sealed class InMemoryParsedItemDraftRepository : IParsedItemDraftReposi
                 TravelCost = update.TravelCost,
                 EstimatedCost = update.EstimatedCost,
                 LegKind = update.LegKind,
+                EstimatedCostCurrencyCode = update.EstimatedCostCurrencyCode,
                 TravelerEditedFields = edited.ToArray()
             };
             return Task.FromResult<ParsedItemDraftRecord?>(_rows[index]);
@@ -370,6 +374,13 @@ internal sealed class InMemoryParsedItemDraftRepository : IParsedItemDraftReposi
                     ? merge.TravelCost
                     : current.TravelCost,
                 TravelCostCurrency = Merge(current.TravelCostCurrency, merge.TravelCostCurrency, "travel_cost_currency"),
+                EstimatedCost = current.EstimatedCost is null && !edited.Contains("estimated_cost")
+                    ? merge.EstimatedCost
+                    : current.EstimatedCost,
+                EstimatedCostCurrencyCode = Merge(
+                    current.EstimatedCostCurrencyCode,
+                    merge.EstimatedCostCurrencyCode,
+                    "estimated_cost_currency_code"),
                 Title = Merge(current.Title, merge.Title, "title"),
                 Location = Merge(current.Location, merge.Location, "location"),
                 ConfirmationCode = Merge(current.ConfirmationCode, merge.ConfirmationCode, "confirmation_code"),

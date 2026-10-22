@@ -3,6 +3,7 @@ using System.Text.Json;
 using Dapper;
 using TripPlanner.Contracts.Notifications;
 using TripPlanner.Contracts.Profile;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Database.Connections;
 using TripPlanner.Database.Sql;
 
@@ -79,6 +80,9 @@ public sealed class UserProfileRepository : IUserProfileRepository
             Email = Normalize(request.Email),
             TimeZoneId = request.TimeZoneId.Trim(),
             MapProvider = MapProviders.Normalize(request.MapProvider),
+            DefaultCurrencyCode = CurrencyCatalog.TryGet(request.DefaultCurrencyCode, out var currency)
+                ? currency!.Code
+                : request.DefaultCurrencyCode.Trim().ToUpperInvariant(),
             ItemTypeColors = request.PersonalizationPreferences.ItemTypeColors is { } colors
                 ? JsonSerializer.Serialize(colors.ToDictionary(pair => pair.Key.ToLowerInvariant(), pair => pair.Value.ToLowerInvariant()))
                 : null,
@@ -176,6 +180,7 @@ public sealed class UserProfileRepository : IUserProfileRepository
         string? Email,
         string TimeZoneId,
         string MapProvider,
+        string DefaultCurrencyCode,
         string ItemTypeColors,
         DateTimeOffset CreatedAtUtc,
         DateTimeOffset UpdatedAtUtc,
@@ -196,6 +201,7 @@ public sealed class UserProfileRepository : IUserProfileRepository
                     ?? throw new JsonException("Item type colors must be an object.")),
             CreatedAtUtc,
             UpdatedAtUtc,
-            LastSeenAtUtc);
+            LastSeenAtUtc,
+            DefaultCurrencyCode);
     }
 }

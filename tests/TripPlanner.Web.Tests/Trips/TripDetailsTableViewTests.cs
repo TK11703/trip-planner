@@ -171,7 +171,7 @@ public class TripDetailsTableViewTests : BunitContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-leg-summary")));
 
         var summary = cut.Find($"#leg-{TripFixtures.EmptyLegId} .trip-leg-summary");
-        Assert.Equal(new[] { "Itinerary Items: 3", "Estimated Cost: $20.25" },
+        Assert.Equal(new[] { "Itinerary Items: 3", "Cost: $20.25 USD" },
             summary.Children.Select(span => span.TextContent.Trim()));
         Assert.Empty(cut.FindAll($"#leg-{TripFixtures.ArrivalLegId} .trip-leg-summary, #leg-{TripFixtures.DepartureLegId} .trip-leg-summary"));
     }
@@ -192,7 +192,7 @@ public class TripDetailsTableViewTests : BunitContext
         var cut = RenderDetails(view: null, tripOverride: trip);
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".trip-leg-summary")));
 
-        Assert.Equal(new[] { $"Itinerary Items: {(hasUnpricedItem ? 1 : 0)}", "Estimated Cost: $0.00" },
+        Assert.Equal(new[] { $"Itinerary Items: {(hasUnpricedItem ? 1 : 0)}", "Cost: $0.00 USD" },
             cut.Find(".trip-leg-summary").Children.Select(span => span.TextContent.Trim()));
     }
 

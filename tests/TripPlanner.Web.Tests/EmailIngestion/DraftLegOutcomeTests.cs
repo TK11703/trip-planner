@@ -314,9 +314,9 @@ public class DraftLegOutcomeTests : BunitContext
     }
 
     [Theory]
-    [InlineData("-1", "Estimated cost cannot be negative.")]
-    [InlineData("10000000000", "Estimated cost is too large.")]
-    [InlineData("1.001", "Enter an estimated cost with up to two decimal places.")]
+    [InlineData("-1", "Cost cannot be negative.")]
+    [InlineData("10000000000", "Cost is too large.")]
+    [InlineData("1.001", "Enter a cost with up to two decimal places.")]
     public void InvalidItemEstimatePreventsSaveAndRetainsInput(string amount, string error)
     {
         var (cut, ingestion) = RenderEditor(ItemDraft());

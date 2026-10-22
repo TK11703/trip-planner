@@ -121,7 +121,7 @@ public class TripPrintDocumentTests : BunitContext
         var cells = walkRow.QuerySelectorAll("td");
         Assert.Equal(string.Empty, cells[1].TextContent.Trim()); // Location
         Assert.Equal(string.Empty, cells[3].TextContent.Trim()); // End
-        Assert.Equal(string.Empty, cells[5].TextContent.Trim()); // Est. Cost
+        Assert.Equal(string.Empty, cells[5].TextContent.Trim()); // Cost
     }
 
     [Fact]

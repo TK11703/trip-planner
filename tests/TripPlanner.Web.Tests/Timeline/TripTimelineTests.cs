@@ -321,7 +321,7 @@ public class TripTimelineTests : BunitContext
         var cut = Render<TripTimeline>(p => p.Add(x => x.TripId, response.TripId));
 
         cut.WaitForAssertion(() => Assert.Contains("Travel cost", cut.Find("[data-testid=leg-travel-cost]").TextContent, StringComparison.Ordinal));
-        Assert.Contains("Estimated total", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Cost: ", cut.Markup, StringComparison.Ordinal);
     }
 
     [Theory]

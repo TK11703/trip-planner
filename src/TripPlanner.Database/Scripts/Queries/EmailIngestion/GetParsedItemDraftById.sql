@@ -26,7 +26,8 @@ SELECT d.parsed_item_draft_id AS ParsedItemDraftId,
        d.transport_recognition_state AS TransportRecognitionState,
        d.traveler_edited_fields AS TravelerEditedFields,
        d.estimated_cost AS EstimatedCost,
-       d.leg_kind AS LegKind
+       d.leg_kind AS LegKind,
+       d.estimated_cost_currency_code AS EstimatedCostCurrencyCode
 FROM parsed_item_drafts d
 WHERE d.parsed_item_draft_id = @ParsedItemDraftId
   AND d.user_id = @UserId;

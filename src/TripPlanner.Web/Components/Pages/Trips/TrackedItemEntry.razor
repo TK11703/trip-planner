@@ -16,7 +16,7 @@
 <EntryPageShell Title="@Title" Context="Organize an activity, reservation, or other detail for your trip." Icon="item" Breadcrumbs="Breadcrumbs" LoadState="_state" ErrorMessage="@_loadError" SafeBackHref="@TripHref">
     @if (_trip is not null && _state == EntryPageShell.EntryLoadState.Ready)
     {
-        <TrackedItemForm @key="FormKey" TripId="@TripId" Item="_item" Legs="_trip.Legs" Personalization="_personalization" InitialTripLegId="_initialLegId" InitialStartsAt="_initialStart" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
+        <TrackedItemForm @key="FormKey" TripId="@TripId" TripCurrencyCode="@_trip.CurrencyCode" Item="_item" Legs="_trip.Legs" Personalization="_personalization" InitialTripLegId="_initialLegId" InitialStartsAt="_initialStart" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
     }
 </EntryPageShell>
 </EntryNavigationGuard>
@@ -73,6 +73,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, FormKey)) return;
         _state = EntryPageShell.EntryLoadState.Loading;
         _trip = null; _item = null; _loadError = null; _initialLegId = null; _initialStart = null;
         await CallApiAsync(async () =>

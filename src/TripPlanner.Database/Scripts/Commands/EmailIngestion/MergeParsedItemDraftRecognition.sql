@@ -40,6 +40,15 @@ SET proposed_outcome = CASE
         WHEN travel_cost_currency IS NULL AND NOT ('travel_cost_currency' = ANY (traveler_edited_fields))
         THEN @TravelCostCurrency ELSE travel_cost_currency END,
 
+    estimated_cost = CASE
+        WHEN estimated_cost IS NULL AND NOT ('estimated_cost' = ANY (traveler_edited_fields))
+        THEN @EstimatedCost ELSE estimated_cost END,
+
+    estimated_cost_currency_code = CASE
+        WHEN estimated_cost_currency_code IS NULL
+             AND NOT ('estimated_cost_currency_code' = ANY (traveler_edited_fields))
+        THEN @EstimatedCostCurrencyCode ELSE estimated_cost_currency_code END,
+
     title = CASE
         WHEN title IS NULL AND NOT ('title' = ANY (traveler_edited_fields))
         THEN @Title ELSE title END,
@@ -92,4 +101,5 @@ RETURNING parsed_item_draft_id AS ParsedItemDraftId,
           transport_recognition_state AS TransportRecognitionState,
           traveler_edited_fields AS TravelerEditedFields,
           estimated_cost AS EstimatedCost,
-          leg_kind AS LegKind;
+          leg_kind AS LegKind,
+          estimated_cost_currency_code AS EstimatedCostCurrencyCode;

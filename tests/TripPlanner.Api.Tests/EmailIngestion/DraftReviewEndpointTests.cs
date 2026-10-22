@@ -31,7 +31,13 @@ public sealed class DraftReviewEndpointTests : IDisposable
         return client;
     }
 
-    private async Task<Guid> SeedDraftAsync(string userId, Guid? tripId = null, Guid? tripLegId = null, DateTime? startLocal = null, decimal? estimatedCost = null)
+    private async Task<Guid> SeedDraftAsync(
+        string userId,
+        Guid? tripId = null,
+        Guid? tripLegId = null,
+        DateTime? startLocal = null,
+        decimal? estimatedCost = null,
+        string? estimatedCostCurrencyCode = null)
     {
         var email = await _factory.Emails.InsertAsync(new NewInboxEmail(
             userId, $"seed-{Guid.NewGuid()}", "traveler@contoso.com", "trips@contoso.com", "Booking",
@@ -39,7 +45,9 @@ public sealed class DraftReviewEndpointTests : IDisposable
 
         var draft = await _factory.Drafts.InsertAsync(new NewParsedItemDraft(
             email!.InboxEmailId, userId, tripId, tripLegId, "flight", "Flight ABC123", "SEA",
-            startLocal, "America/Los_Angeles", null, null, "ABC123", null, 0.9, EstimatedCost: estimatedCost));
+            startLocal, "America/Los_Angeles", null, null, "ABC123", null, 0.9,
+            EstimatedCost: estimatedCost,
+            EstimatedCostCurrencyCode: estimatedCost is null ? estimatedCostCurrencyCode : estimatedCostCurrencyCode ?? "USD"));
 
         return draft!.ParsedItemDraftId;
     }
@@ -52,7 +60,13 @@ public sealed class DraftReviewEndpointTests : IDisposable
             new DateTimeOffset(2026, 8, legEndDay, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>Registers a trip the confirm path can resolve, optionally with one leg.</summary>
-    private Guid SeedTrip(Guid? tripId = null, Guid? legId = null, int legStartDay = 12, int legEndDay = 16, string? transportationMode = null)
+    private Guid SeedTrip(
+        Guid? tripId = null,
+        Guid? legId = null,
+        int legStartDay = 12,
+        int legEndDay = 16,
+        string? transportationMode = null,
+        string currencyCode = "USD")
     {
         var id = tripId ?? Guid.NewGuid();
         TripLegDto[] legs = legId is { } lid
@@ -67,7 +81,7 @@ public sealed class DraftReviewEndpointTests : IDisposable
 
         _factory.Trips.Add(new TripDetail(id, "West Coast", null,
             new DateOnly(2026, 8, 10), new DateOnly(2026, 8, 20),
-            DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, legs, []));
+            DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, legs, [], CurrencyCode: currencyCode));
         _factory.TripItems.Legs.AddRange(legs);
         return id;
     }
@@ -194,7 +208,8 @@ public sealed class DraftReviewEndpointTests : IDisposable
         var client = CreateTravelerClient();
         var request = new UpdateParsedItemDraftRequest(tripId, null, "activity", "Museum", null,
             new DateTime(2026, 8, 12, 10, 0, 0), "UTC", null, null, "ABC123", null,
-            TravelCost: 412.50m, EstimatedCost: cost);
+            TravelCost: 412.50m, EstimatedCost: cost,
+            EstimatedCostCurrencyCode: cost is null ? null : "USD");
 
         var saved = await client.PutAsJsonAsync($"/api/email-ingestion/drafts/{draftId}", request);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
@@ -221,7 +236,8 @@ public sealed class DraftReviewEndpointTests : IDisposable
             startLocal: new DateTime(2026, 8, 12, 10, 0, 0), estimatedCost: cost);
         var client = CreateTravelerClient();
         var request = new UpdateParsedItemDraftRequest(tripId, null, "activity", "Changed", null,
-            new DateTime(2026, 8, 12, 10, 0, 0), "UTC", null, null, null, null, EstimatedCost: cost);
+            new DateTime(2026, 8, 12, 10, 0, 0), "UTC", null, null, null, null,
+            EstimatedCost: cost, EstimatedCostCurrencyCode: "USD");
 
         var save = await client.PutAsJsonAsync($"/api/email-ingestion/drafts/{draftId}", request);
         Assert.Equal(HttpStatusCode.BadRequest, save.StatusCode);

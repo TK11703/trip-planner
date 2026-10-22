@@ -6,6 +6,7 @@ SET
     email = @Email,
     time_zone_id = @TimeZoneId,
     map_provider = @MapProvider,
+    default_currency_code = @DefaultCurrencyCode,
     notification_updated_at_utc = @NowUtc,
     item_type_colors = COALESCE(CAST(@ItemTypeColors AS jsonb), item_type_colors),
     last_seen_at_utc = @NowUtc
@@ -18,6 +19,7 @@ RETURNING
     email AS Email,
     time_zone_id AS TimeZoneId,
     map_provider AS MapProvider,
+    default_currency_code AS DefaultCurrencyCode,
     item_type_colors::text AS ItemTypeColors,
     created_at_utc AS CreatedAtUtc,
     updated_at_utc AS UpdatedAtUtc,

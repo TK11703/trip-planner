@@ -58,7 +58,7 @@ public class TripCommandTests
             default);
 
         // No rows matched, and nothing changed for the real owner.
-        Assert.Equal(0, affected);
+        Assert.Equal(0, affected.AffectedRows);
         var detail = await _reads.GetDetailAsync(owner, tripId, default);
         Assert.Equal("Mine", detail!.Name);
         Assert.Equal(new DateOnly(2026, 7, 10), detail.StartDate);
@@ -75,7 +75,7 @@ public class TripCommandTests
             new UpdateTripRequest("After", "Changed", new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 9)),
             default);
 
-        Assert.Equal(1, affected);
+        Assert.Equal(1, affected.AffectedRows);
         var detail = await _reads.GetDetailAsync(owner, tripId, default);
         Assert.Equal("After", detail!.Name);
         Assert.Equal(new DateOnly(2026, 8, 1), detail.StartDate);

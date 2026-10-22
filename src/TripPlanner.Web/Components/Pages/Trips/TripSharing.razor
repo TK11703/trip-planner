@@ -29,7 +29,11 @@
     private string TripHref => $"/trips/{TripId:D}";
     private string Destination => EntryPageUrls.NormalizeReturnUrl(ReturnUrl, TripHref);
     private IReadOnlyList<BreadcrumbItem> Breadcrumbs => [new("Home", "/"), new("Trips", "/trips"), new(_trip?.Name ?? "Trip", TripHref), new("Share trip", IsCurrent: true)];
-    protected override async Task OnParametersSetAsync() => await ReloadAsync();
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsLeavingPage(Nav, TripId.ToString("D"))) return;
+        await ReloadAsync();
+    }
     private async Task ReloadAsync()
     {
         _state = EntryPageShell.EntryLoadState.Loading; _trip = null; _error = null;

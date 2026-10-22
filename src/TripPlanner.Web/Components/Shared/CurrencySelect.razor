@@ -1,0 +1,113 @@
+@using TripPlanner.Contracts.Currencies
+@inherits InputBase<string>
+
+<div class="position-relative">
+    <input id="@Id" type="text" class="form-control @CssClass" autocomplete="off"
+           role="combobox" aria-autocomplete="list" aria-controls="@ListId" aria-expanded="@(_open ? "true" : "false")"
+           placeholder="@Placeholder" value="@_text"
+           @oninput="OnInput" @onfocus="OnFocus" @onfocusout="Close" @onkeydown="OnKeyDown" />
+    @if (_open)
+    {
+        <ul id="@ListId" class="list-group tp-option-list shadow-sm" role="listbox" aria-label="Currencies">
+            @if (_matches.Count == 0)
+            {
+                <li class="list-group-item small text-secondary">No currency matches that search.</li>
+            }
+            @foreach (var currency in _matches)
+            {
+                var selected = string.Equals(currency.Code, CurrentValue, StringComparison.OrdinalIgnoreCase);
+                <li>
+                    <button type="button" class="list-group-item list-group-item-action text-start @(selected ? "active" : null)"
+                            role="option" aria-selected="@selected"
+                            @onmousedown:preventDefault="true"
+                            @onclick="() => Select(currency)">
+                        <span class="d-block">@currency.DisplayName</span>
+                        <span class="d-block small @(selected ? "opacity-75" : "text-secondary")">@currency.Code</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter] public string Placeholder { get; set; } = "Search currencies";
+
+    private readonly IReadOnlyList<CurrencyDefinition> _all = CurrencyCatalog.All;
+    private List<CurrencyDefinition> _matches = [];
+    private string _text = string.Empty;
+    private string? _syncedValue;
+    private bool _open;
+
+    private string ListId => $"{Id}-options";
+
+    protected override void OnParametersSet()
+    {
+        if (!_open && !string.Equals(_syncedValue, CurrentValue, StringComparison.OrdinalIgnoreCase))
+        {
+            _syncedValue = CurrentValue;
+            _text = LabelFor(CurrentValue);
+        }
+    }
+
+    protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)
+    {
+        result = value ?? string.Empty;
+        validationErrorMessage = string.Empty;
+        return true;
+    }
+
+    private void OnFocus()
+    {
+        _text = string.Empty;
+        _open = true;
+        Filter(string.Empty);
+    }
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        _text = e.Value?.ToString() ?? string.Empty;
+        _open = true;
+        Filter(_text);
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            Close();
+        }
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _text = LabelFor(CurrentValue);
+    }
+
+    private void Select(CurrencyDefinition currency)
+    {
+        CurrentValue = currency.Code;
+        _syncedValue = currency.Code;
+        _text = LabelFor(currency.Code);
+        _open = false;
+    }
+
+    private void Filter(string query)
+    {
+        var trimmed = query.Trim();
+        _matches = trimmed.Length == 0
+            ? _all.ToList()
+            : _all.Where(currency =>
+                    currency.Code.Contains(trimmed, StringComparison.OrdinalIgnoreCase)
+                    || currency.DisplayName.Contains(trimmed, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+    }
+
+    private string LabelFor(string? code)
+        => CurrencyCatalog.TryGet(code, out var currency)
+            ? $"{currency!.DisplayName} ({currency.Code})"
+            : code ?? string.Empty;
+}

@@ -150,7 +150,26 @@ public class TripPrintFormattingTests
         var printed = Assert.Single(TripPrintFormatting.BuildPrintableTrip(trip).Legs);
 
         Assert.Equal("ABC123", printed.ConfirmationCode);
-        Assert.Equal("$412.50", printed.TravelCostText);
+        Assert.Equal("$412.50 USD", printed.TravelCostText);
+    }
+
+    [Fact]
+    public void BuildPrintableTrip_FormatsCostsAndTotalWithSavedTripCurrency()
+    {
+        var leg = Leg("Getting there", new DateTime(2026, 7, 14, 8, 0, 0), travelCost: 412.50m);
+        var item = Item(leg.TripLegId, "Dinner", new DateTime(2026, 7, 14, 19, 0, 0), cost: 80m);
+        var trip = Trip("Japan 2026", null, [leg], [item]) with
+        {
+            CurrencyCode = "EUR",
+            EstimatedCostTotal = 80m
+        };
+
+        var printable = TripPrintFormatting.BuildPrintableTrip(trip);
+
+        Assert.Equal("€80.00 EUR", printable.EstimatedCostText);
+        var printedLeg = Assert.Single(printable.Legs);
+        Assert.Equal("€412.50 EUR", printedLeg.TravelCostText);
+        Assert.Equal("€80.00 EUR", Assert.Single(printedLeg.Items).EstimatedCostText);
     }
 
     /// <summary>An unbooked travel leg still prints; it simply has nothing to say about cost or codes.</summary>

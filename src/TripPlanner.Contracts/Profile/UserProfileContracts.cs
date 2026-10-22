@@ -16,7 +16,8 @@ public sealed record UserProfileResponse(
     PersonalizationPreferences PersonalizationPreferences,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
-    DateTimeOffset LastSeenAtUtc);
+    DateTimeOffset LastSeenAtUtc,
+    string DefaultCurrencyCode = "USD");
 
 public sealed record UpdateUserProfileRequest(
     string? FirstName,
@@ -26,7 +27,8 @@ public sealed record UpdateUserProfileRequest(
     string TimeZoneId,
     string MapProvider,
     NotificationPreferences NotificationPreferences,
-    PersonalizationPreferences PersonalizationPreferences);
+    PersonalizationPreferences PersonalizationPreferences,
+    string DefaultCurrencyCode = "USD");
 
 /// <summary>
     /// The mapping tool used when opening a single item location. Persisted per user; defaults to Bing.

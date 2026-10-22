@@ -207,10 +207,10 @@ public class AuthenticatedApiContractTests : IClassFixture<TestApiFactory>
             return Task.FromResult(Guid.NewGuid());
         }
 
-        public Task<int> UpdateAsync(string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken)
+        public Task<TripUpdateResult> UpdateAsync(string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken)
         {
             LastWriteOwnerUserId = ownerUserId;
-            return Task.FromResult(tripId == SeedTripId ? 1 : 0);
+            return Task.FromResult(new TripUpdateResult(tripId == SeedTripId ? 1 : 0, false, request.CurrencyCode));
         }
 
         public Task<int> DeleteAsync(string ownerUserId, Guid tripId, CancellationToken cancellationToken)

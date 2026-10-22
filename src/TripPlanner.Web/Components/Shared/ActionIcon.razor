@@ -78,6 +78,11 @@
             <rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" />
             <path d="M1.5 6.5h13M5 1v4M11 1v4M4 9h2M7 9h2M10 9h2M4 12h2M7 12h2" fill="none" stroke="currentColor" stroke-linecap="round" />
             break;
+        case "money":
+            <rect x="1" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="8" cy="8" r="2.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M3.5 7v2M12.5 7v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            break;
         case "trip":
             <rect x="1.5" y="4" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" />
             <path d="M5 4V2.5A1.5 1.5 0 0 1 6.5 1h3A1.5 1.5 0 0 1 11 2.5V4M5 4v10M11 4v10" fill="none" stroke="currentColor" />
@@ -145,6 +150,9 @@
             @* arrow-left *@
             <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z" />
             break;
+        case "arrow-right":
+            <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708l3.147-3.146H1.5A.5.5 0 0 1 1 8z" />
+            break;
         case "print":
             @* printer *@
             <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z" />
@@ -187,7 +195,7 @@
 </svg>
 
 @code {
-    /// <summary>The action name (case-insensitive): flight, train, bus, boat, car, info, document, copy, calendar, trip, leg, item, profile, favorite, refresh, filter, history, read, read-all, notification, inbox, draft, add, delete, cancel, import, back, print, share, edit, map-pin, map, warning, check-square, success, or save.</summary>
+    /// <summary>The action name (case-insensitive): flight, train, bus, boat, car, info, document, copy, calendar, money, trip, leg, item, profile, favorite, refresh, filter, history, read, read-all, notification, inbox, draft, add, delete, cancel, import, back, arrow-right, print, share, edit, map-pin, map, warning, check-square, success, or save.</summary>
     [Parameter] public string? Name { get; set; }
 
     /// <summary>Optional extra CSS classes for spacing/alignment in context.</summary>

@@ -1,4 +1,5 @@
 using Dapper;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Database.Connections;
 using TripPlanner.Database.Sql;
@@ -13,8 +14,8 @@ public interface ITripCommandRepository
         string ownerUserId, CreateTripRequest request, DateTimeOffset nowUtc, CancellationToken cancellationToken,
         TripUpdateActorContext? activityActor)
         => InsertAsync(ownerUserId, request, nowUtc, cancellationToken);
-    Task<int> UpdateAsync(string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken);
-    Task<int> UpdateAsync(
+    Task<TripUpdateResult> UpdateAsync(string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken);
+    Task<TripUpdateResult> UpdateAsync(
         string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken,
         TripUpdateActorContext? activityActor, DateTimeOffset? recordedAtUtc)
         => UpdateAsync(ownerUserId, tripId, request, cancellationToken);
@@ -23,6 +24,8 @@ public interface ITripCommandRepository
         string ownerUserId, Guid tripId, CancellationToken cancellationToken, TripUpdateActorContext? activityActor)
         => DeleteAsync(ownerUserId, tripId, cancellationToken);
 }
+
+public sealed record TripUpdateResult(int AffectedRows, bool RequiresCurrencyConfirmation, string? CurrencyCode);
 
 public sealed class TripCommandRepository : ITripCommandRepository
 {
@@ -36,7 +39,7 @@ public sealed class TripCommandRepository : ITripCommandRepository
         string ownerUserId, CreateTripRequest request, DateTimeOffset nowUtc, CancellationToken cancellationToken)
         => InsertAsync(ownerUserId, request, nowUtc, cancellationToken, null);
 
-    Task<int> ITripCommandRepository.UpdateAsync(
+    Task<TripUpdateResult> ITripCommandRepository.UpdateAsync(
         string ownerUserId, Guid tripId, UpdateTripRequest request, CancellationToken cancellationToken)
         => UpdateAsync(ownerUserId, tripId, request, cancellationToken, null, null);
 
@@ -65,6 +68,9 @@ public sealed class TripCommandRepository : ITripCommandRepository
                 request.Description,
                 request.StartDate,
                 request.EndDate,
+                CurrencyCode = request.CurrencyCode is not null && CurrencyCatalog.TryGet(request.CurrencyCode, out var currency)
+                    ? currency!.Code
+                    : request.CurrencyCode,
                 CreatedAtUtc = nowUtc
             }, transaction, cancellationToken: cancellationToken));
             var actor = activityActor ?? new TripUpdateActorContext(ownerUserId, null, null);
@@ -82,7 +88,7 @@ public sealed class TripCommandRepository : ITripCommandRepository
         }
     }
 
-    public async Task<int> UpdateAsync(
+    public async Task<TripUpdateResult> UpdateAsync(
         string ownerUserId,
         Guid tripId,
         UpdateTripRequest request,
@@ -99,7 +105,27 @@ public sealed class TripCommandRepository : ITripCommandRepository
             if (before is null)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return 0;
+                return new TripUpdateResult(0, false, null);
+            }
+
+            var requestedCurrency = request.CurrencyCode is not null
+                && CurrencyCatalog.TryGet(request.CurrencyCode, out var currency)
+                    ? currency!.Code
+                    : request.CurrencyCode;
+            var currencyChanged = requestedCurrency is not null
+                && !string.Equals(requestedCurrency, before.CurrencyCode, StringComparison.Ordinal);
+            if (currencyChanged)
+            {
+                var hasCosts = await conn.ExecuteScalarAsync<bool>(new CommandDefinition(
+                    _sql.Get("Queries/Trips/TripHasCosts.sql"),
+                    new { TripId = tripId },
+                    transaction,
+                    cancellationToken: cancellationToken));
+                if (hasCosts && !request.ConfirmCurrencyChangeWithCosts)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return new TripUpdateResult(0, true, before.CurrencyCode);
+                }
             }
 
             var cmd = _sql.Get("Commands/Trips/UpdateTrip.sql");
@@ -110,12 +136,14 @@ public sealed class TripCommandRepository : ITripCommandRepository
                 request.Name,
                 request.Description,
                 request.StartDate,
-                request.EndDate
+                request.EndDate,
+                CurrencyCode = requestedCurrency
             }, transaction, cancellationToken: cancellationToken));
             var changed = before.Name != request.Name
                 || before.Description != request.Description
                 || before.StartDate != request.StartDate
-                || before.EndDate != request.EndDate;
+                || before.EndDate != request.EndDate
+                || currencyChanged;
             if (affected > 0 && changed)
             {
                 await _updates.AppendAsync(conn, transaction, new(
@@ -124,7 +152,7 @@ public sealed class TripCommandRepository : ITripCommandRepository
                     "Updated trip details.", actor, (recordedAtUtc ?? DateTimeOffset.UtcNow).ToUniversalTime()), cancellationToken);
             }
             await transaction.CommitAsync(cancellationToken);
-            return affected;
+            return new TripUpdateResult(affected, false, requestedCurrency ?? before.CurrencyCode);
         }
         catch
         {

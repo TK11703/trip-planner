@@ -30,4 +30,14 @@ public class CreateTripEndpointTests
         var r = v.Validate(new CreateTripRequest("Trip", null, new DateOnly(2026, 7, 10), new DateOnly(2026, 7, 18)));
         Assert.True(r.IsValid);
     }
+
+    [Fact]
+    public void Validator_RejectsUnsupportedCurrency()
+    {
+        var v = new CreateTripValidator();
+        var r = v.Validate(new CreateTripRequest(
+            "Trip", null, new DateOnly(2026, 7, 10), new DateOnly(2026, 7, 18), "XYZ"));
+        Assert.False(r.IsValid);
+        Assert.Equal("currencyCode", r.Error!.Details!["field"]);
+    }
 }

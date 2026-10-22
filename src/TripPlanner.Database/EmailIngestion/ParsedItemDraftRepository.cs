@@ -43,7 +43,8 @@ public sealed class ParsedItemDraftRepository : IParsedItemDraftRepository
             draft.TravelCost,
             draft.TravelCostCurrency,
             draft.EstimatedCost,
-            draft.LegKind
+            draft.LegKind,
+            draft.EstimatedCostCurrencyCode
         }, cancellationToken: ct));
         return row?.ToRecord();
     }
@@ -89,7 +90,8 @@ public sealed class ParsedItemDraftRepository : IParsedItemDraftRepository
             update.TransportationMode,
             update.TravelCost,
             update.EstimatedCost,
-            update.LegKind
+            update.LegKind,
+            update.EstimatedCostCurrencyCode
         }, cancellationToken: ct));
         return row?.ToRecord();
     }
@@ -140,7 +142,9 @@ public sealed class ParsedItemDraftRepository : IParsedItemDraftRepository
             merge.ConfirmationCode,
             merge.StartLocal,
             merge.StartTimeZoneId,
-            merge.TransportRecognitionState
+            merge.TransportRecognitionState,
+            merge.EstimatedCost,
+            merge.EstimatedCostCurrencyCode
         }, cancellationToken: ct));
         return row?.ToRecord();
     }
@@ -185,6 +189,7 @@ public sealed class ParsedItemDraftRepository : IParsedItemDraftRepository
         public string? TransportationMode { get; init; }
         public decimal? TravelCost { get; init; }
         public decimal? EstimatedCost { get; init; }
+        public string? EstimatedCostCurrencyCode { get; init; }
         public string? LegKind { get; init; }
         public string? TravelCostCurrency { get; init; }
         public Guid? CreatedTripLegId { get; init; }
@@ -198,6 +203,6 @@ public sealed class ParsedItemDraftRepository : IParsedItemDraftRepository
             ConfirmationCode, Notes, Confidence, ReviewStatus, CreatedAtUtc, TrackedItemId,
             ProposedOutcome, Origin, Destination, TransportationMode,
             TravelCost, TravelCostCurrency, CreatedTripLegId, TransportRecognitionState,
-            TravelerEditedFields ?? [], EstimatedCost, LegKind);
+            TravelerEditedFields ?? [], EstimatedCost, LegKind, EstimatedCostCurrencyCode);
     }
 }

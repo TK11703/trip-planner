@@ -1,0 +1,95 @@
+batch_id: "B02"
+required_endpoints:
+  - method: POST
+    path: "/api/currencies/quotes"
+    source: "specs/034-currency-preferences-conversion/contracts/currency-api.md"
+    status: "implemented"
+  - method: POST
+    path: "/api/trips/{tripId}/items"
+    source: "specs/034-currency-preferences-conversion/contracts/currency-api.md"
+    status: "implemented"
+  - method: PUT
+    path: "/api/trips/{tripId}/items/{trackedItemId}"
+    source: "specs/034-currency-preferences-conversion/contracts/currency-api.md"
+    status: "implemented"
+completed_tasks: ["T034", "T035"]
+blocked_tasks: []
+files_changed:
+  T034:
+    - file: "tests/TripPlanner.Database.Tests/TripItems/CurrencyCostRepositoryTests.cs"
+      change_type: "created"
+      description: "PostgreSQL coverage for direct/preserve/convert/refresh/clear, provenance, versions, and unchanged metadata edits."
+    - file: "src/TripPlanner.Database/TripItems/TripItemRepository.cs"
+      change_type: "modified"
+      description: "Partial repository support for provenance-aware writes and exact quote-bound conversion."
+    - file: "src/TripPlanner.Database/Scripts/Commands/TrackedItems/UpsertAndDeleteTrackedItems.sql"
+      change_type: "modified"
+      description: "Cost provenance persistence on tracked-item insert/update."
+    - file: "src/TripPlanner.Database/Scripts/Commands/TripLegs/UpsertAndDeleteTripLegs.sql"
+      change_type: "modified"
+      description: "Cost provenance persistence on leg insert/update."
+    - file: "specs/034-currency-preferences-conversion/tasks.md"
+      change_type: "modified"
+      description: "Marked T034 complete after focused database tests passed."
+  T035:
+    - file: "tests/TripPlanner.Api.Tests/TripItems/CurrencyCostMutationTests.cs"
+      change_type: "created"
+      description: "API authorization, quote binding, forged amount, stale revision/version, and no-partial-write tests."
+    - file: "specs/034-currency-preferences-conversion/tasks.md"
+      change_type: "modified"
+      description: "Marked T035 complete after focused API tests passed."
+upstream_artifacts_consumed:
+  T034:
+    - artifact: "specs/034-currency-preferences-conversion/spec.md"
+      used_for: "Fixed-rate entry, refresh, and currency provenance behavior."
+    - artifact: "specs/034-currency-preferences-conversion/data-model.md"
+      used_for: "Cost provenance invariants, versions, trip revisions, and numeric limits."
+    - artifact: "specs/034-currency-preferences-conversion/tasks.md"
+      used_for: "Task scope and sequential US3 execution."
+  T035:
+    - artifact: "specs/034-currency-preferences-conversion/contracts/currency-api.md"
+      used_for: "Caller-bound quote and cost mutation contract."
+    - artifact: "specs/034-currency-preferences-conversion/quickstart.md"
+      used_for: "Deterministic quote, stale-state, authorization, and provider-failure scenarios."
+evidence_mapping:
+  T034:
+    - upstream: "data-model.md#Cost-bearing rows"
+      output: "tests/TripPlanner.Database.Tests/TripItems/CurrencyCostRepositoryTests.cs"
+      evidence: "Focused PostgreSQL test filter passed 2/2."
+  T035:
+    - upstream: "contracts/currency-api.md#Cost writes, preservation and explicit refresh"
+      output: "tests/TripPlanner.Api.Tests/TripItems/CurrencyCostMutationTests.cs"
+      evidence: "Focused API filter passed 3/3."
+traceability:
+  - requirement: "FR-007–FR-018"
+    plan_item: "US3 / Phase 5"
+    task: "T034"
+    files: ["tests/TripPlanner.Database.Tests/TripItems/CurrencyCostRepositoryTests.cs"]
+    status: "completed"
+  - requirement: "FR-007–FR-018"
+    plan_item: "US3 / Phase 5"
+    task: "T035"
+    files: ["tests/TripPlanner.Api.Tests/TripItems/CurrencyCostMutationTests.cs"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: HIGH
+    message: "Feature is incomplete; T036 onward remain. T038 has partial unmarked implementation."
+  - severity: MEDIUM
+    message: "Latest canonical Release suite had one unrelated TripMapLocationResolver cancellation timeout; isolated rerun passed, and the subsequent full API-project rerun passed 457/457."
+  - severity: MEDIUM
+    message: "65 E2E tests were skipped because browser app/session configuration is unavailable."
+test_results:
+  T034:
+    command: "dotnet test tests\\TripPlanner.Database.Tests\\TripPlanner.Database.Tests.csproj -c Release --no-restore --filter \"FullyQualifiedName~CurrencyCostRepositoryTests\" --verbosity minimal"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T035:
+    command: "dotnet test tests\\TripPlanner.Api.Tests\\TripPlanner.Api.Tests.csproj -c Release --no-restore --filter \"FullyQualifiedName~CurrencyCostMutationTests\" --verbosity minimal"
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []

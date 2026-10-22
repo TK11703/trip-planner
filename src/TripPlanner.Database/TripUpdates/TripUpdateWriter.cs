@@ -105,5 +105,6 @@ internal sealed class TripUpdateWriter(ISqlFileProvider sql)
         string Name,
         string? Description,
         DateOnly StartDate,
-        DateOnly EndDate);
+        DateOnly EndDate,
+        string CurrencyCode);
 }

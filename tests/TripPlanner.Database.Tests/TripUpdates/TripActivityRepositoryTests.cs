@@ -36,8 +36,8 @@ public sealed class TripActivityRepositoryTests(PostgresFixture fixture)
         var changed = new UpdateTripRequest("Renamed trip", "Updated description",
             new DateOnly(2026, 7, 11), new DateOnly(2026, 7, 21));
         var updateTime = now.AddMinutes(1);
-        Assert.Equal(1, await trips.UpdateAsync(owner, tripId, changed, default, actor, updateTime));
-        Assert.Equal(1, await trips.UpdateAsync(owner, tripId, changed, default, actor, updateTime.AddMinutes(1)));
+        Assert.Equal(1, (await trips.UpdateAsync(owner, tripId, changed, default, actor, updateTime)).AffectedRows);
+        Assert.Equal(1, (await trips.UpdateAsync(owner, tripId, changed, default, actor, updateTime.AddMinutes(1))).AffectedRows);
         var afterChanges = await updates.GetPageAsync(owner, tripId, owner, null, 50, null, default);
         Assert.Equal(2, afterChanges.Items.Count);
         var updateEntry = afterChanges.Items[0];

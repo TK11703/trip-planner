@@ -1,8 +1,10 @@
 @inherits ApiComponentBase
 @using System.ComponentModel.DataAnnotations
+@using TripPlanner.Contracts.Currencies
+@using TripPlanner.Web.Features.Currencies
 @inject ITripApiClient TripApi
 
-<EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="@FormName" class="d-flex flex-column overflow-hidden">
+<EditForm @ref="_editForm" Model="_model" OnValidSubmit="SubmitAsync" FormName="@FormName" class="d-flex flex-column overflow-hidden">
     <DataAnnotationsValidator />
     <div class="card-body">
     <div class="mb-3">
@@ -121,9 +123,25 @@
                 <ValidationMessage For="@(() => _model.ConfirmationCode)" />
             </div>
             <div class="col-6">
-                <label class="form-label" for="leg-travel-cost">Cost <span class="text-body-secondary fw-normal">(optional)</span></label>
-                <InputNumber id="leg-travel-cost" class="form-control" step="0.01" @bind-Value="_model.TravelCost" />
+                <label class="form-label" for="leg-travel-cost">Cost</label>
+                <div class="input-group">
+                    <span class="input-group-text">@TripCurrencyCode</span>
+                    <InputNumber @key="_costInputVersion" id="leg-travel-cost" class="form-control" step="0.01" min="0"
+                                 @bind-Value="_model.TravelCost" @oninput="CloseCostConverter" placeholder="Optional - leave blank if unknown" />
+                    <button @ref="_converterToggle" type="button" class="btn btn-outline-secondary" disabled="@(_submitting || _deleting)"
+                            title="Convert this cost into the trip currency"
+                            aria-expanded="@_showCostConverter" aria-controls="leg-cost-converter" @onclick="ToggleCostConverter">
+                        @(_showCostConverter ? "Close converter" : "Convert")
+                    </button>
+                </div>
                 <ValidationMessage For="@(() => _model.TravelCost)" />
+                @if (_showCostConverter)
+                {
+                    <CurrencyConverter @key="TripCurrencyCode" IdPrefix="leg-cost-converter" Compact="true"
+                                       InitialAmount="@(_model.TravelCost ?? 0m)"
+                                       InitialSourceCurrencyCode="@TripCurrencyCode" InitialTargetCurrencyCode="@TripCurrencyCode"
+                                       OnApply="ApplyConvertedCostAsync" />
+                }
             </div>
         </div>
     }
@@ -265,6 +283,7 @@
     }
 
     [Parameter] public Guid TripId { get; set; }
+    [Parameter] public string TripCurrencyCode { get; set; } = "USD";
     [Parameter] public TripLegDto? Leg { get; set; }
     [Parameter] public DateOnly? TripStartDate { get; set; }
     [Parameter] public DateOnly? TripEndDate { get; set; }
@@ -277,6 +296,11 @@
     [Parameter] public bool CanEditContent { get; set; }
 
     private LegModel _model = new();
+    private EditForm? _editForm;
+    private bool _showCostConverter;
+    private int _costInputVersion;
+    private ElementReference _converterToggle;
+    [CascadingParameter] private EntryNavigationGuard? NavigationGuard { get; set; }
     private string? _error;
     private bool _submitting;
     private bool _confirmDelete;
@@ -293,6 +317,29 @@
     private string? TripRangeMin => TripRangeStart?.ToString(MinutePrecision.PickerFormat);
     private string? TripRangeMax => TripRangeEnd?.ToString(MinutePrecision.PickerFormat);
 
+    private void ToggleCostConverter() => _showCostConverter = !_showCostConverter;
+
+    private void CloseCostConverter() => _showCostConverter = false;
+
+    private async Task ApplyConvertedCostAsync(CurrencyConversionResponse result)
+    {
+        if (!TripCostConversion.CanApply(result, TripCurrencyCode))
+        {
+            _error = "The converted amount must match the trip currency and be a valid cost. Reopen the converter and try again.";
+            return;
+        }
+
+        _model.TravelCost = result.ConvertedAmount;
+        _costInputVersion++;
+        CloseCostConverter();
+        _editForm?.EditContext?.NotifyFieldChanged(new FieldIdentifier(_model, nameof(LegModel.TravelCost)));
+        if (NavigationGuard is not null)
+        {
+            await NavigationGuard.MarkDirtyAsync();
+        }
+        await _converterToggle.FocusAsync();
+    }
+
     protected override void OnParametersSet()
     {
         if (Leg is null)
@@ -300,6 +347,7 @@
             if (_loadedLegId is not null)
             {
                 _model = new LegModel();
+                CloseCostConverter();
                 _loadedLegId = null;
                 _defaultsLoadedForTripId = null;
                 _dateRangeLoadedForTripId = null;
@@ -322,6 +370,7 @@
         }
 
         _confirmDelete = false;
+        CloseCostConverter();
         _model = new LegModel
         {
             Title = Leg.Title,
@@ -369,6 +418,7 @@
 
     private async Task SubmitAsync()
     {
+        CloseCostConverter();
         _error = null; _submitting = true;
         await OnSubmittingChanged.InvokeAsync(true);
         try

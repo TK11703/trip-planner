@@ -20,6 +20,7 @@ SET trip_id = @TripId,
     transportation_mode = @TransportationMode,
     travel_cost = @TravelCost,
     estimated_cost = @EstimatedCost,
+    estimated_cost_currency_code = @EstimatedCostCurrencyCode,
     leg_kind = @LegKind,
     traveler_edited_fields = ARRAY(
         SELECT DISTINCT unnest(
@@ -33,7 +34,11 @@ SET trip_id = @TripId,
             || CASE WHEN @TransportationMode IS DISTINCT FROM transportation_mode
                     THEN ARRAY['transportation_mode'] ELSE ARRAY[]::text[] END
             || CASE WHEN @TravelCost IS DISTINCT FROM travel_cost
-                    THEN ARRAY['travel_cost'] ELSE ARRAY[]::text[] END))
+                    THEN ARRAY['travel_cost'] ELSE ARRAY[]::text[] END
+            || CASE WHEN @EstimatedCost IS DISTINCT FROM estimated_cost
+                    THEN ARRAY['estimated_cost'] ELSE ARRAY[]::text[] END
+            || CASE WHEN @EstimatedCostCurrencyCode IS DISTINCT FROM estimated_cost_currency_code
+                    THEN ARRAY['estimated_cost_currency_code'] ELSE ARRAY[]::text[] END))
 WHERE parsed_item_draft_id = @ParsedItemDraftId
   AND user_id = @UserId
   AND review_status = 'pending_review'
@@ -65,4 +70,5 @@ RETURNING parsed_item_draft_id AS ParsedItemDraftId,
           transport_recognition_state AS TransportRecognitionState,
           traveler_edited_fields AS TravelerEditedFields,
           estimated_cost AS EstimatedCost,
-          leg_kind AS LegKind;
+          leg_kind AS LegKind,
+          estimated_cost_currency_code AS EstimatedCostCurrencyCode;

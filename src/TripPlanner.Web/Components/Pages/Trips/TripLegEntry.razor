@@ -13,7 +13,7 @@
 <EntryPageShell Title="@Title" Context="Plan the travel or stay that connects your itinerary." Icon="leg" Breadcrumbs="Breadcrumbs" LoadState="_state" ErrorMessage="@_loadError" SafeBackHref="@TripHref">
     @if (_trip is not null && _state == EntryPageShell.EntryLoadState.Ready)
     {
-        <TripLegForm @key="FormKey" TripId="@TripId" Leg="_leg" TripStartDate="_trip.StartDate" TripEndDate="_trip.EndDate" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
+        <TripLegForm @key="FormKey" TripId="@TripId" TripCurrencyCode="@_trip.CurrencyCode" Leg="_leg" TripStartDate="_trip.StartDate" TripEndDate="_trip.EndDate" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
     }
 </EntryPageShell>
 </EntryNavigationGuard>
@@ -55,6 +55,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, FormKey)) return;
         _state = EntryPageShell.EntryLoadState.Loading;
         _trip = null; _leg = null; _loadError = null;
         await CallApiAsync(async () =>

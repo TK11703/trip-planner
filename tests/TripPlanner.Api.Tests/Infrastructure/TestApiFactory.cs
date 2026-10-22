@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TripPlanner.Database.Connections;
+using TripPlanner.Database.UserProfiles;
+using TripPlanner.Api.Tests.UserProfiles;
 
 namespace TripPlanner.Api.Tests.Infrastructure;
 
@@ -34,6 +36,8 @@ public class TestApiFactory : WebApplicationFactory<Program>
             // Replace the real connection factory with a no-op for cases where DB access is not exercised.
             services.RemoveAll<IPostgresConnectionFactory>();
             services.AddSingleton<IPostgresConnectionFactory, NullPostgresConnectionFactory>();
+            services.RemoveAll<IUserProfileRepository>();
+            services.AddSingleton<IUserProfileRepository, InMemoryUserProfileRepository>();
         });
     }
 }

@@ -1,11 +1,13 @@
 @inherits ApiComponentBase
 @using System.ComponentModel.DataAnnotations
 @using System.Globalization
+@using TripPlanner.Contracts.Currencies
 @using TripPlanner.Contracts.EmailIngestion
 @using TripPlanner.Contracts.Trips
 @using TripPlanner.Web.Features.EmailIngestion
 @inject ITripApiClient TripApi
 @inject IEmailIngestionApiClient EmailIngestionApi
+@inject IProfileApiClient ProfileApi
 
 <section class="draft-edit-page" aria-label="Edit parsed item">
             <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="@($"draft-edit-{Draft.ParsedItemDraftId}")">
@@ -258,15 +260,83 @@
                         </div>
                         @if (_model.Outcome == DraftOutcome.Item)
                         {
-                            <div class="col-6">
-                                <label class="form-label" for="draft-estimated-cost">Estimated cost</label>
-                                <div class="input-group">
-                                    <span class="input-group-text">$</span>
-                                    <InputNumber id="draft-estimated-cost" class="form-control" step="0.01" min="0" @bind-Value="_model.EstimatedCost" placeholder="Optional" />
-                                </div>
-                                <div class="form-text">Optional estimate, not an actual amount. Leave blank if unknown.</div>
+                            <div class="col-12">
+                                @if (Draft.EstimatedCost is { } suggestedAmount)
+                                {
+                                    <div class="alert alert-info py-2 small mb-3" role="note">
+                                        Email interpretation: @(string.IsNullOrWhiteSpace(Draft.EstimatedCostCurrencyCode)
+                                            ? $"{suggestedAmount.ToString("N2", CultureInfo.InvariantCulture)} (currency not identified)"
+                                            : suggestedAmount.ToDisplayAmount(Draft.EstimatedCostCurrencyCode)).
+                                        Review this suggestion before accepting it.
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="draft-estimated-cost">Cost</label>
+                                <InputNumber id="draft-estimated-cost" class="form-control" step="0.01" min="0"
+                                             @bind-Value="_model.EstimatedCost" placeholder="Optional" />
+                                <div class="form-text">Optional. Leave blank if unknown.</div>
                                 <ValidationMessage For="@(() => _model.EstimatedCost)" />
                             </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="draft-estimated-cost-currency">Cost currency</label>
+                                <CurrencySelect Id="draft-estimated-cost-currency"
+                                                Value="@_model.EstimatedCostCurrencyCode"
+                                                ValueChanged="OnEstimatedCostCurrencyChanged"
+                                                ValueExpression="@(() => _model.EstimatedCostCurrencyCode)" />
+                                <ValidationMessage For="@(() => _model.EstimatedCostCurrencyCode)" />
+                                <div class="form-text">
+                                    Required for a nonblank cost. This is an explicit review choice, not a conversion.
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                @if (_currencyLoadError is not null)
+                                {
+                                    <div class="alert alert-warning py-2 small" role="alert">@_currencyLoadError</div>
+                                }
+                                else if (_reviewCurrencyCode is { } reviewCurrency)
+                                {
+                                    <div class="form-text">Currency required for this draft: <strong>@reviewCurrency</strong>
+                                        @if (_model.TripId is null)
+                                        {
+                                            <span>(your profile default)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>(selected trip)</span>
+                                        }
+                                    </div>
+                                }
+
+                                @if (_model.EstimatedCost is not null
+                                    && _reviewCurrencyCode is { } targetCurrency
+                                    && !string.Equals(_model.EstimatedCostCurrencyCode, targetCurrency, StringComparison.Ordinal))
+                                {
+                                    <div class="alert alert-warning py-2 small mt-2" role="alert">
+                                        Before confirming, convert or review the cost so it is denominated in @targetCurrency.
+                                        Changing the selected trip does not convert or relabel this amount.
+                                    </div>
+                                }
+
+                                <button type="button" class="btn btn-outline-secondary btn-sm mt-2"
+                                        disabled="@(_reviewCurrencyCode is null)"
+                                        @onclick="OpenConverter">
+                                    Convert cost
+                                </button>
+                            </div>
+                            @if (_showConverter && _reviewCurrencyCode is { } converterTarget)
+                            {
+                                <div class="col-12">
+                                    <CurrencyConverter @key="_converterKey"
+                                                       IdPrefix="draft-currency-converter"
+                                                       InitialAmount="@(_model.EstimatedCost ?? 0m)"
+                                                       InitialSourceCurrencyCode="@(
+                                                           string.IsNullOrWhiteSpace(_model.EstimatedCostCurrencyCode)
+                                                               ? converterTarget : _model.EstimatedCostCurrencyCode)"
+                                                       InitialTargetCurrencyCode="@converterTarget"
+                                                       OnApply="ApplyConvertedEstimateAsync" />
+                                </div>
+                            }
                         }
                     </div>
 
@@ -331,6 +401,7 @@
         public string? Destination { get; set; }
         public decimal? TravelCost { get; set; }
         public decimal? EstimatedCost { get; set; }
+        public string EstimatedCostCurrencyCode { get; set; } = string.Empty;
 
         public string ItemType { get; set; } = "activity";
         [Required(ErrorMessage = "Name is required.")] public string Title { get; set; } = string.Empty;
@@ -354,11 +425,14 @@
             if (EstimatedCost is { } estimatedCost)
             {
                 if (estimatedCost < 0)
-                    yield return new ValidationResult("Estimated cost cannot be negative.", new[] { nameof(EstimatedCost) });
+                    yield return new ValidationResult("Cost cannot be negative.", new[] { nameof(EstimatedCost) });
                 else if (estimatedCost > 9_999_999_999.99m)
-                    yield return new ValidationResult("Estimated cost is too large.", new[] { nameof(EstimatedCost) });
+                    yield return new ValidationResult("Cost is too large.", new[] { nameof(EstimatedCost) });
                 else if (decimal.Round(estimatedCost, 2) != estimatedCost)
-                    yield return new ValidationResult("Enter an estimated cost with up to two decimal places.", new[] { nameof(EstimatedCost) });
+                    yield return new ValidationResult("Enter a cost with up to two decimal places.", new[] { nameof(EstimatedCost) });
+
+                if (string.IsNullOrWhiteSpace(EstimatedCostCurrencyCode))
+                    yield return new ValidationResult("Choose a currency for the cost.", new[] { nameof(EstimatedCostCurrencyCode) });
             }
 
             if (TripLegId is not null && TripId is null)
@@ -469,6 +543,11 @@
     private bool _reRecognizing;
     private string? _error;
     private string? _carryNotice;
+    private string? _defaultCurrencyCode;
+    private string? _reviewCurrencyCode;
+    private string? _currencyLoadError;
+    private bool _showConverter;
+    private int _converterKey;
 
     /// <summary>
     /// Fields the traveler filled in by hand this session. Used only to stop an accepted
@@ -521,7 +600,7 @@
         _model.Outcome = outcome;
         _carryNotice = outcome == DraftOutcome.Item
             ? "Origin, destination, travel mode, and cost won't appear on an itinerary item. They're kept in case you switch back."
-            : "The item type, estimated cost, and the containing trip leg won't appear on a trip leg — a leg isn't placed inside another leg. They're kept in case you switch back.";
+            : "The item type, cost, and the containing trip leg won't appear on a trip leg — a leg isn't placed inside another leg. They're kept in case you switch back.";
     }
 
     protected override async Task OnInitializedAsync()
@@ -567,6 +646,7 @@
             Destination = Draft.Destination,
             TravelCost = Draft.TravelCost,
             EstimatedCost = Draft.EstimatedCost,
+            EstimatedCostCurrencyCode = Draft.EstimatedCostCurrencyCode ?? string.Empty,
             ItemType = DraftClassification.NormalizeItemType(Draft.ItemType),
             Title = Draft.Title ?? string.Empty,
             Location = Draft.Location,
@@ -577,6 +657,16 @@
             ConfirmationCode = Draft.ConfirmationCode,
             Notes = Draft.Notes
         };
+
+        var profile = await ProfileApi.GetAsync();
+        if (profile is not null && CurrencyCatalog.TryGet(profile.DefaultCurrencyCode, out var defaultCurrency))
+        {
+            _defaultCurrencyCode = defaultCurrency!.Code;
+        }
+        else
+        {
+            _currencyLoadError = "Your default currency could not be loaded. Reload the draft before reviewing its cost.";
+        }
 
         // Only trips the traveler can add items to belong in the picker; a viewer-level trip
         // would offer a placement the API would refuse (FR-003).
@@ -611,10 +701,28 @@
         SeedDatesFromWindow();
     }
 
+    private void OnEstimatedCostCurrencyChanged(string value)
+        => _model.EstimatedCostCurrencyCode = value;
+
+    private void OpenConverter()
+    {
+        _converterKey++;
+        _showConverter = true;
+    }
+
+    private Task ApplyConvertedEstimateAsync(CurrencyConversionResponse result)
+    {
+        _model.EstimatedCost = result.ConvertedAmount;
+        _model.EstimatedCostCurrencyCode = result.TargetCurrencyCode;
+        _showConverter = false;
+        return Task.CompletedTask;
+    }
+
     private async Task LoadLegsAsync()
     {
         _legs.Clear();
         ApplyLegWindow();
+        _reviewCurrencyCode = _defaultCurrencyCode;
 
         var trip = _model.TripId is { } selected ? _trips.FirstOrDefault(t => t.TripId == selected) : null;
         _tripStart = trip?.StartDate;
@@ -622,16 +730,23 @@
 
         if (_model.TripId is not { } tripId) return;
 
+        _currencyLoadError = null;
         _loadingLegs = true;
         try
         {
             var detail = await TripApi.GetDetailAsync(tripId);
             if (detail is not null)
             {
+                _reviewCurrencyCode = detail.CurrencyCode;
                 // Flights, trains, buses, and boats can never hold an item, so they are not offered
                 // here. A trip with no eligible leg simply shows an empty list and the draft can
                 // still be confirmed unassigned.
                 _legs = detail.Legs.Where(l => l.CanContainItems).OrderBy(l => l.SortOrder).ToList();
+            }
+            else
+            {
+                _reviewCurrencyCode = null;
+                _currencyLoadError = "The selected trip currency could not be loaded. Reload the draft before reviewing its cost.";
             }
 
             // The saved leg only survives if it actually belongs to the trip now selected.
@@ -793,7 +908,8 @@
             _model.StartLocal, _model.StartTimeZoneId, _model.EndLocal, _model.EndTimeZoneId,
             _model.ConfirmationCode, _model.Notes,
             _model.Outcome, _model.Origin, _model.Destination, _model.TransportationMode, _model.TravelCost, _model.EstimatedCost,
-            _model.LegKind));
+            _model.LegKind,
+            string.IsNullOrWhiteSpace(_model.EstimatedCostCurrencyCode) ? null : _model.EstimatedCostCurrencyCode));
 
         if (!result.Succeeded)
         {
@@ -813,7 +929,7 @@
 
     private static string FieldLabel(string field) => field switch
     {
-        "estimatedCost" => "Estimated cost",
+        "estimatedCost" => "Cost",
         "tripId" => "Trip",
         "tripLegId" => "Trip leg",
         "title" => "Name",

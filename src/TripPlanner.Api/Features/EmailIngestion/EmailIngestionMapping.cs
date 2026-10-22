@@ -46,7 +46,8 @@ internal static class EmailIngestionMapping
         record.CreatedTripLegId,
         ParseRecognitionState(record.TransportRecognitionState),
         record.EstimatedCost,
-        record.LegKind);
+        record.LegKind,
+        record.EstimatedCostCurrencyCode);
 
     /// <summary>The persisted outcome, defaulting to Item so an unreadable value cannot turn a
     /// draft into a leg the traveler never asked for.</summary>

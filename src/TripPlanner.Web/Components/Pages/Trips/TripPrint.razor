@@ -40,6 +40,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, TripId.ToString("D"))) return;
         _loading = true;
         _trip = null;
         await CallApiAsync(

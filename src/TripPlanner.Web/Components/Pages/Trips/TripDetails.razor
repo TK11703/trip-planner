@@ -215,7 +215,7 @@ else
                                         {
                                             <p class="trip-leg-summary small mb-0">
                                                 <span>Itinerary Items: @leg.Items.Count</span>
-                                                <span>Estimated Cost: @(itemsByLeg[leg.TripLegId].Sum(item => item.EstimatedCost ?? 0m).ToDisplayAmount())</span>
+                                                <span>Cost: @(itemsByLeg[leg.TripLegId].Sum(item => item.EstimatedCost ?? 0m).ToDisplayAmount(_trip.CurrencyCode))</span>
                                             </p>
                                         }
                                         else if (!string.IsNullOrWhiteSpace(leg.RouteText))
@@ -364,6 +364,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Nav, TripId.ToString("D"))) return;
         _planningView = string.Equals(View, "timeline", StringComparison.OrdinalIgnoreCase) ? TripPlanningView.Timeline : TripPlanningView.Table;
         _showMap = string.Equals(Tab, "map", StringComparison.OrdinalIgnoreCase);
         // Existing format/date/row links still open the itinerary, while a plain trip URL opens Overview.

@@ -83,4 +83,7 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
 at specs/033-trip-detail-updates/plan.md
+Currency feature 034 was rolled back. Its simplified scope is recorded in
+specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
+tasks, and contracts are superseded and must not be executed.
 <!-- SPECKIT END -->

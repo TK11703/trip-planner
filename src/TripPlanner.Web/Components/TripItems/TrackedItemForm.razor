@@ -1,5 +1,7 @@
 @inherits ApiComponentBase
 @using System.ComponentModel.DataAnnotations
+@using TripPlanner.Contracts.Currencies
+@using TripPlanner.Web.Features.Currencies
 @using TripPlanner.Contracts.Profile
 @using TripPlanner.Contracts.FavoriteDestinations
 @using TripPlanner.Web.Features.FavoriteDestinations
@@ -7,7 +9,7 @@
 @inject TripPlanner.Web.Features.Maps.IMapPreferenceProvider MapPreference
 @implements IDisposable
 
-<EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="@FormName" class="d-flex flex-column overflow-hidden">
+<EditForm @ref="_editForm" Model="_model" OnValidSubmit="SubmitAsync" FormName="@FormName" class="d-flex flex-column overflow-hidden">
     <DataAnnotationsValidator />
     <div class="card-body">
     @if (SelectableLegs.Count == 0)
@@ -169,13 +171,23 @@
             <ValidationMessage For="@(() => _model.ConfirmationCode)" />
         </div>
         <div class="col-md-6">
-            <label class="form-label" for="item-estimated-cost">Estimated cost</label>
+            <label class="form-label" for="item-estimated-cost">Cost</label>
             <div class="input-group">
-                <span class="input-group-text">$</span>
-                <InputNumber id="item-estimated-cost" class="form-control" step="0.01" min="0" @bind-Value="_model.EstimatedCost" placeholder="Optional" />
+                <span class="input-group-text">@TripCurrencyCode</span>
+                <InputNumber @key="_costInputVersion" id="item-estimated-cost" class="form-control" step="0.01" min="0" @bind-Value="_model.EstimatedCost" @oninput="CloseCostConverter" placeholder="Optional - leave blank if unknown" />
+                <button @ref="_converterToggle" type="button" class="btn btn-outline-secondary" disabled="@(_submitting || _deleting)"
+                        title="Convert this cost into the trip currency" aria-expanded="@_showCostConverter" aria-controls="item-cost-converter" @onclick="ToggleCostConverter">
+                    @(_showCostConverter ? "Close converter" : "Convert")
+                </button>
             </div>
-            <div class="form-text">Optional estimate, not an actual amount. Leave blank if unknown.</div>
             <ValidationMessage For="@(() => _model.EstimatedCost)" />
+            @if (_showCostConverter)
+            {
+                <CurrencyConverter @key="TripCurrencyCode" IdPrefix="item-cost-converter" Compact="true"
+                                   InitialAmount="@(_model.EstimatedCost ?? 0m)"
+                                   InitialSourceCurrencyCode="@TripCurrencyCode" InitialTargetCurrencyCode="@TripCurrencyCode"
+                                   OnApply="ApplyConvertedCostAsync" />
+            }
         </div>
     </div>
     <div class="mb-3">
@@ -253,7 +265,7 @@
         public string DisplayColor { get; set; } = TrackedItemColors.Default;
         [StringLength(255, ErrorMessage = "Confirmation/Reservation Code must be 255 characters or fewer.")] public string? ConfirmationCode { get; set; }
         [StringLength(2000, ErrorMessage = "Notes must be 2,000 characters or fewer.")] public string? Notes { get; set; }
-        [Range(0, 9999999999.99, ErrorMessage = "Estimated cost cannot be negative.")] public decimal? EstimatedCost { get; set; }
+        [Range(0, 9999999999.99, ErrorMessage = "Cost cannot be negative.")] public decimal? EstimatedCost { get; set; }
 
         // Travel window of the selected trip leg, as UTC instants. Set by the form whenever the
         // leg selection changes so the range rules below can compare across timezones.
@@ -299,6 +311,7 @@
     }
 
     [Parameter] public Guid TripId { get; set; }
+    [Parameter] public string TripCurrencyCode { get; set; } = "USD";
     [Parameter] public TrackedItemDto? Item { get; set; }
     [Parameter] public IReadOnlyList<TripLegDto> Legs { get; set; } = Array.Empty<TripLegDto>();
     [Parameter] public Guid? InitialTripLegId { get; set; }
@@ -312,6 +325,11 @@
     [Parameter] public bool CanEditContent { get; set; }
 
     private ItemModel _model = new();
+    private EditForm? _editForm;
+    private bool _showCostConverter;
+    private int _costInputVersion;
+    private ElementReference _converterToggle;
+    [CascadingParameter] private EntryNavigationGuard? NavigationGuard { get; set; }
     private string? _error;
     private bool _submitting;
     private bool _confirmDelete;
@@ -329,6 +347,29 @@
     private bool IsEdit => Item is not null;
     private bool CanDelete => IsEdit && CanEditContent;
     private string FormName => IsEdit ? $"tracked-item-edit-{Item!.TrackedItemId}" : "tracked-item-create";
+
+    private void ToggleCostConverter() => _showCostConverter = !_showCostConverter;
+
+    private void CloseCostConverter() => _showCostConverter = false;
+
+    private async Task ApplyConvertedCostAsync(CurrencyConversionResponse result)
+    {
+        if (!TripCostConversion.CanApply(result, TripCurrencyCode))
+        {
+            _error = "The converted amount must match the trip currency and be a valid cost. Reopen the converter and try again.";
+            return;
+        }
+
+        _model.EstimatedCost = result.ConvertedAmount;
+        _costInputVersion++;
+        CloseCostConverter();
+        _editForm?.EditContext?.NotifyFieldChanged(new FieldIdentifier(_model, nameof(ItemModel.EstimatedCost)));
+        if (NavigationGuard is not null)
+        {
+            await NavigationGuard.MarkDirtyAsync();
+        }
+        await _converterToggle.FocusAsync();
+    }
 
     private TripLegDto? SelectedLeg => _model.TripLegId is { } id ? Legs.FirstOrDefault(l => l.TripLegId == id) : null;
 
@@ -566,6 +607,7 @@
             if (_loadedItemId is not null)
             {
                 _model = new ItemModel();
+                CloseCostConverter();
                 _loadedItemId = null;
                 _appliedInitial = false;
                 _tzInitialized = false;
@@ -615,6 +657,7 @@
         }
 
         _confirmDelete = false;
+        CloseCostConverter();
         _model = new ItemModel
         {
             // An item saved without a leg stays without one until the traveler relates it.
@@ -704,6 +747,7 @@
 
     private async Task SubmitAsync()
     {
+        CloseCostConverter();
         _error = null; _submitting = true;
         await OnSubmittingChanged.InvokeAsync(true);
         try

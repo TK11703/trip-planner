@@ -133,7 +133,8 @@ public sealed record ParsedItemDraftDto(
     Guid? CreatedTripLegId = null,
     DraftRecognitionState TransportRecognitionState = DraftRecognitionState.Current,
     decimal? EstimatedCost = null,
-    string? LegKind = null);
+    string? LegKind = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>Request to update editable fields of a parsed item draft.</summary>
 public sealed record UpdateParsedItemDraftRequest(
@@ -154,7 +155,8 @@ public sealed record UpdateParsedItemDraftRequest(
     string? TransportationMode = null,
     decimal? TravelCost = null,
     decimal? EstimatedCost = null,
-    string? LegKind = null);
+    string? LegKind = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>
 /// What a confirmed draft became. Exactly one of <paramref name="TrackedItemId"/> and

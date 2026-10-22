@@ -10,6 +10,7 @@ RETURNING
     email AS Email,
     time_zone_id AS TimeZoneId,
     map_provider AS MapProvider,
+    default_currency_code AS DefaultCurrencyCode,
     item_type_colors::text AS ItemTypeColors,
     created_at_utc AS CreatedAtUtc,
     updated_at_utc AS UpdatedAtUtc,

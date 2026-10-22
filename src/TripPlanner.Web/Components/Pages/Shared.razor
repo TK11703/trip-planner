@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inherits ApiComponentBase
 @inject ITripApiClient TripApi
+@inject NavigationManager Nav
 @using TripPlanner.Web.Features.EntryPages
 
 <PageTitle>Shared trips</PageTitle>
@@ -66,7 +67,11 @@ else
     private TripListResponse _response = new(Array.Empty<TripSummary>(), 1, DefaultPageSize, 0);
     private int TotalPages => Math.Max(1, (int)Math.Ceiling(_response.TotalCount / (double)_response.PageSize));
 
-    protected override async Task OnParametersSetAsync() => await LoadPageAsync(Page);
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsLeavingPage(Nav, string.Empty)) return;
+        await LoadPageAsync(Page);
+    }
 
     private async Task LoadPageAsync(int page)
     {

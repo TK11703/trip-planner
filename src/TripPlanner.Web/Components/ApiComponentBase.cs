@@ -17,6 +17,33 @@ public abstract class ApiComponentBase : ComponentBase
     /// </summary>
     protected bool IsReauthenticating { get; private set; }
 
+    private string? _pageRouteKey;
+    private string? _pagePath;
+
+    /// <summary>
+    /// <c>true</c> when the circuit's location has already moved to another page while this one is still
+    /// mounted. The interactive circuit publishes the destination URL before the new page replaces this one,
+    /// so reacting to it would reload or reset this page right before it is swapped out.
+    /// </summary>
+    /// <param name="navigation">The navigation manager.</param>
+    /// <param name="routeKey">Identifies the route parameters; a changed key is a real parameter change, not a departure.</param>
+    protected bool IsLeavingPage(NavigationManager navigation, string routeKey)
+    {
+        ArgumentNullException.ThrowIfNull(navigation);
+
+        var path = new Uri(navigation.Uri).AbsolutePath;
+        var leaving = _pagePath is not null
+            && string.Equals(_pageRouteKey, routeKey, StringComparison.Ordinal)
+            && !string.Equals(_pagePath, path, StringComparison.OrdinalIgnoreCase);
+        if (!leaving)
+        {
+            _pageRouteKey = routeKey;
+            _pagePath = path;
+        }
+
+        return leaving;
+    }
+
     /// <summary>
     /// Runs an API call, routing a lost or stale access token back through Entra instead of
     /// showing the traveler a protocol error they cannot act on.

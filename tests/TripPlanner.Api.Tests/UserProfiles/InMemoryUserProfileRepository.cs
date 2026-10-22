@@ -1,4 +1,5 @@
 using TripPlanner.Contracts.Notifications;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Contracts.Profile;
 using TripPlanner.Database.UserProfiles;
 
@@ -62,6 +63,9 @@ internal sealed class InMemoryUserProfileRepository : IUserProfileRepository
             DisplayName = displayName,
             Email = Normalize(request.Email),
             TimeZoneId = request.TimeZoneId,
+            DefaultCurrencyCode = CurrencyCatalog.TryGet(request.DefaultCurrencyCode, out var currency)
+                ? currency!.Code
+                : request.DefaultCurrencyCode,
             MapProvider = MapProviders.Normalize(request.MapProvider),
             IsComplete = !string.IsNullOrWhiteSpace(displayName) && !string.IsNullOrWhiteSpace(request.Email),
             NotificationPreferences = MergePreferences(request.NotificationPreferences, nowUtc),

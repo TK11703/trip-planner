@@ -112,7 +112,9 @@ public sealed partial class DraftReRecognitionService
             ConfirmationCode: match.ConfirmationCode,
             StartLocal: match.StartLocal,
             StartTimeZoneId: match.StartTimeZoneId,
-            TransportRecognitionState: DraftRecognitionStates.Current);
+            TransportRecognitionState: DraftRecognitionStates.Current,
+            EstimatedCost: match.EstimatedCost,
+            EstimatedCostCurrencyCode: match.EstimatedCostCurrencyCode);
 
         return await _drafts.MergeRecognitionAsync(draftId, userId, merge, ct) ?? draft;
     }

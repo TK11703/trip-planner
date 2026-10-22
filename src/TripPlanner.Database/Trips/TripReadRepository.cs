@@ -154,11 +154,11 @@ public sealed class TripReadRepository : ITripReadRepository
         if (row is null) return null;
         // Legs and tracked items are loaded by the API endpoint via TripItemRepository; trip-only detail returns empty collections.
         return new TripDetail(row.TripId, row.Name, row.Description, row.StartDate, row.EndDate, row.CreatedAtUtc, row.UpdatedAtUtc,
-            Array.Empty<TripLegDto>(), Array.Empty<TrackedItemDto>());
+            Array.Empty<TripLegDto>(), Array.Empty<TrackedItemDto>(), CurrencyCode: row.CurrencyCode);
     }
 
     private sealed record TripSummaryRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset UpdatedAtUtc, int ItemCount);
     private sealed record TripSummaryPageRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset UpdatedAtUtc, int ItemCount, string AccessLevel, bool IsOwner, int TotalCount);
     private sealed record ScopedTripSummaryPageRow(Guid? TripId, string? Name, string? Description, DateOnly? StartDate, DateOnly? EndDate, DateTimeOffset? UpdatedAtUtc, int? ItemCount, string? AccessLevel, bool? IsOwner, int TotalCount);
-    private sealed record TripDetailRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
+    private sealed record TripDetailRow(Guid TripId, string Name, string? Description, DateOnly StartDate, DateOnly EndDate, string CurrencyCode, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
 }

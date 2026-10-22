@@ -146,6 +146,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (IsLeavingPage(Navigation, string.Empty)) return;
         _search = RequestedSearch ?? string.Empty;
         _dateFrom = RequestedDateFrom ?? string.Empty;
         _dateTo = RequestedDateTo ?? string.Empty;

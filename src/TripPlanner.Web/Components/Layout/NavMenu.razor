@@ -51,6 +51,7 @@
                         <li><a class="@LinkClass("/trips", RouteFamily.Trips)" href="/trips" aria-current="@AriaCurrent(RouteFamily.Trips)" aria-label="Trips" title="Trips"><ActionIcon Name="trip" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Trips</span></a></li>
                         <li><a class="@LinkClass("/shared", RouteFamily.Shared)" href="/shared" aria-current="@AriaCurrent(RouteFamily.Shared)" aria-label="Shared" title="Shared"><ActionIcon Name="share" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Shared</span></a></li>
                         <li><a class="@LinkClass("/favorites", RouteFamily.Favorites)" href="/favorites" aria-current="@AriaCurrent(RouteFamily.Favorites)" aria-label="Favorites" title="Favorites"><ActionIcon Name="favorite" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Favorites</span></a></li>
+                        <li><a class="@LinkClass("/currency-converter", RouteFamily.CurrencyConverter)" href="/currency-converter" aria-current="@AriaCurrent(RouteFamily.CurrencyConverter)" aria-label="Currency converter" title="Currency converter"><ActionIcon Name="refresh" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Currency converter</span></a></li>
                     </ul>
                 </div>
                 <div class="sidebar-group">
@@ -339,6 +340,7 @@
             RouteFamily.Profile => path.Equals("/profile", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Inbox => path.Equals("/inbox", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/inbox/", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Notifications => path.Equals("/notifications", StringComparison.OrdinalIgnoreCase),
+            RouteFamily.CurrencyConverter => path.Equals("/currency-converter", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Faq => path.Equals("/faq", StringComparison.OrdinalIgnoreCase),
             RouteFamily.About => path.Equals("/about", StringComparison.OrdinalIgnoreCase),
             _ => false
@@ -374,5 +376,5 @@
         }
     }
 
-    private enum RouteFamily { Home, Trips, Shared, Favorites, Profile, Inbox, Notifications, Faq, About }
+    private enum RouteFamily { Home, Trips, Shared, Favorites, Profile, Inbox, Notifications, CurrencyConverter, Faq, About }
 }

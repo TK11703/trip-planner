@@ -1,0 +1,229 @@
+metadata:
+  generated: "2026-10-21"
+  source_spec: "specs/034-currency-preferences-conversion/spec.md"
+  target_plan: "specs/034-currency-preferences-conversion/plan.md"
+
+summary:
+  total_requirements: 16
+  covered_requirements: 16
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Save searchable profile currency default"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2 and Phase-3"
+      phase_name: "Currency foundation and profile preference"
+      items:
+        - item_id: "2.1"
+          description: "Shared supported-currency catalog and contracts"
+        - item_id: "3.1"
+          description: "Persist and validate the profile preference"
+        - item_id: "3.2"
+          description: "Add the searchable profile selector"
+  - req_id: "REQ-002"
+    req_description: "Preselect and save trip currency"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2 and Phase-4"
+      phase_name: "Currency foundation and trip currency"
+      items:
+        - item_id: "2.1"
+          description: "Shared supported-currency catalog and contracts"
+        - item_id: "2.2"
+          description: "Add the minimal additive currency migration"
+        - item_id: "4.1"
+          description: "Persist trip currency and enforce the cost-change warning"
+        - item_id: "4.2"
+          description: "Integrate trip form and currency-aware displays"
+  - req_id: "REQ-003"
+    req_description: "Keep trip currency independent of profile and participant defaults"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2 through Phase-4"
+      phase_name: "Persistence, profile, and trip currency"
+      items:
+        - item_id: "2.2"
+          description: "Add the minimal additive currency migration"
+        - item_id: "3.1"
+          description: "Persist and validate the profile preference"
+        - item_id: "4.1"
+          description: "Persist trip currency and enforce the cost-change warning"
+        - item_id: "4.2"
+          description: "Integrate trip form and currency-aware displays"
+  - req_id: "REQ-004"
+    req_description: "Label monetary displays and printouts with trip currency"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Trip currency"
+      items:
+        - item_id: "4.2"
+          description: "Integrate trip form and currency-aware displays"
+  - req_id: "REQ-005"
+    req_description: "Warn before changing trip currency when costs exist without changing amounts"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Trip currency"
+      items:
+        - item_id: "4.1"
+          description: "Persist trip currency and enforce the cost-change warning"
+        - item_id: "4.2"
+          description: "Integrate trip form and currency-aware displays"
+  - req_id: "REQ-006"
+    req_description: "Convert amounts between supported currencies"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-2 and Phase-5"
+      phase_name: "Currency foundation and standalone converter"
+      items:
+        - item_id: "2.1"
+          description: "Shared supported-currency catalog and contracts"
+        - item_id: "5.1"
+          description: "Implement a non-persistent conversion API"
+        - item_id: "5.2"
+          description: "Add the standalone converter page"
+        - item_id: "5.3"
+          description: "Verify converter behavior without UI/E2E tests"
+  - req_id: "REQ-007"
+    req_description: "Show indicative rate date and fees notice and report provider failures"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Standalone converter"
+      items:
+        - item_id: "5.1"
+          description: "Implement a non-persistent conversion API"
+        - item_id: "5.2"
+          description: "Add the standalone converter page"
+        - item_id: "5.3"
+          description: "Verify converter behavior without UI/E2E tests"
+  - req_id: "REQ-008"
+    req_description: "Do not persist converter results"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Standalone converter"
+      items:
+        - item_id: "5.1"
+          description: "Implement a non-persistent conversion API"
+        - item_id: "5.2"
+          description: "Add the standalone converter page"
+        - item_id: "5.3"
+          description: "Verify converter behavior without UI/E2E tests"
+  - req_id: "REQ-009"
+    req_description: "Preserve authentication, permissions, and isolation"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2 through Phase-5"
+      phase_name: "Currency foundation and user stories"
+      items:
+        - item_id: "2.1"
+          description: "Shared supported-currency catalog and contracts"
+        - item_id: "3.1"
+          description: "Persist and validate the profile preference"
+        - item_id: "4.1"
+          description: "Persist trip currency and enforce the cost-change warning"
+        - item_id: "5.1"
+          description: "Implement a non-persistent conversion API"
+  - req_id: "REQ-010"
+    req_description: "Keep legacy currency-less profile and trip amounts as USD"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2 through Phase-4"
+      phase_name: "Currency foundation, profile, and trip currency"
+      items:
+        - item_id: "2.2"
+          description: "Add the minimal additive currency migration"
+        - item_id: "3.1"
+          description: "Persist and validate the profile preference"
+        - item_id: "4.1"
+          description: "Persist trip currency and enforce the cost-change warning"
+  - req_id: "REQ-011"
+    req_description: "Treat recognized amount and currency as untrusted Inbox suggestions"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-2 and Phase-6"
+      phase_name: "Persistence and Inbox review"
+      items:
+        - item_id: "2.2"
+          description: "Add the minimal additive currency migration"
+        - item_id: "6.1"
+          description: "Recognize and preserve a suggested item estimate"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+  - req_id: "REQ-012"
+    req_description: "Review/edit imported estimate and require explicit unknown currency selection"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-2 and Phase-6"
+      phase_name: "Persistence and Inbox review"
+      items:
+        - item_id: "2.2"
+          description: "Add the minimal additive currency migration"
+        - item_id: "6.1"
+          description: "Recognize and preserve a suggested item estimate"
+        - item_id: "6.2"
+          description: "Review the suggestion and apply converter results to draft state"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+  - req_id: "REQ-013"
+    req_description: "Use trip currency or profile default as Inbox review currency"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Inbox review"
+      items:
+        - item_id: "6.2"
+          description: "Review the suggestion and apply converter results to draft state"
+        - item_id: "6.3"
+          description: "Enforce reviewed currency at confirmation"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+  - req_id: "REQ-014"
+    req_description: "Explicitly apply standalone converter result to the unsaved draft"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-5 and Phase-6"
+      phase_name: "Converter and Inbox review"
+      items:
+        - item_id: "5.2"
+          description: "Add the standalone converter page"
+        - item_id: "6.2"
+          description: "Review the suggestion and apply converter results to draft state"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+  - req_id: "REQ-015"
+    req_description: "Confirm only a traveler-reviewed amount in trip currency"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Inbox review"
+      items:
+        - item_id: "6.3"
+          description: "Enforce reviewed currency at confirmation"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+  - req_id: "REQ-016"
+    req_description: "Do not write trip cost on canceled/discarded/failed Inbox draft"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Inbox review"
+      items:
+        - item_id: "6.3"
+          description: "Enforce reviewed currency at confirmation"
+        - item_id: "6.4"
+          description: "Verify imported item cost behavior"
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Automated UI/E2E validation is intentionally excluded by user request; manual UI acceptance remains."

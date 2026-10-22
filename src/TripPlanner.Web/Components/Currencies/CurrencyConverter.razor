@@ -1,0 +1,273 @@
+@using System.Globalization
+@using TripPlanner.Contracts.Currencies
+@using TripPlanner.Web.Features.Currencies
+@using TripPlanner.Web.Features.Trips
+@inject ICurrencyConversionApiClient ConversionApi
+@implements IDisposable
+
+<section id="@IdPrefix" class="@(Compact ? "border rounded mt-2" : "card entry-form-card")" aria-label="Currency converter">
+    <div class="@(Compact ? "p-2" : "card-body")">
+        @if (!Compact)
+        {
+            <p class="text-secondary">Convert an amount using an indicative reference rate. Results are temporary and are not saved.</p>
+        }
+        <div class="row @(Compact ? "g-2" : "g-3")">
+            <div class="col-12 col-md">
+                <div class="mb-3">
+                    <label class="form-label" for="@($"{IdPrefix}-source")">From currency</label>
+                    <CurrencySelect Id="@($"{IdPrefix}-source")" Value="@_sourceCurrencyCode"
+                                    ValueChanged="OnSourceCurrencyChanged"
+                                    ValueExpression="@(() => _sourceCurrencyCode)" />
+                </div>
+                <div>
+                    <label class="form-label" for="@($"{IdPrefix}-amount")">Amount</label>
+                    <input id="@($"{IdPrefix}-amount")" class="form-control" type="number" inputmode="decimal"
+                           min="0" max="@CurrencyConversionLimits.MaximumAmount" step="any" value="@_amountText"
+                           @oninput="OnAmountInput" aria-invalid="@(!_amountIsValid)"
+                           aria-describedby="@(_amountError is null ? null : $"{IdPrefix}-amount-error")" />
+                    @if (_amountError is not null)
+                    {
+                        <div id="@($"{IdPrefix}-amount-error")" class="text-danger small" role="alert">@_amountError</div>
+                    }
+                </div>
+            </div>
+            @if (!Compact)
+            {
+                <div class="col-12 col-md-auto d-flex align-items-center justify-content-center" aria-hidden="true">
+                    <ActionIcon Name="arrow-right" CssClass="fs-4 text-primary" />
+                </div>
+            }
+            <div class="col-12 col-md">
+                <div class="mb-3">
+                    <label class="form-label" for="@($"{IdPrefix}-target")">To currency</label>
+                    @if (Compact)
+                    {
+                        <input id="@($"{IdPrefix}-target")" class="form-control" type="text" readonly
+                               value="@_targetCurrencyCode" />
+                    }
+                    else
+                    {
+                        <CurrencySelect Id="@($"{IdPrefix}-target")" Value="@_targetCurrencyCode"
+                                        ValueChanged="OnTargetCurrencyChanged"
+                                        ValueExpression="@(() => _targetCurrencyCode)" />
+                    }
+                </div>
+                <div>
+                    <label class="form-label" for="@($"{IdPrefix}-converted-amount")">New amount</label>
+                    <input id="@($"{IdPrefix}-converted-amount")" class="form-control" type="text" readonly
+                           value="@(_result is { } result ? result.ConvertedAmount.ToDisplayAmount(result.TargetCurrencyCode) : string.Empty)"
+                           placeholder="Convert to see result" />
+                </div>
+            </div>
+        </div>
+
+        @if (Compact)
+        {
+            <p class="small text-secondary mt-2 mb-0">Converts into the trip currency. Apply updates this form only; save the form to keep the change.</p>
+        }
+        @if (_errorMessage is not null)
+        {
+            <div class="alert alert-warning mt-3 mb-0" role="alert">@_errorMessage</div>
+        }
+        @if (_result is not null)
+        {
+            <div class="alert alert-info mt-3 mb-0" role="status">
+                <p class="mb-1"><strong>@_result.SourceAmount.ToDisplayAmount(_result.SourceCurrencyCode)</strong>
+                    = <strong>@_result.ConvertedAmount.ToDisplayAmount(_result.TargetCurrencyCode)</strong></p>
+                @if (_result.RateDate is { } rateDate)
+                {
+                    <p class="small mb-1">Rate date: @rateDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</p>
+                }
+                <p class="small mb-2">@_result.Notice</p>
+                @if (OnApply.HasDelegate)
+                {
+                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="ApplyResultAsync">
+                        Apply converted amount
+                    </button>
+                }
+            </div>
+        }
+    </div>
+    <div class="@(Compact ? "border-top p-2" : "card-footer entry-form-footer")">
+        <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-primary @(Compact ? "btn-sm" : null)" disabled="@(!_amountIsValid || _isConverting)"
+                    @onclick="ConvertAsync">
+                @(_isConverting ? "Converting..." : "Convert")
+            </button>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter] public string IdPrefix { get; set; } = "currency-converter";
+    [Parameter] public decimal? InitialAmount { get; set; }
+    [Parameter] public string? InitialSourceCurrencyCode { get; set; }
+    [Parameter] public string? InitialTargetCurrencyCode { get; set; }
+    [Parameter] public EventCallback<CurrencyConversionResponse> OnApply { get; set; }
+    [Parameter] public bool Compact { get; set; }
+
+    private decimal _amount = 1m;
+    private string _amountText = "1";
+    private bool _amountIsValid = true;
+    private string? _amountError;
+    private string _sourceCurrencyCode = "USD";
+    private string _targetCurrencyCode = "EUR";
+    private CurrencyConversionResponse? _result;
+    private string? _errorMessage;
+    private bool _isConverting;
+    private bool _initialized;
+    private long _requestVersion;
+    private CancellationTokenSource? _requestCancellation;
+
+    protected override void OnParametersSet()
+    {
+        if (_initialized)
+        {
+            return;
+        }
+
+        if (InitialAmount is { } amount)
+        {
+            _amount = amount;
+            _amountText = amount.ToString(CultureInfo.InvariantCulture);
+            ValidateAmount();
+        }
+        if (!string.IsNullOrWhiteSpace(InitialSourceCurrencyCode))
+        {
+            _sourceCurrencyCode = InitialSourceCurrencyCode.Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(InitialTargetCurrencyCode))
+        {
+            _targetCurrencyCode = InitialTargetCurrencyCode.Trim();
+        }
+
+        _initialized = true;
+    }
+
+    private void OnAmountInput(ChangeEventArgs args)
+    {
+        _amountText = args.Value?.ToString() ?? string.Empty;
+        _amountIsValid = decimal.TryParse(
+                _amountText,
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out _amount)
+            && _amount >= 0m
+            && _amount <= CurrencyConversionLimits.MaximumAmount;
+        _amountError = _amountIsValid
+            ? null
+            : $"Enter an amount between 0 and {CurrencyConversionLimits.MaximumAmount}.";
+        InvalidateResult();
+    }
+
+    private void ValidateAmount()
+    {
+        _amountIsValid = _amount >= 0m && _amount <= CurrencyConversionLimits.MaximumAmount;
+        _amountError = _amountIsValid
+            ? null
+            : $"Enter an amount between 0 and {CurrencyConversionLimits.MaximumAmount}.";
+    }
+
+    private void OnSourceCurrencyChanged(string value)
+    {
+        _sourceCurrencyCode = value;
+        InvalidateResult();
+    }
+
+    private void OnTargetCurrencyChanged(string value)
+    {
+        _targetCurrencyCode = value;
+        InvalidateResult();
+    }
+
+    private async Task ConvertAsync()
+    {
+        if (!_amountIsValid)
+        {
+            return;
+        }
+
+        CancelPendingRequest();
+        var version = ++_requestVersion;
+        var cancellation = new CancellationTokenSource();
+        _requestCancellation = cancellation;
+        _isConverting = true;
+        _errorMessage = null;
+        _result = null;
+
+        try
+        {
+            var result = await ConversionApi.ConvertAsync(
+                new CurrencyConversionRequest(_amount, _sourceCurrencyCode, _targetCurrencyCode),
+                cancellation.Token);
+            if (version == _requestVersion)
+            {
+                if (Compact && !TripCostConversion.CanApply(result, _targetCurrencyCode))
+                {
+                    _errorMessage = "This result cannot be saved as a trip cost. It must match the trip currency and be between 0 and 9,999,999,999.99 with at most two decimal places.";
+                }
+                else
+                {
+                    _result = result;
+                }
+            }
+        }
+        catch (CurrencyConversionApiException ex)
+        {
+            if (version == _requestVersion)
+            {
+                _errorMessage = ex.Message;
+            }
+        }
+        catch (HttpRequestException) when (!cancellation.IsCancellationRequested)
+        {
+            if (version == _requestVersion)
+            {
+                _errorMessage = "Currency conversion could not reach the service. Check your connection and try again.";
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (OperationCanceledException) when (version == _requestVersion)
+        {
+            _errorMessage = "The conversion request timed out. Try again.";
+        }
+        finally
+        {
+            if (version == _requestVersion)
+            {
+                _isConverting = false;
+                _requestCancellation = null;
+                cancellation.Dispose();
+            }
+        }
+    }
+
+    private async Task ApplyResultAsync()
+    {
+        if (_result is { } result && OnApply.HasDelegate)
+        {
+            await OnApply.InvokeAsync(result);
+        }
+    }
+
+    private void InvalidateResult()
+    {
+        _requestVersion++;
+        _result = null;
+        _errorMessage = null;
+        _isConverting = false;
+        CancelPendingRequest();
+    }
+
+    private void CancelPendingRequest()
+    {
+        _requestCancellation?.Cancel();
+        _requestCancellation?.Dispose();
+        _requestCancellation = null;
+    }
+
+    public void Dispose() => CancelPendingRequest();
+}

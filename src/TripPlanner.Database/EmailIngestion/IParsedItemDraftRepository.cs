@@ -37,7 +37,8 @@ public sealed record ParsedItemDraftRecord(
     // (FR-046).
     IReadOnlyList<string>? TravelerEditedFields = null,
     decimal? EstimatedCost = null,
-    string? LegKind = null);
+    string? LegKind = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>The values <c>proposed_outcome</c> may take, matching the database check.</summary>
 public static class DraftOutcomes
@@ -77,7 +78,8 @@ public sealed record NewParsedItemDraft(
     decimal? TravelCost = null,
     string? TravelCostCurrency = null,
     decimal? EstimatedCost = null,
-    string? LegKind = null);
+    string? LegKind = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>
 /// What re-recognition proposes for a draft that predates transport recognition. Applied under
@@ -98,7 +100,9 @@ public sealed record DraftRecognitionMerge(
     string? StartTimeZoneId,
     // 'current' once recognition has answered, 'unavailable' when it could not (FR-047). Always
     // written, so a draft is re-examined at most once either way.
-    string TransportRecognitionState);
+    string TransportRecognitionState,
+    decimal? EstimatedCost = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>Fields the user can edit on a pending draft.</summary>
 public sealed record DraftUpdate(
@@ -119,7 +123,8 @@ public sealed record DraftUpdate(
     string? TransportationMode = null,
     decimal? TravelCost = null,
     decimal? EstimatedCost = null,
-    string? LegKind = null);
+    string? LegKind = null,
+    string? EstimatedCostCurrencyCode = null);
 
 /// <summary>
 /// A trip the caller can add items to, paired with one of its legs. The leg fields are null when

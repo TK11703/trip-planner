@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using TripPlanner.Api.Features.Timezones;
+using TripPlanner.Contracts.Currencies;
 using TripPlanner.Contracts.Errors;
 using TripPlanner.Contracts.Notifications;
 using TripPlanner.Contracts.Profile;
@@ -52,6 +53,11 @@ public sealed class UserProfileValidator
         if (!_timezones.IsValid(request.TimeZoneId))
         {
             return (false, ApiError.ValidationFailed("Select a valid timezone.", nameof(request.TimeZoneId)));
+        }
+
+        if (!CurrencyCatalog.TryGet(request.DefaultCurrencyCode, out _))
+        {
+            return (false, ApiError.ValidationFailed("Select a supported default currency.", nameof(request.DefaultCurrencyCode)));
         }
 
         if (request.PersonalizationPreferences?.ItemTypeColors is { } colors)

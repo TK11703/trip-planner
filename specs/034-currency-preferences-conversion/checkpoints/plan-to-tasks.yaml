@@ -1,0 +1,185 @@
+metadata:
+  generated: "2026-10-21"
+  source_plan: "specs/034-currency-preferences-conversion/plan.md"
+  target_tasks: "specs/034-currency-preferences-conversion/tasks.md"
+
+summary:
+  total_plan_items: 14
+  covered_plan_items: 14
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 22
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-2"
+    phase_name: "Foundational Currency Support"
+    items:
+      - item_id: "2.1"
+        description: "Shared supported-currency catalog and contracts"
+        tasks:
+          - task_id: "T001"
+            description: "Add currency catalog and validation tests"
+          - task_id: "T002"
+            description: "Add the shared currency catalog and converter contracts"
+      - item_id: "2.2"
+        description: "Add the minimal additive currency migration"
+        tasks:
+          - task_id: "T003"
+            description: "Add migration compatibility tests"
+          - task_id: "T004"
+            description: "Add the profile/trip/draft currency migration"
+          - task_id: "T005"
+            description: "Expose trip currency in read mappings and queries"
+  - phase_id: "Phase-3"
+    phase_name: "US1 - Save a Default Currency"
+    items:
+      - item_id: "3.1"
+        description: "Persist and validate the profile preference"
+        tasks:
+          - task_id: "T006"
+            description: "Add profile API and persistence tests"
+          - task_id: "T007"
+            description: "Add profile currency contracts, validation, API, and persistence"
+      - item_id: "3.2"
+        description: "Add the searchable profile selector"
+        tasks:
+          - task_id: "T008"
+            description: "Add the profile selector and integration"
+  - phase_id: "Phase-4"
+    phase_name: "US2 - Choose the Currency Tracked by a Trip"
+    items:
+      - item_id: "4.1"
+        description: "Persist trip currency and enforce the cost-change warning"
+        tasks:
+          - task_id: "T009"
+            description: "Add trip currency API and persistence tests"
+          - task_id: "T010"
+            description: "Add trip currency create/update and confirmation logic"
+      - item_id: "4.2"
+        description: "Integrate trip form and currency-aware displays"
+        tasks:
+          - task_id: "T011"
+            description: "Integrate trip currency selection and warning"
+          - task_id: "T012"
+            description: "Format existing monetary surfaces in trip currency"
+  - phase_id: "Phase-5"
+    phase_name: "US3 - Use a Basic Currency Converter"
+    items:
+      - item_id: "5.1"
+        description: "Implement a non-persistent conversion API"
+        tasks:
+          - task_id: "T014"
+            description: "Implement the stateless conversion endpoint/provider"
+      - item_id: "5.2"
+        description: "Add the standalone converter page"
+        tasks:
+          - task_id: "T015"
+            description: "Add standalone converter UI and navigation"
+      - item_id: "5.3"
+        description: "Verify converter behavior without UI/E2E tests"
+        tasks:
+          - task_id: "T013"
+            description: "Add deterministic conversion API tests"
+  - phase_id: "Phase-6"
+    phase_name: "US4 - Review an Interpreted Inbox Item Cost"
+    items:
+      - item_id: "6.1"
+        description: "Recognize and preserve a suggested item estimate"
+        tasks:
+          - task_id: "T016"
+            description: "Add recognizer/parser currency tests"
+          - task_id: "T017"
+            description: "Extend recognition and draft currency persistence"
+      - item_id: "6.2"
+        description: "Review the suggestion and apply converter results to draft state"
+        tasks:
+          - task_id: "T018"
+            description: "Integrate draft review and transient converter result apply"
+      - item_id: "6.3"
+        description: "Enforce reviewed currency at confirmation"
+        tasks:
+          - task_id: "T020"
+            description: "Validate currency and confirm the reviewed estimate"
+      - item_id: "6.4"
+        description: "Verify imported item cost behavior"
+        tasks:
+          - task_id: "T019"
+            description: "Add API tests for confirmation currency requirements"
+          - task_id: "T021"
+            description: "Add PostgreSQL persistence and no-write-on-failure tests"
+  - phase_id: "Phase-7"
+    phase_name: "Cross-Cutting Validation"
+    items:
+      - item_id: "7.1"
+        description: "Run targeted non-UI verification and prepare manual review"
+        tasks:
+          - task_id: "T022"
+            description: "Run Release build and focused API/Database tests"
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "2.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-006", "REQ-009"]
+    tasks: ["T001", "T002"]
+    full_trace: "REQ-001,REQ-002,REQ-006,REQ-009 -> 2.1 -> T001,T002"
+  - plan_item: "2.2"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-010", "REQ-011", "REQ-012"]
+    tasks: ["T003", "T004", "T005"]
+    full_trace: "REQ-002,REQ-003,REQ-010,REQ-011,REQ-012 -> 2.2 -> T003,T004,T005"
+  - plan_item: "3.1"
+    source_requirements: ["REQ-001", "REQ-003", "REQ-009", "REQ-010"]
+    tasks: ["T006", "T007"]
+    full_trace: "REQ-001,REQ-003,REQ-009,REQ-010 -> 3.1 -> T006,T007"
+  - plan_item: "3.2"
+    source_requirements: ["REQ-001"]
+    tasks: ["T008"]
+    full_trace: "REQ-001 -> 3.2 -> T008"
+  - plan_item: "4.1"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-005", "REQ-009", "REQ-010"]
+    tasks: ["T009", "T010"]
+    full_trace: "REQ-002,REQ-003,REQ-005,REQ-009,REQ-010 -> 4.1 -> T009,T010"
+  - plan_item: "4.2"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005"]
+    tasks: ["T011", "T012"]
+    full_trace: "REQ-002,REQ-003,REQ-004,REQ-005 -> 4.2 -> T011,T012"
+  - plan_item: "5.1"
+    source_requirements: ["REQ-006", "REQ-007", "REQ-008", "REQ-009"]
+    tasks: ["T014"]
+    full_trace: "REQ-006,REQ-007,REQ-008,REQ-009 -> 5.1 -> T014"
+  - plan_item: "5.2"
+    source_requirements: ["REQ-006", "REQ-007", "REQ-008", "REQ-014"]
+    tasks: ["T015"]
+    full_trace: "REQ-006,REQ-007,REQ-008,REQ-014 -> 5.2 -> T015"
+  - plan_item: "5.3"
+    source_requirements: ["REQ-006", "REQ-007", "REQ-008"]
+    tasks: ["T013"]
+    full_trace: "REQ-006,REQ-007,REQ-008 -> 5.3 -> T013"
+  - plan_item: "6.1"
+    source_requirements: ["REQ-011", "REQ-012"]
+    tasks: ["T016", "T017"]
+    full_trace: "REQ-011,REQ-012 -> 6.1 -> T016,T017"
+  - plan_item: "6.2"
+    source_requirements: ["REQ-012", "REQ-013", "REQ-014"]
+    tasks: ["T018"]
+    full_trace: "REQ-012,REQ-013,REQ-014 -> 6.2 -> T018"
+  - plan_item: "6.3"
+    source_requirements: ["REQ-013", "REQ-015", "REQ-016"]
+    tasks: ["T020"]
+    full_trace: "REQ-013,REQ-015,REQ-016 -> 6.3 -> T020"
+  - plan_item: "6.4"
+    source_requirements: ["REQ-011", "REQ-012", "REQ-013", "REQ-014", "REQ-015", "REQ-016"]
+    tasks: ["T019", "T021"]
+    full_trace: "REQ-011,REQ-012,REQ-013,REQ-014,REQ-015,REQ-016 -> 6.4 -> T019,T021"
+  - plan_item: "7.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009", "REQ-010", "REQ-011", "REQ-012", "REQ-013", "REQ-014", "REQ-015", "REQ-016"]
+    tasks: ["T022"]
+    full_trace: "All requirements -> 7.1 -> T022"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Automated UI/E2E tasks are intentionally excluded by user request."

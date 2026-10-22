@@ -96,11 +96,11 @@ else
                         <div class="ttl-leg-estimate small text-secondary">
                             @if (leg.CanContainItems)
                             {
-                                <span>Estimated total: @leg.EstimatedCostTotal.ToDisplayAmount()</span>
+                                <span>Cost: @leg.EstimatedCostTotal.ToDisplayAmount(_timeline.CurrencyCode)</span>
                             }
                             @if (leg.TravelCost is { } travelCost)
                             {
-                                <span data-testid="leg-travel-cost">Travel cost: @travelCost.ToDisplayAmount()</span>
+                                <span data-testid="leg-travel-cost">Travel cost: @travelCost.ToDisplayAmount(_timeline.CurrencyCode)</span>
                             }
                         </div>
                     </div>
