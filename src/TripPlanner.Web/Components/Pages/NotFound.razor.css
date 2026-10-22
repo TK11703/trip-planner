@@ -1,0 +1,14 @@
+.not-found-panel {
+    min-height: calc(100vh - var(--app-topbar-height, 4rem) - 40px - 2.5rem);
+    min-height: calc(100dvh - var(--app-topbar-height, 4rem) - 40px - 2.5rem);
+}
+
+.not-found-content {
+    width: 100%;
+    max-width: 28rem;
+}
+
+.not-found-illustration {
+    max-width: 100%;
+    height: auto;
+}
