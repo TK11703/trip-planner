@@ -1,0 +1,18 @@
+.error-panel {
+    min-height: calc(100vh - var(--app-topbar-height, 4rem) - 40px - 2.5rem);
+    min-height: calc(100dvh - var(--app-topbar-height, 4rem) - 40px - 2.5rem);
+}
+
+.error-content {
+    width: 100%;
+    max-width: 28rem;
+}
+
+.error-illustration {
+    max-width: 100%;
+    height: auto;
+}
+
+.error-request-id {
+    overflow-wrap: anywhere;
+}
