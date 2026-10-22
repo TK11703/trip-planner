@@ -21,7 +21,7 @@ public class CreateTripPageTests : BunitContext
         Assert.Contains("Start date", cut.Markup);
         Assert.Contains("End date", cut.Markup);
         Assert.Equal(
-            ["Name", "Start date", "End date", "Description"],
+            ["Name", "Start date", "End date", "Trip currency", "Description"],
             cut.FindAll(".card-body .form-label").Select(label => label.TextContent.Trim()));
     }
 

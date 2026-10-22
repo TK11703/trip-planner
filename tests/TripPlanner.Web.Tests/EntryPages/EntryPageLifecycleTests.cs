@@ -127,9 +127,9 @@ public sealed class EntryPageLifecycleTests : BunitContext
         Assert.Equal("Cancel without saving changes to this trip", cut.Find(".card-footer a").GetAttribute("title"));
         Assert.Equal(["Home", "Trips", trip.Name], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Equal(trip.Name, cut.Find("[aria-current='page']").TextContent);
-        var warning = cut.Find(".alert-warning");
+        var warning = cut.FindAll(".alert").First(alert => alert.TextContent.Contains("Changing trip dates", StringComparison.Ordinal));
         Assert.Contains("Changing trip dates can leave existing legs or items outside the trip range.", warning.TextContent);
-        Assert.Contains(cut.FindComponents<ActionIcon>(), icon => icon.Instance.Name == "warning");
+        Assert.Contains(cut.FindComponents<ActionIcon>(), icon => icon.Instance.Name == "calendar");
         Assert.NotNull(warning.QuerySelector("svg"));
         AssertBanner(cut, "trip", "Update your trip details and travel dates.");
     }
@@ -397,7 +397,8 @@ public sealed class EntryPageLifecycleTests : BunitContext
 
     private static void AssertFooter<TComponent>(IRenderedComponent<TComponent> cut) where TComponent : IComponent
     {
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
+        // Pages with a sidebar place the form card inside a two-column row.
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card, header.entry-page-heading + .entry-page-tools + .row > .col-lg-8 > .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.Empty(cut.FindAll(".card-body button[type='submit']"));
         var actions = cut.Find(".card-footer .entry-form-actions");
@@ -415,7 +416,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
 
     private static void AssertBanner<TComponent>(IRenderedComponent<TComponent> cut, string icon, string subtitle) where TComponent : class, IComponent
     {
-        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card"));
+        Assert.NotNull(cut.Find("header.entry-page-heading + .entry-page-tools + .entry-form-card, header.entry-page-heading + .entry-page-tools + .row > .col-lg-8 > .entry-form-card"));
         Assert.Empty(cut.FindAll(".entry-form-card > .card-header"));
         Assert.Equal(subtitle, cut.Find(".entry-page-subtitle").TextContent);
         Assert.Equal(icon, cut.FindComponent<EntryPageShell>().Instance.Icon);

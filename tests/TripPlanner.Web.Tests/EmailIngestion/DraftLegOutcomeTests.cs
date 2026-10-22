@@ -8,9 +8,11 @@ using TripPlanner.Web.Components.Pages.EmailIngestion;
 using TripPlanner.Web.Components.EmailIngestion;
 using TripPlanner.Web.Components.Shared;
 using TripPlanner.Web.Features.EmailIngestion;
+using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Features.Trips;
 using TripPlanner.Web.Tests.Infrastructure;
+using TripPlanner.Web.Tests.Profile;
 using Xunit;
 
 namespace TripPlanner.Web.Tests.EmailIngestion;
@@ -22,6 +24,9 @@ namespace TripPlanner.Web.Tests.EmailIngestion;
 /// </summary>
 public class DraftLegOutcomeTests : BunitContext
 {
+    public DraftLegOutcomeTests()
+        => Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+
     private static readonly Guid TripId = Guid.NewGuid();
 
     private static readonly DateTime DefaultEnd = new(2026, 8, 12, 17, 45, 0);
@@ -297,14 +302,14 @@ public class DraftLegOutcomeTests : BunitContext
     [InlineData("9999999999.99")]
     public async Task ItemEstimateFollowsConfirmationCodeAndRoundTripsThroughSave(string? amount)
     {
-        var (cut, ingestion) = RenderEditor(ItemDraft() with { EstimatedCost = 25.50m });
+        var (cut, ingestion) = RenderEditor(ItemDraft() with { EstimatedCost = 25.50m, EstimatedCostCurrencyCode = "USD" });
         Assert.Equal(25.50m, decimal.Parse(cut.Find("#draft-estimated-cost").GetAttribute("value")!, CultureInfo.InvariantCulture));
         var row = cut.Find("#draft-code").Closest(".row")!;
-        Assert.Equal(["draft-code", "draft-estimated-cost"],
+        Assert.Equal(["draft-code", "draft-estimated-cost", "draft-estimated-cost-currency"],
             row.QuerySelectorAll("input").Select(input => input.Id));
         Assert.Equal("0", cut.Find("#draft-estimated-cost").GetAttribute("min"));
         Assert.Equal("0.01", cut.Find("#draft-estimated-cost").GetAttribute("step"));
-        Assert.Contains("Optional estimate", row.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Optional. Leave blank if unknown.", row.TextContent, StringComparison.Ordinal);
         cut.Find("#draft-estimated-cost").Change(amount ?? "");
         cut.Find("form").Submit();
 

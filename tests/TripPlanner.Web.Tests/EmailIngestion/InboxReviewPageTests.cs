@@ -11,9 +11,11 @@ using TripPlanner.Web.Components.EmailIngestion;
 using TripPlanner.Web.Components.Shared;
 using TripPlanner.Web.Features.EmailIngestion;
 using TripPlanner.Web.Features.InboxHistory;
+using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Features.Trips;
 using TripPlanner.Web.Tests.Infrastructure;
+using TripPlanner.Web.Tests.Profile;
 using Xunit;
 
 namespace TripPlanner.Web.Tests.EmailIngestion;
@@ -24,6 +26,9 @@ namespace TripPlanner.Web.Tests.EmailIngestion;
 /// </summary>
 public class InboxReviewPageTests : BunitContext
 {
+    public InboxReviewPageTests()
+        => Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+
     private static ParsedItemDraftDto Draft(Guid? tripId = null, Guid? legId = null, DateTime? start = null, DraftPlacement? placement = null) =>
         new(Guid.NewGuid(), Guid.NewGuid(), tripId, legId, "flight", "Flight ABC123", "SEA",
             start, "America/Los_Angeles", null, null, "ABC123", null, 0.92,
