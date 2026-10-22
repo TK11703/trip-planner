@@ -103,7 +103,12 @@ public sealed class FavoriteDestinationImportTests : BunitContext
         Assert.Empty(options.QuerySelectorAll("a"));
         Assert.True(cut.Find("#favorite-import-finish").HasAttribute("disabled"));
 
-        cut.Find("[data-testid='favorite-import-map-2-1']").Click();
+        // The poll loop can re-render once more after the review appears, so re-find and retry the click.
+        cut.WaitForAssertion(() =>
+        {
+            cut.Find("[data-testid='favorite-import-map-2-1']").Click();
+            Assert.NotNull(cut.Find("[data-testid='favorite-place-map']"));
+        });
         var mapModal = cut.Find("[data-testid='favorite-place-map']");
         Assert.Contains("66 Mint St, San Francisco, CA 94103", mapModal.TextContent);
         Assert.Single(cut.FindAll(".tp-map-canvas"));
