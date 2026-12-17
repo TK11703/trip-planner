@@ -755,7 +755,8 @@ function Test-InfrastructurePreview {
             -Summary 'azd provision --preview did not complete successfully.' `
             -CorrectiveAction 'Resolve the template or parameter errors reported by the preview, then re-run readiness.' `
             -EvidenceReference 'azd provision --preview'
-        Write-Verbose $sanitized
+        # Already passed through Protect-DeploymentSecret; the CI log is the only place this is visible.
+        Write-Host "azd provision --preview output:`n$sanitized"
         return
     }
 
