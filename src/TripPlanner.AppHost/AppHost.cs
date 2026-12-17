@@ -16,7 +16,7 @@ var tripPlannerDb = postgres.AddDatabase("tripplanner");
 
 // Explicit launch profiles keep the HTTPS endpoints (api 7082, web 7203) primary
 // regardless of which profile the AppHost itself was started with.
-var api = builder.AddProject<Projects.TripPlanner_Api>("api", launchProfileName: "https")
+var api = builder.AddDotnetProject("api", "..\\TripPlanner.Api\\TripPlanner.Api.csproj")
     .WithReference(tripPlannerDb)
     .WaitFor(tripPlannerDb);
 
@@ -36,7 +36,7 @@ if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AZURE_TOKEN_CR
     api.WithEnvironment("AZURE_TOKEN_CREDENTIALS", "AzureCliCredential");
 }
 
-builder.AddProject<Projects.TripPlanner_Web>("web", launchProfileName: "https")
+builder.AddDotnetProject("web", "..\\TripPlanner.Web\\TripPlanner.Web.csproj")
     .WithReference(api)
     .WaitFor(api);
 

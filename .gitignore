@@ -78,3 +78,6 @@ packages/
 
 # Deployment evidence is regenerated per release and may reference live resources.
 artifacts/deployment-evidence/
+
+# Local NuGet feed configuration
+[Nn]u[Gg]et.[Cc]onfig
