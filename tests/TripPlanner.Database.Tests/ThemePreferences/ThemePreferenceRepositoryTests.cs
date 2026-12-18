@@ -16,10 +16,14 @@ namespace TripPlanner.Database.Tests.ThemePreferences;
 public class ThemePreferenceRepositoryTests
 {
     private readonly ThemePreferenceRepository _repository;
+    private readonly string _connectionString;
 
     public ThemePreferenceRepositoryTests(PostgresFixture fixture)
-        => _repository = new ThemePreferenceRepository(
+    {
+        _connectionString = fixture.ConnectionString;
+        _repository = new ThemePreferenceRepository(
             new StubConnectionFactory(fixture.ConnectionString), new SqlFileProvider());
+    }
 
     private static string NewTraveler() => $"traveler-{Guid.NewGuid():N}";
 
@@ -60,5 +64,46 @@ public class ThemePreferenceRepositoryTests
     public async Task Get_ReturnsNullForATravelerWhoNeverChose()
     {
         Assert.Null(await _repository.GetAsync(NewTraveler()));
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    [InlineData(ThemeMode.System)]
+    public async Task Upsert_RoundTripsEveryMode(ThemeMode mode)
+    {
+        var traveler = NewTraveler();
+
+        var saved = await _repository.UpsertAsync(traveler, mode, DateTimeOffset.UtcNow);
+
+        Assert.Equal(mode, saved.ThemeMode);
+        Assert.Equal(mode, (await _repository.GetAsync(traveler))!.ThemeMode);
+    }
+
+    [Fact]
+    public async Task Upsert_CanMoveFromAFixedModeBackToSystem()
+    {
+        var traveler = NewTraveler();
+        await _repository.UpsertAsync(traveler, ThemeMode.Dark, DateTimeOffset.UtcNow);
+
+        var back = await _repository.UpsertAsync(traveler, ThemeMode.System, DateTimeOffset.UtcNow.AddMinutes(1));
+
+        Assert.Equal(ThemeMode.System, back.ThemeMode);
+    }
+
+    [Fact]
+    public async Task TableRejectsAModeOutsideLightDarkAndSystem()
+    {
+        await using var connection = await new StubConnectionFactory(_connectionString).CreateOpenConnectionAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO theme_preferences (traveler_id, theme_mode) VALUES (@id, 'sepia')";
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "id";
+        parameter.Value = NewTraveler();
+        command.Parameters.Add(parameter);
+
+        var failure = await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => command.ExecuteNonQueryAsync());
+
+        Assert.Equal(Npgsql.PostgresErrorCodes.CheckViolation, failure.SqlState);
     }
 }
