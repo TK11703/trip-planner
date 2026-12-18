@@ -31,13 +31,13 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.DoesNotContain("href=\"/shared\"", cut.Markup);
         Assert.DoesNotContain("href=\"/favorites\"", cut.Markup);
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
-        Assert.NotNull(cut.Find(".app-topbar .sidebar-toggle"));
-        var signIn = cut.Find(".app-topbar a[href='MicrosoftIdentity/Account/SignIn']");
+        Assert.NotNull(cut.Find(".sidebar-shell .sidebar-toggle"));
+        var signIn = cut.Find(".sidebar-nav a[href='MicrosoftIdentity/Account/SignIn']");
         Assert.Equal("Sign in", signIn.TextContent);
-        Assert.NotNull(signIn.QuerySelector(".topbar-sign-in-content > svg[aria-hidden='true'] + span"));
-        Assert.Empty(cut.FindAll(".app-topbar a[href='/notifications']"));
+        Assert.NotNull(signIn.QuerySelector("svg[aria-hidden='true']"));
+        Assert.Empty(cut.FindAll("a[href='/notifications']"));
         Assert.Empty(cut.FindAll(".sidebar-profile"));
-        Assert.Single(cut.FindAll(".app-topbar .theme-selector[role='radiogroup']"));
+        Assert.Empty(cut.FindAll(".theme-selector"));
         Assert.Empty(cut.FindAll("input[type='search']"));
         Assert.Empty(cut.FindAll(".topbar-search"));
 
@@ -66,9 +66,7 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Contains("href=\"/inbox/drafts\"", cut.Markup);
         Assert.Contains("href=\"/notifications\"", cut.Markup);
         Assert.Contains("href=\"MicrosoftIdentity/Account/SignOut\"", cut.Markup);
-        Assert.Contains("aria-label=\"Theme preference\"", cut.Markup);
-        Assert.Single(cut.FindAll("[aria-label='Theme preference']"));
-        Assert.Empty(cut.FindAll(".sidebar-shell .theme-selector"));
+        Assert.Empty(cut.FindAll("[aria-label='Theme preference']"));
         Assert.Single(cut.FindAll(".sidebar-nav a[href='/inbox/drafts']"));
         Assert.Equal(["Explore", "Help", "Account"],
             cut.FindAll(".sidebar-group-title").Select(heading => heading.TextContent));
@@ -85,27 +83,21 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Null(cut.Find("a[href='/trips']").GetAttribute("aria-current"));
         Assert.False(string.IsNullOrWhiteSpace(cut.Find(".account-name").TextContent));
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
-        var toolbar = cut.Find("header.app-topbar");
-        var newTrip = toolbar.QuerySelector("a.topbar-new-trip")!;
-        Assert.Equal(string.Empty, newTrip.TextContent.Trim());
-        Assert.Equal("Create a new trip", newTrip.GetAttribute("title"));
-        Assert.Equal("New Trip", newTrip.GetAttribute("aria-label"));
-        Assert.NotNull(newTrip.QuerySelector("svg[aria-hidden='true']"));
-        Assert.NotNull(toolbar.QuerySelector("a[href='/inbox/drafts'] svg"));
-        Assert.Equal(3, toolbar.QuerySelectorAll(".theme-selector[role='radiogroup'] label svg").Length);
+        Assert.Empty(cut.FindAll("header"));
+        Assert.Empty(cut.FindAll(".topbar-new-trip, .topbar-icon-button, .topbar-sign-in"));
         Assert.Equal("Notifications, 99+ total",
-            toolbar.QuerySelector("a[href='/notifications']")?.GetAttribute("aria-label"));
-        Assert.NotNull(toolbar.QuerySelector("a[href='MicrosoftIdentity/Account/SignOut']"));
+            cut.Find(".sidebar-nav a[href='/notifications']").GetAttribute("aria-label"));
+        Assert.NotNull(cut.Find(".sidebar-nav a[href='MicrosoftIdentity/Account/SignOut']"));
         Assert.Equal(1, notifications.RequestCount);
     }
 
     [Fact]
-    public async Task CompactSidebarKeepsNamedIconLinksAndOneThemeSelector()
+    public async Task CompactSidebarKeepsNamedIconLinksAndTheExpandButton()
     {
         ConfigureSignedInNavigation(new RecordingNotifications(0));
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
 
-        await cut.Find(".app-topbar .sidebar-toggle").ClickAsync();
+        await cut.Find(".sidebar-shell .sidebar-toggle").ClickAsync();
 
         Assert.Contains("sidebar-collapsed", cut.Find(".sidebar-shell").ClassList);
         Assert.All(cut.FindAll(".sidebar-nav a"), link =>
@@ -114,8 +106,7 @@ public sealed class SidebarInventoryTests : BunitContext
             Assert.False(string.IsNullOrWhiteSpace(link.GetAttribute("title")));
             Assert.NotNull(link.QuerySelector("svg[aria-hidden='true']"));
         });
-        Assert.Single(cut.FindAll("[aria-label='Theme preference']"));
-        Assert.NotNull(cut.Find(".app-topbar .theme-selector input[type='radio'][value='light'][checked]"));
+        Assert.Equal("Expand navigation", cut.Find(".sidebar-toggle").GetAttribute("aria-label"));
         Assert.NotNull(cut.Find(".sidebar-profile-settings[aria-label='Profile settings'] svg"));
         Assert.Null(cut.Find(".sidebar-brand .brand-mark").QuerySelector(".brand-mark-icon + span"));
     }
@@ -134,11 +125,8 @@ public sealed class SidebarInventoryTests : BunitContext
             Assert.Equal(destination == "/profile" ? "/profile" : "/inbox/drafts", current.GetAttribute("href"));
             Assert.Contains("active", current.ClassList);
             Assert.NotNull(current.Closest(".sidebar-nav"));
-            var inboxShortcut = cut.Find(".app-topbar a[href='/inbox/drafts']");
             var settingsCog = cut.Find(".sidebar-profile-settings");
-            Assert.DoesNotContain("active", inboxShortcut.ClassList);
             Assert.DoesNotContain("active", settingsCog.ClassList);
-            Assert.Null(inboxShortcut.GetAttribute("aria-current"));
             Assert.Null(settingsCog.GetAttribute("aria-current"));
         }
     }

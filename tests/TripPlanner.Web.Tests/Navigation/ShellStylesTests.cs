@@ -44,7 +44,7 @@ public class ShellStylesTests
     [Fact]
     public void PageHeading_IsReadableSentenceCaseAndGrowsWithItsContent()
     {
-        Assert.Contains("min-height: 3rem;", Heading);
+        Assert.Contains("min-height: var(--app-header-height, 4rem);", Heading);
         Assert.Contains("font-size: var(--tp-text-lg);", Heading);
         Assert.DoesNotMatch(@"(?<!min-)height:\s*40px", Heading);
         Assert.DoesNotMatch(@"h1\s*\{[^}]*text-transform:\s*uppercase", Heading);

@@ -16,9 +16,9 @@
                checked="@(ThemeState.CurrentMode == option.Mode)"
                disabled="@(!_initialized || _saving)"
                @onchange="() => SelectAsync(option.Mode)" />
-        <label class="btn btn-sm btn-outline-secondary theme-option" for="@id" title="@option.Description">
+        <label class="btn btn-outline-secondary theme-option" for="@id" title="@option.Description">
             <ActionIcon Name="@option.Icon" />
-            <span class="visually-hidden">@option.Label</span>
+            <span class="theme-option-label">@option.Label</span>
         </label>
     }
 </div>
@@ -29,9 +29,9 @@
 
     private static readonly ThemeOption[] Options =
     [
+        new(WebThemeMode.System, ThemeModeNames.System, "System", "System theme (follows your device setting)", "system"),
         new(WebThemeMode.Light, ThemeModeNames.Light, "Light", "Light theme", "sun"),
-        new(WebThemeMode.Dark, ThemeModeNames.Dark, "Dark", "Dark theme", "moon"),
-        new(WebThemeMode.System, ThemeModeNames.System, "System", "System theme (follows your device setting)", "system")
+        new(WebThemeMode.Dark, ThemeModeNames.Dark, "Dark", "Dark theme", "moon")
     ];
 
     private string? _message;

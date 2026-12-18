@@ -6,12 +6,19 @@ using TripPlanner.Contracts.Profile;
 using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Tests.Auth;
+using TripPlanner.Web.Tests.Navigation;
 using ProfilePage = TripPlanner.Web.Components.Pages.Profile;
 
 namespace TripPlanner.Web.Tests.Profile;
 
 public class ProfileNotificationPreferenceTests : BunitContext
 {
+    public ProfileNotificationPreferenceTests()
+    {
+        this.AddThemeServices();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     [Fact]
     public void ProfilePage_RendersSavedNotificationPreferences()
     {

@@ -68,7 +68,7 @@ public sealed class ShellAccessibilityTests(BrowserFixture browsers)
             await ApplyThemeAsync(page, theme);
             await page.Keyboard.PressAsync("Tab"); // establishes keyboard modality so :focus-visible applies
 
-            foreach (var selector in new[] { ".sidebar-toggle", ".sidebar-nav a.sidebar-link", ".app-topbar .topbar-sign-in", ".app-topbar .theme-option" })
+            foreach (var selector in new[] { ".sidebar-toggle", ".sidebar-nav a.sidebar-link" })
             {
                 await page.Locator(selector).First.FocusAsync();
                 var ratio = await page.EvaluateAsync<double>("""
@@ -114,7 +114,7 @@ public sealed class ShellAccessibilityTests(BrowserFixture browsers)
             Task<string> Bg(string selector) => page.Locator(selector).First.EvaluateAsync<string>("el => getComputedStyle(el).backgroundColor");
 
             Assert.Equal(await Token("--tp-nav-bg"), await Bg(".sidebar-shell"));
-            Assert.Equal(await Token("--tp-surface-raised"), await Bg(".app-topbar"));
+            Assert.Equal(await Token("--tp-surface-raised"), await Bg(".sidebar-brand"));
             Assert.Equal(await Token("--tp-nav-active-bg"), await Bg(".sidebar-link.active"));
             Assert.Equal(await Token("--tp-page"), await page.EvaluateAsync<string>("() => getComputedStyle(document.body).backgroundColor"));
             Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.body).backgroundImage"));
@@ -143,7 +143,7 @@ public sealed class ShellAccessibilityTests(BrowserFixture browsers)
                     await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"),
                     $"{path} overflowed horizontally at {width}px in {theme}.");
 
-                foreach (var selector in new[] { ".sidebar-toggle", ".app-topbar .theme-option", ".app-topbar .topbar-sign-in" })
+                foreach (var selector in new[] { ".sidebar-toggle" })
                 {
                     var box = await page.Locator(selector).First.BoundingBoxAsync();
                     Assert.NotNull(box);

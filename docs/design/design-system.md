@@ -16,7 +16,7 @@ How the Trip Planner UI is themed and how the rules are enforced. The palette va
 Two palettes, Atlas Day and Atlas Night. The saved mode is `light`, `dark`, or `system`:
 
 - `data-theme-mode` on `<html>` holds the chosen mode and sets `color-scheme`; `data-bs-theme` holds the resolved mode for Bootstrap.
-- The `tp-theme` cookie stores the choice on the device; signed-in users also save it to their account (`PUT /api/theme-preference`).
+- The `tp-theme` cookie stores the choice on the device. Signed-in users choose System, Light or Dark under Profile Settings > Personalization > Appearance; the choice saves to the account immediately (`PUT /api/theme-preference`) and a layout-level `ThemeSync` carries it to every device. System is the default, and visitors follow their device.
 - `wwwroot/js/themeMode.js` applies the theme, follows the device in `system` mode, and syncs open tabs.
 
 ## Stylesheet order
@@ -54,7 +54,7 @@ dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"
 
 These cover raw colors, contrast, palette document sync, the Bootstrap bridge, `!important`, retired aliases, and the radius and shadow scales.
 
-Browser checks (axe scans in both themes at 1280px and 360px, reduced motion, forced colors, 320px reflow, target size, keyboard theme change):
+Browser checks (axe scans in both themes at 1280px and 360px, reduced motion, forced colors, 320px reflow, target size, keyboard navigation toggle):
 
 ```powershell
 # one-time

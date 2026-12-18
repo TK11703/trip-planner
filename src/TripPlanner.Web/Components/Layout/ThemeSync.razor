@@ -1,0 +1,20 @@
+@inject AccountThemeInitializer AccountThemeInitializer
+@using Microsoft.JSInterop
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // The layout renders as static SSR, so an interactive island has to carry the account's saved
+        // theme onto this device (and the applied theme into state) on every page load.
+        try
+        {
+            await AccountThemeInitializer.InitializeAsync();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The server-rendered theme is already on the page; a closed circuit must not surface as an error.
+        }
+    }
+}

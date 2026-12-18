@@ -44,12 +44,12 @@ public class ThemeSelectorTests : BunitContext
         var group = cut.Find("[role='radiogroup']");
         Assert.Equal("Theme preference", group.GetAttribute("aria-label"));
         var radios = cut.FindAll("input[type='radio'][name='theme-mode']");
-        Assert.Equal(["light", "dark", "system"], radios.Select(r => r.GetAttribute("value")));
+        Assert.Equal(["system", "light", "dark"], radios.Select(r => r.GetAttribute("value")));
         Assert.Equal([expectedChecked], radios.Where(r => r.HasAttribute("checked")).Select(r => r.GetAttribute("value")));
         foreach (var radio in radios)
         {
             var label = cut.Find($"label[for='{radio.Id}']");
-            Assert.False(string.IsNullOrWhiteSpace(label.QuerySelector(".visually-hidden")!.TextContent));
+            Assert.False(string.IsNullOrWhiteSpace(label.QuerySelector(".theme-option-label")!.TextContent));
             Assert.NotNull(label.QuerySelector("svg[aria-hidden='true']"));
         }
         Assert.Contains("follows your device", cut.Find("label[for='theme-mode-system']").GetAttribute("title"));

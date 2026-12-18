@@ -15,8 +15,8 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
 
         await page.GotoAsync(E2EEnvironment.Url("/"));
         await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        await Assertions.Expect(page.Locator(".topbar-search, .app-topbar input[type='search']")).ToHaveCountAsync(0);
-        await Assertions.Expect(page.Locator(".app-topbar .theme-selector")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".topbar-search, .app-topbar")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".theme-selector")).ToHaveCountAsync(0);
         var documentId = await page.EvaluateAsync<string>(
             "() => window.sidebarNavigationTestDocument = crypto.randomUUID()");
 
@@ -64,7 +64,7 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             await dialog.WaitForAsync();
             Assert.Equal(mainWidth, await page.Locator(".app-main").EvaluateAsync<double>("element => element.getBoundingClientRect().width"));
             Assert.True(await page.Locator(".app-main").EvaluateAsync<bool>("element => element.inert"));
-            Assert.True(await page.Locator(".app-topbar").EvaluateAsync<bool>("element => element.inert"));
+            Assert.True(await page.Locator(".sidebar-toggle").EvaluateAsync<bool>("element => element.inert"));
             Assert.True(await page.Locator("#sidebar-content").EvaluateAsync<bool>("element => getComputedStyle(element).overflowY == 'auto'"));
             Assert.True(await page.Locator("#sidebar-content").EvaluateAsync<bool>("element => element.getBoundingClientRect().height <= window.innerHeight"));
             await page.Locator("#sidebar-content a[href='/about']").FocusAsync();
@@ -140,7 +140,7 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             "() => document.activeElement?.getAttribute('aria-label') === 'Open navigation'");
         Assert.Equal("Open navigation",
             await page.EvaluateAsync<string>("() => document.activeElement.getAttribute('aria-label')"));
-        Assert.False(await page.Locator(".app-topbar").EvaluateAsync<bool>("element => element.inert"));
+        Assert.False(await page.Locator(".sidebar-toggle").EvaluateAsync<bool>("element => element.inert"));
     }
 
     [AppUnderTestFact]
@@ -164,8 +164,6 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             Assert.Equal(expandedSidebarWidth - compactSidebarWidth, collapsedWidth - expandedWidth, 1);
             await Assertions.Expect(page.Locator(".sidebar-nav a[href='/about']")).ToBeVisibleAsync();
             await Assertions.Expect(page.Locator(".sidebar-nav a[href='/about'] .sidebar-link-label")).ToBeHiddenAsync();
-            Assert.Equal(compactSidebarWidth,
-                await page.Locator(".app-topbar").EvaluateAsync<double>("element => element.getBoundingClientRect().left"), 1);
             await page.Locator(".sidebar-nav a[href='/about']").ClickAsync();
             await page.WaitForURLAsync(E2EEnvironment.Url("/about"));
             await Assertions.Expect(page.Locator(".sidebar-link.active")).ToHaveAttributeAsync("href", "/about");
@@ -188,17 +186,12 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
     }
 
     [AppUnderTestFact]
-    public async Task TopbarStaysFixedAndMobileContentUsesTheFullWidthInBothThemes()
+    public async Task MobileContentUsesTheFullWidthAndKeepsTheNavigationButtonInBothThemes()
     {
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("short-desktop", 1200, 360));
         await using var _ = context;
         await page.GotoAsync(E2EEnvironment.Url("/faq"));
         await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        await page.EvaluateAsync("() => window.scrollTo(0, document.body.scrollHeight)");
-
-        Assert.True(await page.EvaluateAsync<double>("() => window.scrollY") > 0);
-        Assert.Equal(0, await page.Locator(".app-topbar").EvaluateAsync<double>("element => element.getBoundingClientRect().top"));
-        Assert.Equal("fixed", await page.Locator(".app-topbar").EvaluateAsync<string>("element => getComputedStyle(element).position"));
 
         await page.SetViewportSizeAsync(360, 800);
         foreach (var theme in new[] { "light", "dark" })
@@ -206,10 +199,8 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
             await page.WaitForFunctionAsync("() => document.documentElement.scrollWidth <= window.innerWidth");
             Assert.Equal(360, await page.Locator(".app-main").EvaluateAsync<double>("element => element.getBoundingClientRect().width"));
-            await Assertions.Expect(page.Locator(".app-topbar .sidebar-toggle")).ToBeVisibleAsync();
-            await Assertions.Expect(page.Locator(".topbar-search, .app-topbar input[type='search']")).ToHaveCountAsync(0);
-            await Assertions.Expect(page.Locator(".app-topbar .theme-selector")).ToBeVisibleAsync();
-            await Assertions.Expect(page.Locator(".app-topbar a[href='MicrosoftIdentity/Account/SignIn']")).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(".sidebar-toggle")).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(".app-topbar")).ToHaveCountAsync(0);
         }
 
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });

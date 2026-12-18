@@ -11,6 +11,17 @@
 @inject IServiceProvider Services
 
 <aside @ref="_root" class="@RootClass" aria-label="Application navigation">
+    <button @ref="_opener"
+            class="sidebar-toggle"
+            type="button"
+            aria-label="@ToggleLabel"
+            title="@ToggleLabel"
+            aria-controls="sidebar-content"
+            aria-expanded="@(IsNavigationOpen ? "true" : "false")"
+            inert="@(_isNarrow && _drawerOpen ? string.Empty : null)"
+            @onclick="ToggleNavigation">
+        <ActionIcon Name="menu" />
+    </button>
     <div id="sidebar-content" @ref="_content" class="sidebar-content"
          role="@(_isNarrow && _drawerOpen ? "dialog" : null)"
          aria-modal="@(_isNarrow && _drawerOpen ? "true" : null)"
@@ -111,45 +122,7 @@
     }
 </aside>
 
-<header class="app-topbar" aria-label="Application toolbar" inert="@(_isNarrow && _drawerOpen ? string.Empty : null)">
-    <div class="topbar-start">
-        <button @ref="_opener"
-                class="sidebar-toggle"
-                type="button"
-                aria-label="@ToggleLabel"
-                title="@ToggleLabel"
-                aria-controls="sidebar-content"
-                aria-expanded="@(IsNavigationOpen ? "true" : "false")"
-                @onclick="ToggleNavigation">
-            <ActionIcon Name="menu" />
-        </button>
-    </div>
-    <nav class="topbar-actions" aria-label="Quick actions">
-        <AuthorizeView>
-            <Authorized>
-                <a class="topbar-new-trip" href="@EntryPageUrls.TripCreate("/trips")" aria-label="New Trip" title="Create a new trip">
-                    <ActionIcon Name="add" />
-                </a>
-                <a class="topbar-icon-button topbar-secondary" href="/inbox/drafts" aria-label="Inbox" title="Open inbox drafts">
-                    <ActionIcon Name="inbox" />
-                </a>
-                <a class="topbar-icon-button" href="/notifications" aria-label="@NotificationLabel" title="Notifications">
-                    <ActionIcon Name="notification" />
-                    @if (_unreadCount > 0)
-                    {
-                        <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
-                    }
-                </a>
-                <ThemeSelector />
-                <a class="topbar-icon-button topbar-secondary" href="MicrosoftIdentity/Account/SignOut" aria-label="Sign out" title="Sign out"><ActionIcon Name="sign-out" /></a>
-            </Authorized>
-            <NotAuthorized>
-                <ThemeSelector />
-                <a class="topbar-sign-in" href="MicrosoftIdentity/Account/SignIn"><span class="topbar-sign-in-content"><ActionIcon Name="sign-in" /><span>Sign in</span></span></a>
-            </NotAuthorized>
-        </AuthorizeView>
-    </nav>
-</header>
+<ThemeSync />
 
 @code {
     private ElementReference _root;
