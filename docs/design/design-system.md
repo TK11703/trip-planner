@@ -1,0 +1,71 @@
+# Design system
+
+How the Trip Planner UI is themed and how the rules are enforced. The palette values live in one place: [`specs/035-design-tokens-theme-engine/contracts/color-palettes.md`](../../specs/035-design-tokens-theme-engine/contracts/color-palettes.md). The token contract is [`design-tokens.md`](../../specs/035-design-tokens-theme-engine/contracts/design-tokens.md) in the same folder.
+
+## Tokens
+
+`src/TripPlanner.Web/wwwroot/css/tokens.css` is the only file that may contain raw colors. Each color role is declared once as `light-dark(day, night)`:
+
+- Roles: `--tp-page`, `--tp-surface*`, `--tp-text`, `--tp-muted`, `--tp-border*`, `--tp-primary*`, `--tp-secondary*`, `--tp-accent*`, and the semantic `--tp-success|warning|danger|info` with `-soft` and `on-*` companions.
+- Item colors: `--tp-item-<name>` and the tinted `--tp-item-<name>-chip` for the 16 colors.
+- Scales: `--tp-radius-sm|md|lg|pill`, `--tp-space-1..8`, `--tp-shadow-1`, `--tp-shadow-overlay`, `--tp-duration-*`, `--tp-target-min`, `--tp-z-*`, `--tp-text-*`, `--tp-weight-*`.
+- `--tp-*-rgb` companions under `[data-bs-theme]` must equal the hex roles; a test enforces it.
+
+## Palettes and modes
+
+Two palettes, Atlas Day and Atlas Night. The saved mode is `light`, `dark`, or `system`:
+
+- `data-theme-mode` on `<html>` holds the chosen mode and sets `color-scheme`; `data-bs-theme` holds the resolved mode for Bootstrap.
+- The `tp-theme` cookie stores the choice on the device; signed-in users also save it to their account (`PUT /api/theme-preference`).
+- `wwwroot/js/themeMode.js` applies the theme, follows the device in `system` mode, and syncs open tabs.
+
+## Stylesheet order
+
+`bootstrap.min.css`, `leaflet.css`, `tokens.css`, `bootstrap-bridge.css`, `base.css`, `components.css`, `trip-surfaces.css`, `app.css`, then the scoped bundle. A test pins the order.
+
+## Bootstrap rules
+
+- Vendored Bootstrap is never edited. `bootstrap-bridge.css` maps tokens to `--bs-*` and component variables.
+- Prefer Bootstrap utilities and components. Use `components.css` only where Bootstrap exposes no variable.
+- Badges use `tp-badge-*` instead of `text-bg-*`.
+- `!important` is allowed only to beat a vendor `!important`, with a reason comment on the same line.
+
+## Component rules
+
+- Radii come from `--tp-radius-*`; elevation from `--tp-shadow-1` and `--tp-shadow-overlay`. Rings and dividers without blur are fine.
+- State is never color alone: validation messages carry an icon, outside-leg timeline items carry an icon and hidden text.
+- Interactive targets are at least 44px for primary touch controls and 24px otherwise.
+- Motion uses `--tp-duration-*` and only inside `prefers-reduced-motion: no-preference`.
+- Legacy aliases (`--tp-brand*`, `--tp-error`, `--tp-selected`, `--tp-secondary-strong`, `--tp-supporting`, `--tp-sky`) are removed and must not return.
+
+## Re-tuning a palette
+
+1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).
+2. Update `color-palettes.md` with the new hex and contrast ratio.
+3. Run `dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"`. The contrast, document-sync, and bridge tests name any pair that now fails.
+
+## Verification
+
+Static checks (also run on every pull request by `.github/workflows/ui-quality.yml`):
+
+```powershell
+dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"
+```
+
+These cover raw colors, contrast, palette document sync, the Bootstrap bridge, `!important`, retired aliases, and the radius and shadow scales.
+
+Browser checks (axe scans in both themes at 1280px and 360px, reduced motion, forced colors, 320px reflow, target size, keyboard theme change):
+
+```powershell
+# one-time
+pwsh tests/TripPlanner.E2E.Tests/bin/Debug/net10.0/playwright.ps1 install chromium
+# with the app running (Aspire AppHost or the Web project)
+$env:TRIPPLANNER_E2E_BASEURL = "https://localhost:7203"
+dotnet test tests/TripPlanner.E2E.Tests --filter "FullyQualifiedName~AccessibilityScanTests|FullyQualifiedName~ConditionEmulationTests"
+```
+
+Without `TRIPPLANNER_E2E_BASEURL` these tests report as skipped. They are not run in CI yet, so a green pull request does not prove the browser checks pass.
+
+Signed-in screens (Trips, New trip, Profile, Notifications, Favorites) are listed in `KeyScreens` but not scanned, because the suite has no authenticated test account.
+
+Accessibility exceptions live in `tests/TripPlanner.E2E.Tests/Infrastructure/AccessibilityExclusions.cs`, each with a reason; today only Leaflet-owned DOM is excluded.

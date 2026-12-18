@@ -59,7 +59,6 @@
     --tp-hover: light-dark(
         color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised)),
         color-mix(in srgb, var(--tp-primary) 10%, var(--tp-surface-raised)));
-    --tp-selected: var(--tp-primary-soft);
     --tp-scrim: light-dark(#0B111799, #000000B8);
     --tp-disabled-text: color-mix(in srgb, var(--tp-text) 45%, var(--tp-surface-raised));
     --tp-shadow-1: 0 1px 2px light-dark(#14212A14, #00000066), 0 2px 8px light-dark(#14212A0F, #00000000);
@@ -184,16 +183,6 @@
     --tp-z-topbar: 990;
     --tp-z-sidebar: 1000;
     --tp-z-drawer: 1200;
-
-    /* Legacy aliases (removed in 039 once unused) */
-    --tp-brand: var(--tp-primary);
-    --tp-brand-strong: var(--tp-primary-hover);
-    --tp-brand-soft: var(--tp-primary-soft);
-    --tp-brand-contrast: var(--tp-on-primary);
-    --tp-secondary-strong: var(--tp-secondary);
-    --tp-supporting: var(--tp-accent);
-    --tp-sky: var(--tp-info);
-    --tp-error: var(--tp-danger);
 }
 
 [data-theme-mode="light"] {

@@ -163,8 +163,8 @@
     .trip-updates-card *,
     .trip-updates-card *::before,
     .trip-updates-card *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
+        scroll-behavior: auto !important; /* beats any component transition or scroll rule under reduced motion */
+        animation-duration: .01ms !important; /* beats any component transition or scroll rule under reduced motion */
+        transition-duration: .01ms !important; /* beats any component transition or scroll rule under reduced motion */
     }
 }

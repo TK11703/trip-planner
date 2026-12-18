@@ -54,6 +54,7 @@
 - Use module-based Blazor interop and dispose modules and event handlers.
 - Do not manipulate Blazor-owned DOM unless interop requires it.
 - Safely render user-provided content and respect `prefers-reduced-motion`.
+- Follow the design-system guide in `docs/design/design-system.md` for tokens, themes, and UI checks.
 
 ## Reliability and Testing
 

@@ -275,6 +275,9 @@ dotnet test TripPlanner.slnx
   up an ephemeral PostgreSQL 16 instance and apply all schema scripts.
 - Playwright E2E tests are skipped by default; they require the AppHost to be
   running and Playwright browsers installed via `playwright install`.
+- Theme and design-token checks run on every UI pull request; see the
+  [design-system guide](docs/design/design-system.md) for tokens, themes, and the browser
+  accessibility suite.
 
 ## Deployment
 
