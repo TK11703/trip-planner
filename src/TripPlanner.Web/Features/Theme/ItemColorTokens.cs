@@ -6,4 +6,7 @@ namespace TripPlanner.Web.Features.Theme;
 public static class ItemColorTokens
 {
     public static string Swatch(string? color) => $"var(--tp-item-{TrackedItemColors.Normalize(color)})";
+
+    /// <summary>Class that supplies the swatch and tinted-chip custom properties for a timeline item.</summary>
+    public static string ChipClass(string? color) => $"tp-item-{TrackedItemColors.Normalize(color)}";
 }

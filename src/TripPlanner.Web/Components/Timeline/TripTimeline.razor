@@ -118,16 +118,26 @@ else
                             var outside = item.StartsOutsideLeg || item.EndsOutsideLeg;
                             @if (OnItemSelected.HasDelegate)
                             {
-                                <button id="item-@item.TrackedItemId" type="button" class="ttl-item @(outside ? "is-outside" : null)" style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem; --tp-item:@SwatchColor(item.DisplayColor)" title="@ItemTooltip(item, localStart, localEnd, outside)" @onclick="() => SelectItemAsync(item.TrackedItemId)">
+                                <button id="item-@item.TrackedItemId" type="button" class="ttl-item @ItemColorTokens.ChipClass(item.DisplayColor) @(outside ? "is-outside" : null)" style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem" title="@ItemTooltip(item, localStart, localEnd, outside)" @onclick="() => SelectItemAsync(item.TrackedItemId)">
                                     <TrackedItemIcon Type="@item.ItemType" CssClass="ttl-item-type-icon" />
                                     <span class="ttl-item-title text-truncate">@item.Title</span>
+                                    @if (outside)
+                                    {
+                                        <ActionIcon Name="warning" CssClass="ttl-item-outside-icon" />
+                                        <span class="visually-hidden">(outside leg range)</span>
+                                    }
                                 </button>
                             }
                             else
                             {
-                                <a id="item-@item.TrackedItemId" class="ttl-item @(outside ? "is-outside" : null)" style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem; --tp-item:@SwatchColor(item.DisplayColor)" title="@ItemTooltip(item, localStart, localEnd, outside)" href="@EntryPageUrls.ItemEdit(TripId, item.TrackedItemId, ReturnUrl)">
+                                <a id="item-@item.TrackedItemId" class="ttl-item @ItemColorTokens.ChipClass(item.DisplayColor) @(outside ? "is-outside" : null)" style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem" title="@ItemTooltip(item, localStart, localEnd, outside)" href="@EntryPageUrls.ItemEdit(TripId, item.TrackedItemId, ReturnUrl)">
                                     <TrackedItemIcon Type="@item.ItemType" CssClass="ttl-item-type-icon" />
                                     <span class="ttl-item-title text-truncate">@item.Title</span>
+                                    @if (outside)
+                                    {
+                                        <ActionIcon Name="warning" CssClass="ttl-item-outside-icon" />
+                                        <span class="visually-hidden">(outside leg range)</span>
+                                    }
                                 </a>
                             }
                         }
@@ -149,8 +159,8 @@ else
                             var localStart = item.StartLocal;
                             DateTime? localEnd = item.EndLocal;
                             var span = ComputeSpan(localStart, localEnd);
-                            <a id="item-@item.TrackedItemId" class="ttl-item is-outside"
-                               style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem; --tp-item:@SwatchColor(item.DisplayColor)"
+                            <a id="item-@item.TrackedItemId" class="ttl-item @ItemColorTokens.ChipClass(item.DisplayColor) is-outside"
+                               style="left:@(span.Left)px; width:@(span.Width)px; top:@(Rem(ItemTopRem(lane)))rem"
                                title="Unassigned item — open its entry page"
                                href="@EntryPageUrls.ItemEdit(TripId, item.TrackedItemId, ReturnUrl)">
                                 <TrackedItemIcon Type="@item.ItemType" CssClass="ttl-item-type-icon" />
@@ -535,6 +545,4 @@ else
         var suffix = outside ? " (outside leg range)" : string.Empty;
         return $"{item.Title} · {when}{suffix}";
     }
-
-    private static string SwatchColor(string color) => ItemColorTokens.Swatch(color);
 }

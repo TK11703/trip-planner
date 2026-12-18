@@ -54,7 +54,7 @@ else
         @if (!GroupByLeg || headerLeg is null || headerLeg.CanContainItems)
         {
         <div id="@(expandable ? panelId : null)" class="@(expandable ? $"accordion-collapse collapse {(expanded ? "show" : null)}" : null)">
-        <table class="tp-itinerary-table">
+        <table class="tp-itinerary-table" role="table">
             <caption class="visually-hidden">@(GroupByLeg ? headerLeg?.Title ?? "Unassigned" : "Itinerary")</caption>
             @if (GroupByLeg)
             {
@@ -67,17 +67,17 @@ else
                     <col class="tp-column-cost" />
                 </colgroup>
             }
-            <thead>
-                <tr>
-                    <th scope="col">Title</th>
-                    <th scope="col">Location</th>
-                    <th scope="col">Start</th>
-                    <th scope="col">End</th>
-                    <th scope="col">Confirmation</th>
-                    <th scope="col">Cost</th>
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Title</th>
+                    <th scope="col" role="columnheader">Location</th>
+                    <th scope="col" role="columnheader">Start</th>
+                    <th scope="col" role="columnheader">End</th>
+                    <th scope="col" role="columnheader">Confirmation</th>
+                    <th scope="col" role="columnheader">Cost</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 @foreach (var leg in group.Legs)
                 {
                     @if (!GroupByLeg)
@@ -90,8 +90,8 @@ else
                     }
                     @if (leg.Items.Count == 0)
                     {
-                        <tr class="tp-itinerary-leg-empty">
-                            <td colspan="@ColumnCount">No items for this leg.</td>
+                        <tr class="tp-itinerary-leg-empty" role="row">
+                            <td colspan="@ColumnCount" role="cell">No items for this leg.</td>
                         </tr>
                     }
                     else
@@ -259,8 +259,8 @@ else
 
     private RenderFragment RenderItemRow(ItineraryItemRow item, bool needsLeg = false) => __builder =>
     {
-        <tr id="item-@item.TrackedItemId" class="tp-itinerary-item @(needsLeg ? "tp-itinerary-item-warning" : null)">
-            <td>
+        <tr id="item-@item.TrackedItemId" class="tp-itinerary-item @(needsLeg ? "tp-itinerary-item-warning" : null)" role="row">
+            <td role="cell" data-label="Title">
                 <span class="tp-itinerary-item-title">
                     @if (needsLeg)
                     {
@@ -284,11 +284,11 @@ else
                     }
                 </span>
             </td>
-            <td>@item.Location</td>
-            <td>@item.StartText</td>
-            <td>@item.EndText</td>
-            <td>@item.ConfirmationCode</td>
-            <td>@item.EstimatedCostText</td>
+            <td role="cell" data-label="Location">@item.Location</td>
+            <td role="cell" data-label="Start">@item.StartText</td>
+            <td role="cell" data-label="End">@item.EndText</td>
+            <td role="cell" data-label="Confirmation">@item.ConfirmationCode</td>
+            <td role="cell" data-label="Cost">@item.EstimatedCostText</td>
         </tr>
     };
 }

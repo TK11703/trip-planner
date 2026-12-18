@@ -5,7 +5,8 @@ namespace TripPlanner.Web.Tests.Timeline;
 
 public class TripTimelineCssTests
 {
-    private static readonly string Css = File.ReadAllText(LocateAppCss());
+    private static readonly string Css = File.ReadAllText(LocateAppCss())
+        + File.ReadAllText(Path.Combine(Path.GetDirectoryName(LocateAppCss())!, "trip-surfaces.css"));
 
     private static string LocateAppCss()
     {

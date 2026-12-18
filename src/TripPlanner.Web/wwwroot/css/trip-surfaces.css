@@ -1,0 +1,185 @@
+/* Trip-specific surfaces: timeline chips, stacked itinerary table, map theming. Colors come from tokens.css. */
+
+/* ===== Timeline item chips ===== */
+/* Each class supplies the swatch (edge, hover border) and the tinted fill; unknown colors are normalized to slate in markup. */
+.tp-item-slate { --tp-item: var(--tp-item-slate); --tp-item-bg: var(--tp-item-slate-chip); }
+.tp-item-teal { --tp-item: var(--tp-item-teal); --tp-item-bg: var(--tp-item-teal-chip); }
+.tp-item-blue { --tp-item: var(--tp-item-blue); --tp-item-bg: var(--tp-item-blue-chip); }
+.tp-item-green { --tp-item: var(--tp-item-green); --tp-item-bg: var(--tp-item-green-chip); }
+.tp-item-gold { --tp-item: var(--tp-item-gold); --tp-item-bg: var(--tp-item-gold-chip); }
+.tp-item-orange { --tp-item: var(--tp-item-orange); --tp-item-bg: var(--tp-item-orange-chip); }
+.tp-item-red { --tp-item: var(--tp-item-red); --tp-item-bg: var(--tp-item-red-chip); }
+.tp-item-purple { --tp-item: var(--tp-item-purple); --tp-item-bg: var(--tp-item-purple-chip); }
+.tp-item-pink { --tp-item: var(--tp-item-pink); --tp-item-bg: var(--tp-item-pink-chip); }
+.tp-item-indigo { --tp-item: var(--tp-item-indigo); --tp-item-bg: var(--tp-item-indigo-chip); }
+.tp-item-cyan { --tp-item: var(--tp-item-cyan); --tp-item-bg: var(--tp-item-cyan-chip); }
+.tp-item-lime { --tp-item: var(--tp-item-lime); --tp-item-bg: var(--tp-item-lime-chip); }
+.tp-item-amber { --tp-item: var(--tp-item-amber); --tp-item-bg: var(--tp-item-amber-chip); }
+.tp-item-brown { --tp-item: var(--tp-item-brown); --tp-item-bg: var(--tp-item-brown-chip); }
+.tp-item-magenta { --tp-item: var(--tp-item-magenta); --tp-item-bg: var(--tp-item-magenta-chip); }
+.tp-item-navy { --tp-item: var(--tp-item-navy); --tp-item-bg: var(--tp-item-navy-chip); }
+
+.ttl-leg-band {
+    position: absolute;
+    top: .25rem;
+    bottom: .25rem;
+    border-radius: var(--tp-radius-sm);
+    background: var(--tp-timeline-band);
+    border: 1px solid var(--tp-timeline-band-border);
+    box-shadow: inset 0 0 0 1px var(--tp-timeline-band-inner);
+    pointer-events: none;
+}
+
+.ttl-item {
+    position: absolute;
+    top: .35rem;
+    height: var(--ttl-item-h, 1.6rem);
+    border: 1px solid var(--tp-border);
+    border-inline-start: 4px solid var(--tp-item, var(--tp-item-slate));
+    border-radius: var(--tp-radius-sm);
+    background: var(--tp-item-bg, var(--tp-item-slate-chip));
+    color: var(--tp-text);
+    padding: .15rem .4rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    z-index: 1;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.ttl-item:hover {
+    border-color: var(--tp-item, var(--tp-item-slate));
+    color: var(--tp-text);
+    z-index: 2;
+}
+
+/* Dashed warning outline plus an icon and hidden text, so the outside-leg state is not color alone. */
+.ttl-item.is-outside {
+    outline: 2px dashed var(--tp-warning);
+    outline-offset: -2px;
+}
+
+.ttl-item-outside-icon {
+    flex: 0 0 auto;
+    margin-inline-start: .25rem;
+    font-size: .8rem;
+    color: var(--tp-warning);
+}
+
+/* ===== Itinerary table: stacked cards below 768px ===== */
+@media (min-width: 768px) {
+    .tp-itinerary-grouped .tp-itinerary-leg-card,
+    .tp-itinerary-grouped .tp-itinerary-table {
+        min-width: 64rem;
+    }
+}
+
+@media screen and (max-width: 767.98px) {
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td {
+        display: block;
+        min-width: 0;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table colgroup {
+        display: none;
+    }
+
+    /* Column headers stay in the accessibility tree; each cell shows its own label instead. */
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr {
+        padding: var(--tp-space-3) var(--tp-space-4);
+        border-bottom: 1px solid var(--tp-border);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td {
+        padding: var(--tp-space-1) 0;
+        border: 0;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child) {
+        display: grid;
+        grid-template-columns: minmax(5.5rem, 34%) minmax(0, 1fr);
+        gap: var(--tp-space-2);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child)::before {
+        content: attr(data-label);
+        color: var(--tp-muted);
+        font-size: var(--tp-text-sm);
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td:empty {
+        display: none;
+    }
+}
+
+/* ===== Maps ===== */
+.leaflet-container {
+    background: var(--tp-surface);
+    font-family: inherit;
+}
+
+/* Only the tile pane is filtered, so markers and popups keep their own colors; the token is none in light mode. */
+.leaflet-container .leaflet-tile-pane {
+    filter: var(--tp-map-tile-filter, none);
+}
+
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+    background: var(--tp-surface-overlay);
+    color: var(--tp-text);
+    box-shadow: var(--tp-shadow-overlay);
+}
+
+.leaflet-container a:not(.btn) {
+    color: var(--tp-link);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    color: var(--tp-muted);
+}
+
+.leaflet-container .leaflet-bar {
+    border: 1px solid var(--tp-border-strong);
+    box-shadow: var(--tp-shadow-1);
+}
+
+.leaflet-container .leaflet-bar a {
+    background-color: var(--tp-surface-raised);
+    border-bottom-color: var(--tp-border);
+    color: var(--tp-text);
+}
+
+.leaflet-container .leaflet-bar a:hover,
+.leaflet-container .leaflet-bar a:focus-visible {
+    background-color: var(--tp-hover);
+    color: var(--tp-text);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+    background-color: var(--tp-surface);
+    color: var(--tp-disabled-text);
+}
+
+.leaflet-container .leaflet-control-attribution {
+    background: color-mix(in srgb, var(--tp-surface-raised) 85%, transparent);
+    color: var(--tp-muted);
+}
