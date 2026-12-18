@@ -170,7 +170,7 @@ public sealed class TripUpdatesOverviewFlowTests
 
         foreach (var theme in new[] { "light", "dark" })
         {
-            await page.EvaluateAsync("theme => document.documentElement.setAttribute('data-bs-theme', theme)", theme);
+            await page.EvaluateAsync("theme => window.tripPlannerTheme.applyTheme(theme)", theme);
             var colors = await page.EvaluateAsync<string[]>("""
                 () => [...document.querySelectorAll('.trip-update-icon')].map(element => getComputedStyle(element).backgroundColor)
                     .filter(color => color !== 'rgba(0, 0, 0, 0)')

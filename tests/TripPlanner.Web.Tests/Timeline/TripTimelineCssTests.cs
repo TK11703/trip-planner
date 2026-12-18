@@ -57,22 +57,12 @@ public class TripTimelineCssTests
     }
 
     [Fact]
-    public void DarkTheme_DefinesTimelineBandTokens()
+    public void Tokens_DefineTimelineBandTokensForBothThemes()
     {
-        var match = Regex.Match(Css, @"\[data-bs-theme=""dark""\]\s*\{(?<body>.*?)\n\}", RegexOptions.Singleline);
-        Assert.True(match.Success, "Expected a [data-bs-theme=\"dark\"] block.");
-        var body = match.Groups["body"].Value;
-        Assert.Contains("--tp-timeline-band:", body);
-        Assert.Contains("--tp-timeline-band-border:", body);
-    }
-
-    [Fact]
-    public void LightTheme_DefinesTimelineBandTokens()
-    {
-        var match = Regex.Match(Css, @":root,\s*\[data-bs-theme=""light""\]\s*\{(?<body>.*?)\n\}", RegexOptions.Singleline);
-        Assert.True(match.Success, "Expected a light theme (:root, [data-bs-theme=\"light\"]) block.");
-        var body = match.Groups["body"].Value;
-        Assert.Contains("--tp-timeline-band:", body);
-        Assert.Contains("--tp-timeline-band-border:", body);
+        var tokens = File.ReadAllText(Path.Combine(Path.GetDirectoryName(LocateAppCss())!, "tokens.css"));
+        // Each role is one light-dark(day, night) declaration, so a single declaration covers both themes.
+        Assert.Matches(@"--tp-timeline-band:\s*light-dark\(", tokens);
+        Assert.Matches(@"--tp-timeline-band-border:\s*light-dark\(", tokens);
+        Assert.Matches(@"--tp-timeline-band-inner:\s*light-dark\(", tokens);
     }
 }

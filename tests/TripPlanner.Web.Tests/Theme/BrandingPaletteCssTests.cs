@@ -5,62 +5,70 @@ namespace TripPlanner.Web.Tests.Theme;
 
 public class BrandingPaletteCssTests
 {
-    private static readonly string Css = File.ReadAllText(LocateAppCss());
+    private static readonly string AppCss = WebAssets.Css("app.css");
 
-    private static string LocateAppCss()
+    [Fact]
+    public void LightTheme_UsesRefinedTealPalette()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
+        var tokens = WebAssets.LightDarkHexTokens();
+        Assert.Equal("#0E6E80", tokens["tp-primary"].Day);
+        Assert.Equal("#F5F8F9", tokens["tp-page"].Day);
+        Assert.Equal("#4651C4", tokens["tp-secondary"].Day);
+    }
+
+    [Fact]
+    public void DarkTheme_UsesNightPalette()
+    {
+        var tokens = WebAssets.LightDarkHexTokens();
+        Assert.Equal("#3FCFAE", tokens["tp-primary"].Night);
+        Assert.Equal("#0B1117", tokens["tp-page"].Night);
+        Assert.Equal("#A0A8FF", tokens["tp-secondary"].Night);
+    }
+
+    [Fact]
+    public void LegacyPalettes_AreRemoved()
+    {
+        var all = AppCss + WebAssets.TokensCss;
+        Assert.DoesNotContain("#2f6b4f", all, StringComparison.OrdinalIgnoreCase); // old explorer green
+        Assert.DoesNotContain("#7dc79b", all, StringComparison.OrdinalIgnoreCase); // old dark explorer green
+        Assert.DoesNotContain("#1f7a8c", all, StringComparison.OrdinalIgnoreCase); // pre-refinement teal
+        Assert.DoesNotContain("#4fe0b5", all, StringComparison.OrdinalIgnoreCase); // pre-refinement mint
+        Assert.DoesNotContain("explorer-compass", all);
+        Assert.DoesNotContain("hero-adventure", all);
+    }
+
+    [Fact]
+    public void StarterTemplateStylesheet_IsGone()
+    {
+        Assert.False(File.Exists(Path.Combine(WebAssets.WebRoot, "wwwroot", "app.css")));
+        var app = File.ReadAllText(Path.Combine(WebAssets.WebRoot, "Components", "App.razor"));
+        Assert.DoesNotContain("Assets[\"app.css\"]", app);
+    }
+
+    [Fact]
+    public void StylesheetsLoadInTheDocumentedOrder()
+    {
+        var app = File.ReadAllText(Path.Combine(WebAssets.WebRoot, "Components", "App.razor"));
+        var order = new[]
         {
-            var candidate = Path.Combine(dir.FullName, "src", "TripPlanner.Web", "wwwroot", "css", "app.css");
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-            dir = dir.Parent;
-        }
-
-        throw new FileNotFoundException("Could not locate src/TripPlanner.Web/wwwroot/css/app.css from the test output directory.");
-    }
-
-    private static string DarkBlock()
-    {
-        var match = Regex.Match(Css, @"\[data-bs-theme=""dark""\]\s*\{(?<body>.*?)\n\}", RegexOptions.Singleline);
-        Assert.True(match.Success, "Expected a [data-bs-theme=\"dark\"] block.");
-        return match.Groups["body"].Value;
-    }
-
-    [Fact]
-    public void LightTheme_UsesRefreshedBrandPalette()
-    {
-        Assert.Contains("--tp-brand: #1f7a8c", Css);
-        Assert.Contains("--tp-page: #f3f7f9", Css);
-    }
-
-    [Fact]
-    public void DarkTheme_UsesAuroraPalette()
-    {
-        var dark = DarkBlock();
-        Assert.Contains("--tp-brand: #4fe0b5", dark);
-        Assert.Contains("--tp-page: #0a1017", dark);
-        Assert.Contains("--tp-secondary: #8a7dff", dark);
-    }
-
-    [Fact]
-    public void LegacyExplorerPalette_IsRemoved()
-    {
-        Assert.DoesNotContain("#2f6b4f", Css); // old light brand green
-        Assert.DoesNotContain("#7dc79b", Css); // old dark brand green
-        Assert.DoesNotContain("explorer-compass", Css);
-        Assert.DoesNotContain("hero-adventure", Css);
+            "lib/bootstrap/dist/css/bootstrap.min.css",
+            "css/tokens.css",
+            "css/bootstrap-bridge.css",
+            "css/base.css",
+            "css/app.css",
+            "TripPlanner.Web.styles.css"
+        };
+        var positions = order.Select(o => app.IndexOf(o, StringComparison.Ordinal)).ToArray();
+        Assert.DoesNotContain(-1, positions);
+        Assert.Equal(positions.OrderBy(p => p), positions);
     }
 
     [Fact]
     public void TableCards_UseSharedThemeSurfacesAndTransparentTableBackgrounds()
     {
-        var card = Regex.Match(Css, @"\.tp-table-card\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
-        var header = Regex.Match(Css, @"\.tp-table-card > \.card-header\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
-        var table = Regex.Match(Css, @"\.tp-card-table\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var card = Regex.Match(AppCss, @"\.tp-table-card\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var header = Regex.Match(AppCss, @"\.tp-table-card > \.card-header\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var table = Regex.Match(AppCss, @"\.tp-card-table\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
 
         Assert.Contains("background: var(--tp-surface-raised);", card.Groups["body"].Value);
         Assert.Contains("border: 1px solid var(--tp-border);", card.Groups["body"].Value);
@@ -70,9 +78,19 @@ public class BrandingPaletteCssTests
     }
 
     [Fact]
-    public void BothThemes_DeclareColorScheme()
+    public void Tokens_DeclareColorSchemeForEveryMode()
     {
-        Assert.Contains("color-scheme: light", Css);
-        Assert.Contains("color-scheme: dark", Css);
+        var tokens = WebAssets.TokensCss;
+        Assert.Contains("color-scheme: light dark;", tokens);
+        Assert.Matches(@"\[data-theme-mode=""light""\]\s*\{\s*color-scheme: light;", tokens);
+        Assert.Matches(@"\[data-theme-mode=""dark""\]\s*\{\s*color-scheme: dark;", tokens);
+    }
+
+    [Fact]
+    public void FontStack_IsSystemUi_WithNoWebFontDownload()
+    {
+        Assert.Matches(@"--tp-font-sans:\s*system-ui", WebAssets.TokensCss);
+        Assert.DoesNotContain("@font-face", AppCss + WebAssets.TokensCss + WebAssets.Css("base.css"));
+        Assert.DoesNotContain("fonts.googleapis", AppCss + WebAssets.TokensCss);
     }
 }

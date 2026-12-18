@@ -1,13 +1,21 @@
 (() => {
     const cookieKey = 'tp-theme';
     const legacyStorageKey = 'trip-planner.theme-mode';
+    const channelName = 'tp-theme';
+    const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null;
 
     function browserMode() {
-        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        return darkQuery && darkQuery.matches ? 'dark' : 'light';
     }
 
+    // Anything unrecognized means "system".
     function normalize(mode) {
-        return mode === 'dark' ? 'dark' : 'light';
+        return mode === 'light' || mode === 'dark' ? mode : 'system';
+    }
+
+    function resolve(chosen) {
+        return chosen === 'system' ? browserMode() : chosen;
     }
 
     function readCookie(name) {
@@ -21,27 +29,45 @@
         document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
     }
 
-    function persistedMode() {
-        // Prefer a theme the server already applied to <html>, then the cookie,
-        // then a legacy localStorage value, then the browser preference.
-        return document.documentElement.dataset.themeMode
+    function chosenMode() {
+        // Prefer a mode the server already applied to <html>, then the cookie,
+        // then a legacy localStorage value, then System.
+        return normalize(document.documentElement.dataset.themeMode
             || readCookie(cookieKey)
-            || localStorage.getItem(legacyStorageKey)
-            || browserMode();
+            || localStorage.getItem(legacyStorageKey));
+    }
+
+    function syncThemeColor() {
+        // Resolves --tp-page for the active theme; skipped until tokens.css has loaded.
+        const root = document.documentElement;
+        if (!getComputedStyle(root).getPropertyValue('--tp-page').trim()) return;
+        const probe = document.createElement('span');
+        probe.style.display = 'none';
+        probe.style.color = 'var(--tp-page)';
+        root.appendChild(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'theme-color');
+            document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', color);
     }
 
     function apply(mode, source) {
-        const normalized = normalize(mode);
-        document.documentElement.dataset.bsTheme = normalized;
-        document.documentElement.dataset.themeMode = normalized;
-        document.documentElement.dataset.themeSource = source || 'deviceBrowser';
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', normalized === 'dark' ? '#0a1017' : '#f3f7f9');
-        return normalized;
+        const chosen = normalize(mode);
+        const root = document.documentElement;
+        root.dataset.themeMode = chosen;
+        root.dataset.bsTheme = resolve(chosen);
+        root.dataset.themeSource = source || 'deviceBrowser';
+        syncThemeColor();
+        return chosen;
     }
 
     window.tripPlannerTheme = {
-        applyInitialTheme: (preferredMode) => apply(preferredMode || persistedMode(), readCookie(cookieKey) ? 'accountPreference' : 'deviceBrowser'),
+        applyInitialTheme: (preferredMode) => apply(preferredMode || chosenMode(), readCookie(cookieKey) ? 'accountPreference' : 'deviceBrowser'),
         applyTheme: (mode, source, persistForVisitor) => {
             const applied = apply(mode, source);
             if (persistForVisitor || source === 'accountPreference') {
@@ -49,14 +75,34 @@
                 // server-side on the next load with no visible flip.
                 writeCookie(cookieKey, applied);
                 localStorage.setItem(legacyStorageKey, applied);
+                if (channel) channel.postMessage({ mode: applied, source: source || 'deviceBrowser' });
             }
             return applied;
         },
-        getAppliedMode: () => document.documentElement.dataset.themeMode || persistedMode(),
+        getChosenMode: () => document.documentElement.dataset.themeMode || chosenMode(),
+        getResolvedMode: () => document.documentElement.dataset.bsTheme || resolve(chosenMode()),
+        getAppliedMode: () => document.documentElement.dataset.bsTheme || resolve(chosenMode()),
         getBrowserMode: browserMode
     };
 
     window.tripPlannerTheme.applyInitialTheme();
+
+    // While following the device, track operating-system changes without a reload.
+    if (darkQuery) {
+        darkQuery.addEventListener('change', () => {
+            if (chosenMode() === 'system') apply('system', document.documentElement.dataset.themeSource);
+        });
+    }
+
+    // Another tab changed the mode.
+    if (channel) {
+        channel.addEventListener('message', (event) => {
+            if (event.data && typeof event.data.mode === 'string') apply(event.data.mode, event.data.source);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', syncThemeColor);
+    window.addEventListener('load', syncThemeColor);
 
     // Blazor enhanced navigation morphs the <html> element to match the
     // server response, which does not carry the theme attributes. Re-apply

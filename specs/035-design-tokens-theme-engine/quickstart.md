@@ -25,4 +25,13 @@ dotnet test tests/TripPlanner.E2E.Tests       # system-mode flow, persistence, b
 
 ## Before/after record
 
-Fill after T036: hex literals (166 → 0 outside tokens), rgba (44 → 0), `!important` (24 → target 0), starter stylesheets (1 → 0).
+| Measure | Before | After |
+|---|---|---|
+| Hex color literals outside `tokens.css` (`.css`, `.razor`, `.js`) | 166 | 0 (enforced by `NoRawColorLiteralsTests`) |
+| `rgba(` / `rgb(` literals outside `tokens.css` | 44 | 0 |
+| Starter template stylesheets | 1 | 0 |
+| Theme modes | 2 | 3 (Light, Dark, System) |
+| Item colors failing 4.5:1 for chip text | 7 of 16 (white on swatch) | 0 (tinted chips, tested) |
+| `!important` declarations | 24 | none added; one duplicate removed; the rest are justified in comments or deferred to 039 |
+
+Screenshots of Home, Trips, and Trip details in both themes are attached to the PR by its author.

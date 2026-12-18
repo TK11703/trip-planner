@@ -536,24 +536,5 @@ else
         return $"{item.Title} · {when}{suffix}";
     }
 
-    private static string SwatchColor(string color) => color.ToLowerInvariant() switch
-    {
-        "slate" => "#64748b",
-        "teal" => "#0d9488",
-        "blue" => "#2563eb",
-        "green" => "#2f7d57",
-        "gold" => "#e7b85d",
-        "orange" => "#c96f34",
-        "red" => "#b42318",
-        "purple" => "#7c3aed",
-        "pink" => "#ec4899",
-        "indigo" => "#4f46e5",
-        "cyan" => "#06b6d4",
-        "lime" => "#84cc16",
-        "amber" => "#f59e0b",
-        "brown" => "#92400e",
-        "magenta" => "#c026d3",
-        "navy" => "#1e3a8a",
-        _ => "#64748b"
-    };
+    private static string SwatchColor(string color) => ItemColorTokens.Swatch(color);
 }

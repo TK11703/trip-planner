@@ -91,7 +91,7 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Equal("New Trip", newTrip.GetAttribute("aria-label"));
         Assert.NotNull(newTrip.QuerySelector("svg[aria-hidden='true']"));
         Assert.NotNull(toolbar.QuerySelector("a[href='/inbox/drafts'] svg"));
-        Assert.NotNull(toolbar.QuerySelector(".theme-selector button svg"));
+        Assert.Equal(3, toolbar.QuerySelectorAll(".theme-selector[role='radiogroup'] label svg").Length);
         Assert.Equal("Notifications, 99+ total",
             toolbar.QuerySelector("a[href='/notifications']")?.GetAttribute("aria-label"));
         Assert.NotNull(toolbar.QuerySelector("a[href='MicrosoftIdentity/Account/SignOut']"));
@@ -114,7 +114,7 @@ public sealed class SidebarInventoryTests : BunitContext
             Assert.NotNull(link.QuerySelector("svg[aria-hidden='true']"));
         });
         Assert.Single(cut.FindAll("[aria-label='Theme preference']"));
-        Assert.NotNull(cut.Find(".app-topbar button[aria-label='Current theme: Light. Switch to dark theme.'] svg"));
+        Assert.NotNull(cut.Find(".app-topbar .theme-selector input[type='radio'][value='light'][checked]"));
         Assert.NotNull(cut.Find(".sidebar-profile-settings[aria-label='Profile settings'] svg"));
         Assert.Null(cut.Find(".sidebar-brand .brand-mark").QuerySelector(".brand-mark-icon + span"));
     }
@@ -269,7 +269,7 @@ public sealed class SidebarInventoryTests : BunitContext
         Services.AddSingleton<IThemePreferenceApiClient>(new ThemePreferenceClient());
         Services.AddScoped<AccountThemeInitializer>();
         JSInterop.SetupVoid("tripPlannerTheme.applyTheme", _ => true);
-        JSInterop.Setup<string>("tripPlannerTheme.getAppliedMode").SetResult("light");
+        JSInterop.Setup<string>("tripPlannerTheme.getChosenMode").SetResult("light");
     }
 
     private void SetupSidebarModule()

@@ -21,7 +21,7 @@
 - One declaration per role using `light-dark(<day>, <night>)`, so both palette values sit on one line.
 - `:root { color-scheme: light dark; }` for System; `[data-theme-mode="light"] { color-scheme: light; }` and `[data-theme-mode="dark"] { color-scheme: dark; }` for forced modes. The CSS therefore resolves System with no script, which removes any flash of the wrong palette.
 - Derived tokens (hover, selected, chip fills) are defined with `color-mix()` from role tokens, never from literals.
-- **RGB companions** (the only theme-selector exception): Bootstrap composes `rgba(var(--bs-*-rgb), a)` in places. For `primary`, `secondary`, `success`, `warning`, `danger`, `info`, `body-color`, `body-bg`, and `emphasis`, `tokens.css` defines `--tp-<role>-rgb` as a comma triplet under `[data-bs-theme="light"]` and `[data-bs-theme="dark"]`. A test asserts each triplet equals its hex role.
+- **RGB companions** (the only theme-selector exception): Bootstrap composes `rgba(var(--bs-*-rgb), a)` in places. For `primary`, `primary-hover`, `link`, `secondary`, `success`, `accent`, `danger`, `info`, `text`, and `page`, `tokens.css` defines `--tp-<role>-rgb` as a comma triplet under `[data-bs-theme="light"]` and `[data-bs-theme="dark"]`. A test asserts each triplet equals its hex role.
 - Item swatches: `--tp-item-<name>` for the 16 colors; chip fill `--tp-item-<name>-chip` derived with `color-mix()`.
 
 ## 3. Non-color tokens
@@ -59,10 +59,13 @@ Set on `:root` in `bootstrap-bridge.css`:
 | `--bs-border-color` | `--tp-border` |
 | `--bs-border-radius`, `-sm`, `-lg`, `-pill` | `--tp-radius-md`, `-sm`, `-lg`, `-pill` |
 | `--bs-link-color` / `--bs-link-hover-color` | `--tp-link` / `--tp-primary-hover` |
-| `--bs-primary`, `-secondary`, `-success`, `-warning`, `-danger`, `-info` (+ `-rgb`) | `--tp-primary`, `-secondary`, `-success`, `-warning`, `-danger`, `-info` |
-| `--bs-{success,warning,danger,info,primary,secondary}-bg-subtle` | the matching `-soft` token |
-| `--bs-{success,warning,danger,info,primary,secondary}-border-subtle` | `color-mix(in srgb, <role> 35%, <soft>)` |
-| `--bs-{success,warning,danger,info,primary,secondary}-text-emphasis` | the role token (already contrast-checked on its soft) |
+| `--bs-primary`, `-success`, `-danger`, `-info` (+ `-rgb`) | `--tp-primary`, `-success`, `-danger`, `-info` |
+| `--bs-warning` (+ `-rgb`) | `--tp-accent` (fill); warning text uses `--bs-warning-text-emphasis` = `--tp-warning` |
+| `--bs-secondary` | not mapped: Bootstrap's neutral gray stays; `--tp-secondary` is a brand accent used directly |
+| `--bs-{success,warning,danger,info,primary}-bg-subtle` | the matching `-soft` token |
+| `--bs-{success,warning,danger,info,primary}-border-subtle` | `color-mix(in srgb, <role> 35%, <soft>)` |
+| `--bs-{success,warning,danger,info,primary}-text-emphasis` | the role token (`--tp-link` for primary; already contrast-checked on its soft) |
+| `--bs-link-color-rgb`, `--bs-link-hover-color-rgb` | `--tp-link-rgb`, `--tp-primary-hover-rgb` (Bootstrap composes `a` color from the rgb pair) |
 | `--bs-focus-ring-color` | `color-mix(in srgb, var(--tp-focus) 35%, transparent)` |
 | `--bs-box-shadow-sm` | `--tp-shadow-1` |
 

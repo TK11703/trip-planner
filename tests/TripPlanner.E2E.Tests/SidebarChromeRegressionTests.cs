@@ -259,7 +259,9 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
             await page.WaitForTimeoutAsync(200);
             var brand = await toggle.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
             Assert.NotEqual("rgba(0, 0, 0, 0)", brand);
-            Assert.Equal("rgb(255, 255, 255)", await toggle.EvaluateAsync<string>("element => getComputedStyle(element).color"));
+            // --tp-on-primary: white on the Day teal, near-black on the brighter Night mint.
+            var expectedLabel = theme == "dark" ? "rgb(6, 32, 27)" : "rgb(255, 255, 255)";
+            Assert.Equal(expectedLabel, await toggle.EvaluateAsync<string>("element => getComputedStyle(element).color"));
 
             await toggle.HoverAsync();
             await page.WaitForTimeoutAsync(200);

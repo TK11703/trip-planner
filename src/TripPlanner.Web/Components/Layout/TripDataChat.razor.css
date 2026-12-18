@@ -8,28 +8,22 @@
     margin: 0 1.25rem .5rem auto;
 }
 .trip-chat-shell {
-    --trip-chat-surface: var(--tp-surface-raised, #fff);
-    --trip-chat-surface-alt: var(--tp-surface, #eef4f7);
-    --trip-chat-text: var(--tp-text, #16232b);
-    --trip-chat-muted: var(--tp-muted, #566771);
-    --trip-chat-border: var(--tp-border, rgba(20, 60, 72, .15));
-    --trip-chat-control-border: var(--tp-muted, #566771);
-    --trip-chat-accent: var(--tp-brand, #1f7a8c);
-    --trip-chat-accent-strong: var(--tp-brand-strong, #12525f);
-    --trip-chat-on-accent: #fff;
+    --trip-chat-surface: var(--tp-surface-raised);
+    --trip-chat-surface-alt: var(--tp-surface);
+    --trip-chat-text: var(--tp-text);
+    --trip-chat-muted: var(--tp-muted);
+    --trip-chat-border: var(--tp-border);
+    --trip-chat-control-border: var(--tp-border-strong);
+    --trip-chat-accent: var(--tp-primary);
+    --trip-chat-accent-strong: var(--tp-primary-hover);
+    --trip-chat-on-accent: var(--tp-on-primary);
     --trip-chat-hover: color-mix(in srgb, var(--trip-chat-accent) 12%, var(--trip-chat-surface));
     --trip-chat-pressed: color-mix(in srgb, var(--trip-chat-accent) 22%, var(--trip-chat-surface));
-    --trip-chat-user-bubble: var(--tp-brand-soft, #d5eef1);
+    --trip-chat-user-bubble: var(--tp-primary-soft);
     --trip-chat-user-bubble-border: color-mix(in srgb, var(--trip-chat-accent) 35%, transparent);
-    --trip-chat-link: var(--tp-brand-strong, #12525f);
-    --trip-chat-focus: var(--tp-focus, #1f7a8c);
-    --trip-chat-shadow: rgb(17 43 39 / 15%);
-}
-
-/* The dark accent is a bright mint, so text on it must be dark. */
-[data-bs-theme="dark"] .trip-chat-shell {
-    --trip-chat-on-accent: var(--tp-page, #0a1017);
-    --trip-chat-shadow: rgb(0 0 0 / 55%);
+    --trip-chat-link: var(--tp-link);
+    --trip-chat-focus: var(--tp-focus);
+    --trip-chat-shadow: var(--tp-shadow-color);
 }
 
 .trip-chat-activator {

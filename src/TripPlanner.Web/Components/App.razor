@@ -1,18 +1,20 @@
 @using Microsoft.AspNetCore.Http
+@using TripPlanner.Web.Features.Theme
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="@_theme" data-theme-mode="@_theme">
+<html lang="en" data-bs-theme="@_resolvedTheme" data-theme-mode="@_themeMode">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="@(_theme == "dark" ? "#0a1017" : "#f3f7f9")" />
     <base href="/" />
     <ResourcePreloader />
     <script src="js/themeMode.js"></script>
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link rel="stylesheet" href="@Assets["lib/leaflet/leaflet.css"]" data-leaflet />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["css/bootstrap-bridge.css"]" />
+    <link rel="stylesheet" href="@Assets["css/base.css"]" />
     <link rel="stylesheet" href="@Assets["css/app.css"]" />
     <link rel="stylesheet" href="@Assets["TripPlanner.Web.styles.css"]" />
     <script src="js/tripTimeline.js" defer></script>
@@ -34,16 +36,18 @@
 </html>
 
 @code {
-    // Render the persisted theme on the server (from a cookie kept in sync with
-    // the account preference) so the first paint is already correct and the
-    // toggle/page do not visibly flip from light to dark on load.
+    // Render the persisted mode on the server (from a cookie kept in sync with the
+    // account preference) so first paint is correct. System renders as light here;
+    // tokens.css and themeMode.js resolve it from the device before first paint.
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private string _theme = "light";
+    private string _themeMode = ThemeModeNames.System;
+    private string _resolvedTheme = ThemeModeNames.Light;
 
     protected override void OnInitialized()
     {
-        var cookie = HttpContext?.Request.Cookies["tp-theme"];
-        _theme = cookie == "dark" ? "dark" : "light";
+        var mode = ThemeModeNames.FromCssValue(HttpContext?.Request.Cookies[ThemeModeNames.CookieName]);
+        _themeMode = mode.ToCssValue();
+        _resolvedTheme = _themeMode == ThemeModeNames.Dark ? ThemeModeNames.Dark : ThemeModeNames.Light;
     }
 }

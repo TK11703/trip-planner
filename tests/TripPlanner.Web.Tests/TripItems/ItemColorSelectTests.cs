@@ -1,5 +1,6 @@
 using Bunit;
 using TripPlanner.Web.Components.Shared;
+using TripPlanner.Web.Tests.Theme;
 
 namespace TripPlanner.Web.Tests.TripItems;
 
@@ -22,8 +23,12 @@ public class ItemColorSelectTests : BunitContext
     [InlineData("brown", "#92400e")]
     [InlineData("magenta", "#c026d3")]
     [InlineData("navy", "#1e3a8a")]
-    public void SelectedValueAndOption_ShowActualPaletteColor(string color, string expected)
+    public void SelectedValueAndOption_ShowActualPaletteColor(string color, string expectedHex)
     {
+        // The picker references the item token; the token file owns the actual swatch color.
+        Assert.Equal(expectedHex, WebAssets.PlainHexTokens()[$"tp-item-{color}"], ignoreCase: true);
+        var expected = $"var(--tp-item-{color})";
+
         var cut = Render<ItemColorSelect>(p => p
             .Add(x => x.Id, "test-color")
             .Add(x => x.Value, color)

@@ -1,5 +1,6 @@
 using Bunit;
 using Bunit.TestDoubles;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Web;
@@ -12,89 +13,136 @@ namespace TripPlanner.Web.Tests.Theme;
 
 public class ThemeSelectorTests : BunitContext
 {
+    private const string ApplyTheme = "tripPlannerTheme.applyTheme";
+
+    private void Configure(string chosenMode, IThemePreferenceApiClient client, bool signedIn)
+    {
+        JSInterop.SetupVoid(ApplyTheme, _ => true).SetVoidResult();
+        JSInterop.Setup<string>("tripPlannerTheme.getChosenMode").SetResult(chosenMode);
+        var auth = this.AddAuthorization();
+        if (signedIn) auth.SetAuthorized("traveler"); else auth.SetNotAuthorized();
+        Services.AddScoped<ThemeStateService>();
+        Services.AddSingleton(client);
+        Services.AddScoped<AccountThemeInitializer>();
+    }
+
+    private static ChangeEventArgs Checked() => new() { Value = true };
+
+    private ThemeStateService State => Services.GetRequiredService<ThemeStateService>();
+
     [Theory]
-    [InlineData("light", "Light", "dark")]
-    [InlineData("dark", "Dark", "light")]
-    public async Task ThemeSelector_ShowsCurrentThemeAndSwitchesToTheOtherTheme(string initialMode, string currentName, string targetName)
+    [InlineData("light", "light")]
+    [InlineData("dark", "dark")]
+    [InlineData("system", "system")]
+    [InlineData("sepia", "system")]
+    public void ShowsThreeNamedOptionsWithTheChosenModeChecked(string chosen, string expectedChecked)
     {
-        JSInterop.SetupVoid("tripPlannerTheme.applyTheme", _ => true);
-        JSInterop.Setup<string>("tripPlannerTheme.getAppliedMode").SetResult(initialMode);
-        this.AddAuthorization().SetNotAuthorized();
-        Services.AddScoped<ThemeStateService>();
-        var client = new RecordingThemePreferenceApiClient();
-        Services.AddSingleton<IThemePreferenceApiClient>(client);
-        Services.AddScoped<AccountThemeInitializer>();
+        Configure(chosen, new RecordingClient(), signedIn: false);
 
         var cut = Render<ThemeSelector>();
 
-        var button = Assert.Single(cut.FindAll("button"));
-        Assert.Equal($"Current theme: {currentName}. Switch to {targetName} theme.", button.GetAttribute("title"));
-        Assert.Equal(button.GetAttribute("title"), button.GetAttribute("aria-label"));
-        Assert.NotNull(button.QuerySelector("svg[aria-hidden='true']"));
-        Assert.True(string.IsNullOrWhiteSpace(button.TextContent));
-        Assert.Contains("aria-label=\"Theme preference\"", cut.Markup);
+        var group = cut.Find("[role='radiogroup']");
+        Assert.Equal("Theme preference", group.GetAttribute("aria-label"));
+        var radios = cut.FindAll("input[type='radio'][name='theme-mode']");
+        Assert.Equal(["light", "dark", "system"], radios.Select(r => r.GetAttribute("value")));
+        Assert.Equal([expectedChecked], radios.Where(r => r.HasAttribute("checked")).Select(r => r.GetAttribute("value")));
+        foreach (var radio in radios)
+        {
+            var label = cut.Find($"label[for='{radio.Id}']");
+            Assert.False(string.IsNullOrWhiteSpace(label.QuerySelector(".visually-hidden")!.TextContent));
+            Assert.NotNull(label.QuerySelector("svg[aria-hidden='true']"));
+        }
+        Assert.Contains("follows your device", cut.Find("label[for='theme-mode-system']").GetAttribute("title"));
+    }
 
-        await button.ClickAsync();
+    [Theory]
+    [InlineData("dark", TripPlanner.Contracts.Theme.ThemeMode.Dark)]
+    [InlineData("system", TripPlanner.Contracts.Theme.ThemeMode.System)]
+    public async Task ChoosingAnotherModeAppliesItAndSavesToTheAccount(string target, TripPlanner.Contracts.Theme.ThemeMode expected)
+    {
+        var client = new RecordingClient();
+        Configure("light", client, signedIn: true);
+        var cut = Render<ThemeSelector>();
+        cut.WaitForState(() => !cut.Find(".theme-selector").ClassList.Contains("theme-selector-loading"));
 
-        var expected = initialMode == "light" ? TripPlanner.Contracts.Theme.ThemeMode.Dark : TripPlanner.Contracts.Theme.ThemeMode.Light;
+        await cut.Find($"#theme-mode-{target}").ChangeAsync(Checked());
+
         Assert.Equal(expected, Assert.Single(client.SavedModes));
-        Assert.Equal(expected.ToString(), Services.GetRequiredService<ThemeStateService>().CurrentMode.ToString());
-        Assert.StartsWith($"Current theme: {expected}.", cut.Find("button").GetAttribute("title"));
-        await cut.Find("button").ClickAsync();
-        Assert.Equal(2, client.SavedModes.Count);
-        Assert.NotEqual(client.SavedModes[0], client.SavedModes[1]);
+        Assert.Equal(target, State.CurrentMode.ToCssValue());
+        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == ApplyTheme);
+        Assert.Equal([target, "accountPreference", true], call.Arguments.Take(3));
+        Assert.Contains("saved to your account", cut.Find("[aria-live='polite']").TextContent);
     }
 
     [Fact]
-    public async Task ThemeSelector_FailedSaveKeepsCurrentThemeAndAllowsRetry()
+    public async Task FailedAccountSaveStillAppliesTheChoiceOnThisDeviceAndAllowsRetry()
     {
-        JSInterop.SetupVoid("tripPlannerTheme.applyTheme", _ => true);
-        JSInterop.Setup<string>("tripPlannerTheme.getAppliedMode").SetResult("light");
-        this.AddAuthorization().SetAuthorized("traveler");
-        Services.AddScoped<ThemeStateService>();
-        Services.AddSingleton<IThemePreferenceApiClient>(new ThrowingThemePreferenceApiClient(new HttpRequestException("offline")));
-        Services.AddScoped<AccountThemeInitializer>();
+        Configure("light", new ThrowingClient(new HttpRequestException("offline")), signedIn: true);
         var cut = Render<ThemeSelector>();
+        cut.WaitForState(() => !cut.Find(".theme-selector").ClassList.Contains("theme-selector-loading"));
 
-        await cut.Find("button").ClickAsync();
+        await cut.Find("#theme-mode-dark").ChangeAsync(Checked());
 
-        Assert.Equal(TripPlanner.Web.Features.Theme.ThemeMode.Light, Services.GetRequiredService<ThemeStateService>().CurrentMode);
+        Assert.Equal(TripPlanner.Web.Features.Theme.ThemeMode.Dark, State.CurrentMode);
         Assert.Contains("couldn't save", cut.Find("[aria-live='polite']").TextContent);
-        Assert.False(cut.Find("button").HasAttribute("disabled"));
+        Assert.Contains("still applied on this device", cut.Find("[aria-live='polite']").TextContent);
+        Assert.All(cut.FindAll("input[type='radio']"), r => Assert.False(r.HasAttribute("disabled")));
     }
 
     [Fact]
-    public void ThemeSelector_SurvivesTokenChallengeWhenLoadingAccountPreference()
+    public async Task VisitorChoiceIsRememberedOnTheDeviceWithoutCallingTheApi()
+    {
+        var client = new RecordingClient();
+        Configure("system", client, signedIn: false);
+        var cut = Render<ThemeSelector>();
+        cut.WaitForState(() => !cut.Find(".theme-selector").ClassList.Contains("theme-selector-loading"));
+
+        await cut.Find("#theme-mode-light").ChangeAsync(Checked());
+
+        Assert.Empty(client.SavedModes);
+        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == ApplyTheme);
+        Assert.Equal(["light", "temporaryVisitorChoice", true], call.Arguments.Take(3));
+        Assert.Contains("applied on this device", cut.Find("[aria-live='polite']").TextContent);
+    }
+
+    [Fact]
+    public async Task ReselectingTheCurrentModeDoesNothing()
+    {
+        var client = new RecordingClient();
+        Configure("dark", client, signedIn: true);
+        var cut = Render<ThemeSelector>();
+        cut.WaitForState(() => !cut.Find(".theme-selector").ClassList.Contains("theme-selector-loading"));
+
+        await cut.Find("#theme-mode-dark").ChangeAsync(Checked());
+
+        Assert.Empty(client.SavedModes);
+        Assert.DoesNotContain(JSInterop.Invocations, i => i.Identifier == ApplyTheme);
+    }
+
+    [Fact]
+    public void SurvivesTokenChallengeWhenLoadingAccountPreference()
     {
         // A resumed circuit on a process that lost its token cache throws a challenge from the
-        // preference lookup; the footer widget must fall back to the browser theme instead of
+        // preference lookup; the control must fall back to the browser mode instead of
         // tearing down the whole circuit.
-        JSInterop.SetupVoid("tripPlannerTheme.applyTheme", _ => true);
-        var getApplied = JSInterop.Setup<string>("tripPlannerTheme.getAppliedMode");
-        getApplied.SetResult("dark");
-        this.AddAuthorization().SetAuthorized("traveler");
-        Services.AddScoped<ThemeStateService>();
-        Services.AddSingleton<IThemePreferenceApiClient>(new ThrowingThemePreferenceApiClient(
-            new MicrosoftIdentityWebChallengeUserException(
-                new MsalUiRequiredException("invalid_grant", "interaction required"), ["api://trip-planner/access_as_user"])));
-        Services.AddScoped<AccountThemeInitializer>();
+        Configure("dark", new ThrowingClient(new MicrosoftIdentityWebChallengeUserException(
+            new MsalUiRequiredException("invalid_grant", "interaction required"), ["api://trip-planner/access_as_user"])), signedIn: true);
 
         var cut = Render<ThemeSelector>();
 
         cut.WaitForAssertion(() => Assert.DoesNotContain("theme-selector-loading", cut.Markup, StringComparison.Ordinal));
-        Assert.Single(getApplied.Invocations);
-        Assert.Equal(TripPlanner.Web.Features.Theme.ThemeMode.Dark, Services.GetRequiredService<ThemeStateService>().CurrentMode);
+        Assert.Equal(TripPlanner.Web.Features.Theme.ThemeMode.Dark, State.CurrentMode);
     }
 
-    private sealed class ThrowingThemePreferenceApiClient : IThemePreferenceApiClient
+    private sealed class ThrowingClient : IThemePreferenceApiClient
     {
         private readonly Exception _failure;
-        public ThrowingThemePreferenceApiClient(Exception failure) => _failure = failure;
+        public ThrowingClient(Exception failure) => _failure = failure;
         public Task<ThemePreferenceResponse?> GetAsync(CancellationToken cancellationToken = default) => Task.FromException<ThemePreferenceResponse?>(_failure);
         public Task<ThemePreferenceResponse> SaveAsync(TripPlanner.Contracts.Theme.ThemeMode mode, CancellationToken cancellationToken = default) => Task.FromException<ThemePreferenceResponse>(_failure);
     }
 
-    private sealed class RecordingThemePreferenceApiClient : IThemePreferenceApiClient
+    private sealed class RecordingClient : IThemePreferenceApiClient
     {
         public List<TripPlanner.Contracts.Theme.ThemeMode> SavedModes { get; } = [];
         public Task<ThemePreferenceResponse?> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult<ThemePreferenceResponse?>(null);

@@ -1,0 +1,202 @@
+/*
+ * Maps design tokens onto Bootstrap's documented variables. No raw color literals.
+ * Loaded after Bootstrap and tokens.css; later rules win at equal specificity.
+ * Exceptions where Bootstrap exposes no variable (form-control borders) live in components.css (037).
+ */
+
+:root {
+    --bs-body-bg: var(--tp-page);
+    --bs-body-bg-rgb: var(--tp-page-rgb);
+    --bs-body-color: var(--tp-text);
+    --bs-body-color-rgb: var(--tp-text-rgb);
+    --bs-body-font-family: var(--tp-font-sans);
+    --bs-font-sans-serif: var(--tp-font-sans);
+    --bs-emphasis-color: var(--tp-text);
+    --bs-emphasis-color-rgb: var(--tp-text-rgb);
+    --bs-heading-color: var(--tp-text);
+    --bs-secondary-color: var(--tp-muted);
+    --bs-tertiary-color: var(--tp-muted);
+    --bs-tertiary-bg: var(--tp-surface);
+    --bs-secondary-bg: var(--tp-surface);
+    --bs-border-color: var(--tp-border);
+    --bs-border-color-translucent: var(--tp-border);
+    --bs-border-radius: var(--tp-radius-md);
+    --bs-border-radius-sm: var(--tp-radius-sm);
+    --bs-border-radius-lg: var(--tp-radius-lg);
+    --bs-border-radius-pill: var(--tp-radius-pill);
+    --bs-box-shadow-sm: var(--tp-shadow-1);
+
+    --bs-link-color: var(--tp-link);
+    --bs-link-color-rgb: var(--tp-link-rgb);
+    --bs-link-hover-color: var(--tp-primary-hover);
+    --bs-link-hover-color-rgb: var(--tp-primary-hover-rgb);
+
+    --bs-primary: var(--tp-primary);
+    --bs-primary-rgb: var(--tp-primary-rgb);
+    --bs-success: var(--tp-success);
+    --bs-success-rgb: var(--tp-success-rgb);
+    --bs-warning: var(--tp-accent);
+    --bs-warning-rgb: var(--tp-accent-rgb);
+    --bs-danger: var(--tp-danger);
+    --bs-danger-rgb: var(--tp-danger-rgb);
+    --bs-info: var(--tp-info);
+    --bs-info-rgb: var(--tp-info-rgb);
+
+    --bs-primary-bg-subtle: var(--tp-primary-soft);
+    --bs-primary-border-subtle: color-mix(in srgb, var(--tp-primary) 35%, var(--tp-primary-soft));
+    --bs-primary-text-emphasis: var(--tp-link);
+    --bs-success-bg-subtle: var(--tp-success-soft);
+    --bs-success-border-subtle: color-mix(in srgb, var(--tp-success) 35%, var(--tp-success-soft));
+    --bs-success-text-emphasis: var(--tp-success);
+    --bs-warning-bg-subtle: var(--tp-warning-soft);
+    --bs-warning-border-subtle: color-mix(in srgb, var(--tp-warning) 35%, var(--tp-warning-soft));
+    --bs-warning-text-emphasis: var(--tp-warning);
+    --bs-danger-bg-subtle: var(--tp-danger-soft);
+    --bs-danger-border-subtle: color-mix(in srgb, var(--tp-danger) 35%, var(--tp-danger-soft));
+    --bs-danger-text-emphasis: var(--tp-danger);
+    --bs-info-bg-subtle: var(--tp-info-soft);
+    --bs-info-border-subtle: color-mix(in srgb, var(--tp-info) 35%, var(--tp-info-soft));
+    --bs-info-text-emphasis: var(--tp-info);
+
+    --bs-focus-ring-color: color-mix(in srgb, var(--tp-focus) 35%, transparent);
+}
+
+.btn-primary {
+    --bs-btn-color: var(--tp-on-primary);
+    --bs-btn-bg: var(--tp-primary);
+    --bs-btn-border-color: var(--tp-primary);
+    --bs-btn-hover-color: var(--tp-on-primary);
+    --bs-btn-hover-bg: var(--tp-primary-hover);
+    --bs-btn-hover-border-color: var(--tp-primary-hover);
+    --bs-btn-active-color: var(--tp-on-primary);
+    --bs-btn-active-bg: var(--tp-primary-hover);
+    --bs-btn-active-border-color: var(--tp-primary-hover);
+    --bs-btn-disabled-color: var(--tp-on-primary);
+    --bs-btn-disabled-bg: var(--tp-primary);
+    --bs-btn-disabled-border-color: var(--tp-primary);
+    --bs-btn-focus-shadow-rgb: var(--tp-primary-rgb);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--tp-link);
+    --bs-btn-border-color: var(--tp-primary);
+    --bs-btn-hover-color: var(--tp-on-primary);
+    --bs-btn-hover-bg: var(--tp-primary);
+    --bs-btn-hover-border-color: var(--tp-primary);
+    --bs-btn-active-color: var(--tp-on-primary);
+    --bs-btn-active-bg: var(--tp-primary);
+    --bs-btn-active-border-color: var(--tp-primary);
+    --bs-btn-disabled-color: var(--tp-disabled-text);
+    --bs-btn-disabled-border-color: var(--tp-border);
+    --bs-btn-focus-shadow-rgb: var(--tp-primary-rgb);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--tp-text);
+    --bs-btn-border-color: var(--tp-border-strong);
+    --bs-btn-hover-color: var(--tp-text);
+    --bs-btn-hover-bg: var(--tp-hover);
+    --bs-btn-hover-border-color: var(--tp-border-strong);
+    --bs-btn-active-color: var(--tp-text);
+    --bs-btn-active-bg: var(--tp-primary-soft);
+    --bs-btn-active-border-color: var(--tp-border-strong);
+    --bs-btn-disabled-color: var(--tp-disabled-text);
+    --bs-btn-disabled-border-color: var(--tp-border);
+}
+
+.card {
+    --bs-card-bg: var(--tp-surface-raised);
+    --bs-card-color: var(--tp-text);
+    --bs-card-border-color: var(--tp-border);
+    --bs-card-cap-bg: var(--tp-surface-raised);
+}
+
+.modal {
+    --bs-modal-bg: var(--tp-surface-overlay);
+    --bs-modal-color: var(--tp-text);
+    --bs-modal-border-color: color-mix(in srgb, var(--tp-primary) 45%, var(--tp-border));
+    --bs-modal-header-border-color: var(--tp-border);
+    --bs-modal-footer-border-color: var(--tp-border);
+    --bs-modal-box-shadow: var(--tp-shadow-overlay);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: var(--tp-scrim);
+    --bs-backdrop-opacity: 1;
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--tp-surface-overlay);
+    --bs-dropdown-color: var(--tp-text);
+    --bs-dropdown-border-color: var(--tp-border);
+    --bs-dropdown-link-color: var(--tp-text);
+    --bs-dropdown-link-hover-bg: var(--tp-hover);
+    --bs-dropdown-link-hover-color: var(--tp-text);
+    --bs-dropdown-link-active-bg: var(--tp-primary-soft);
+    --bs-dropdown-link-active-color: var(--tp-text);
+    --bs-dropdown-header-color: var(--tp-muted);
+    --bs-dropdown-divider-bg: var(--tp-border);
+}
+
+.list-group {
+    --bs-list-group-bg: var(--tp-surface-raised);
+    --bs-list-group-color: var(--tp-text);
+    --bs-list-group-border-color: var(--tp-border);
+    --bs-list-group-action-color: var(--tp-text);
+    --bs-list-group-action-hover-bg: var(--tp-hover);
+    --bs-list-group-action-hover-color: var(--tp-text);
+    --bs-list-group-active-bg: var(--tp-primary);
+    --bs-list-group-active-color: var(--tp-on-primary);
+    --bs-list-group-active-border-color: var(--tp-primary);
+}
+
+.accordion {
+    --bs-accordion-color: var(--tp-text);
+    --bs-accordion-bg: var(--tp-surface-raised);
+    --bs-accordion-border-color: var(--tp-border);
+    --bs-accordion-btn-color: var(--tp-text);
+    --bs-accordion-btn-bg: var(--tp-surface-raised);
+    --bs-accordion-active-color: var(--tp-text);
+    --bs-accordion-active-bg: var(--tp-primary-soft);
+    --bs-accordion-btn-focus-border-color: var(--tp-primary);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--tp-focus) 35%, transparent);
+}
+
+.nav-tabs {
+    --bs-nav-tabs-border-color: var(--tp-border);
+    --bs-nav-tabs-link-hover-border-color: var(--tp-border) var(--tp-border) var(--tp-border);
+    --bs-nav-tabs-link-active-color: var(--tp-text);
+    --bs-nav-tabs-link-active-bg: var(--tp-page);
+    --bs-nav-tabs-link-active-border-color: var(--tp-border) var(--tp-border) var(--tp-page);
+}
+
+.pagination {
+    --bs-pagination-color: var(--tp-link);
+    --bs-pagination-bg: var(--tp-surface-raised);
+    --bs-pagination-border-color: var(--tp-border);
+    --bs-pagination-hover-color: var(--tp-link);
+    --bs-pagination-hover-bg: var(--tp-hover);
+    --bs-pagination-hover-border-color: var(--tp-border);
+    --bs-pagination-focus-color: var(--tp-link);
+    --bs-pagination-focus-bg: var(--tp-hover);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--tp-focus) 35%, transparent);
+    --bs-pagination-active-color: var(--tp-on-primary);
+    --bs-pagination-active-bg: var(--tp-primary);
+    --bs-pagination-active-border-color: var(--tp-primary);
+    --bs-pagination-disabled-color: var(--tp-disabled-text);
+    --bs-pagination-disabled-bg: var(--tp-surface);
+    --bs-pagination-disabled-border-color: var(--tp-border);
+}
+
+.progress {
+    --bs-progress-bg: var(--tp-surface);
+    --bs-progress-bar-bg: var(--tp-primary);
+    --bs-progress-bar-color: var(--tp-on-primary);
+}
+
+.table {
+    --bs-table-color: var(--tp-text);
+    --bs-table-border-color: var(--tp-border);
+    --bs-table-hover-bg: var(--tp-hover);
+    --bs-table-hover-color: var(--tp-text);
+}

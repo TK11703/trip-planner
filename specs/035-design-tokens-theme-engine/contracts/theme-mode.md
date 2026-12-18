@@ -38,8 +38,7 @@ Precedence at load: account preference (when signed in and reachable) → cookie
 ## 5. Theme control (consumed by 036)
 
 - A single control in the topbar replaces the sun/moon toggle: a three-option group (Light, Dark, System) with `role="radiogroup"`, an accessible name, arrow-key navigation, and each option showing an icon plus a visually-hidden text label.
-- The selected option reports `aria-checked="true"`; the resolved appearance for System is announced in the control's description (for example, "System (currently dark)").
-- Save success and failure use a polite live region.
+- The selected option reports `aria-checked`/`checked`; System's title and visually-hidden text say it follows the device setting (it does not announce the resolved appearance).- Save success and failure use a polite live region.
 
 ## 6. JavaScript surface (`window.tripPlannerTheme`)
 
