@@ -31,7 +31,7 @@
 - [X] T009 [US1] Retint `--tp-hero-bg` and the six `--tp-hero-scrim-*` tokens in `tokens.css` to `#08141E` with their current alpha values, and confirm the hero text contrast assertion in `BrandingPaletteCssTests`
 - [X] T010 [US1] Update `BrandingPaletteCssTests` (expected primary, secondary, and accent values), the comment in `tests/TripPlanner.E2E.Tests/SidebarChromeRegressionTests.cs` line 259, and any E2E assertion that pins an old computed color
 - [X] T011 [US1] Review every use of `--tp-accent` and `--tp-accent-text` in `wwwroot/css/*.css` and scoped CSS; replace any use that signals state (selected, unread, warning) with the matching state token, and record the review in the PR
-- [ ] T012 [US1] Run the Theme tests and the 039 axe scans in light and dark at 1280px and 360px; fix any violation by adjusting the call site, not by adding exclusions
+- [X] T012 [US1] Run the Theme tests and the 039 axe scans in light and dark at 1280px and 360px; fix any violation by adjusting the call site, not by adding exclusions
 
 **Checkpoint**: The site is visually Coastline in both themes with passing contrast evidence.
 
@@ -78,3 +78,18 @@
 ## MVP
 
 Phase 1, Phase 2, and US1: the new colors everywhere with enforced contrast. Add US2 so the brand matches, then US3 and US4.
+
+## Implementation notes (2026-12-18)
+
+Open items (T024): run the full E2E suite against the Aspire app, do the manual `quickstart.md` pass, and attach before and after screenshots. Signed-in screens (Trips, a trip, the Inbox) were not scanned because the suite has no authenticated test account.
+
+Verification run: Web tests 901 passed, 3 skipped. `AccessibilityScanTests` and `ConditionEmulationTests` ran against the Web project served standalone (26 passed, 0 skipped) in both themes at 1280px and 360px on the public pages.
+
+Known unrelated failure: `SidebarChromeRegressionTests.PageHeaderIsReadableFlushFullWidthAndScrollsAway` fails on `/` because Home renders no breadcrumb (`EntryBreadcrumb` returns nothing for empty items) while the test reads `.entry-breadcrumb`. It depends on markup, not colors, and the test and Home markup were last changed in 040; it is left for a separate fix.
+
+What landed beyond or differently from the plan:
+
+- **Warning mapping**: with a coral accent, Bootstrap's `--bs-warning` and `.btn-warning` would have turned coral. They now map to `--tp-warning`, and `--tp-on-warning` (plus `--tp-warning-rgb`) was added to the contract, tokens, and tests.
+- **Brand mark**: the destination stop has an on-primary outline because coral alone is nearly invisible on the blue disc; the disc is a flat primary fill (the old blue-to-green gradient is gone); forced-colors uses system colors.
+- **Home transport cues** use the on-image color, not the secondary color, because they sit on the photo overlay.
+- **`StateMessage.Icon`** now takes an `ActionIcon` name and defaults from the tone.
