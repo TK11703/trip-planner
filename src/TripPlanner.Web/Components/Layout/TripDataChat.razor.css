@@ -23,7 +23,6 @@
     --trip-chat-user-bubble-border: color-mix(in srgb, var(--trip-chat-accent) 35%, transparent);
     --trip-chat-link: var(--tp-link);
     --trip-chat-focus: var(--tp-focus);
-    --trip-chat-shadow: var(--tp-shadow-color);
 }
 
 .trip-chat-activator {
@@ -41,7 +40,7 @@
     background: var(--trip-chat-accent);
     color: var(--trip-chat-on-accent);
     font-weight: 650;
-    box-shadow: 0 .25rem 1rem var(--trip-chat-shadow);
+    box-shadow: var(--tp-shadow-overlay);
 }
 
 .trip-chat-activator:hover,
@@ -71,7 +70,7 @@
     border-left: 1px solid var(--trip-chat-border);
     background: var(--trip-chat-surface);
     color: var(--trip-chat-text);
-    box-shadow: -.5rem 0 1.5rem var(--trip-chat-shadow);
+    box-shadow: -.5rem 0 1.5rem var(--tp-shadow-color);
 }
 
 .trip-chat-header {
@@ -172,10 +171,10 @@
     white-space: pre-wrap;
 }
 
-.trip-chat-user-message {
+.trip-chat-transcript .trip-chat-user-message {
     align-self: flex-end;
-    border-color: var(--trip-chat-user-bubble-border) !important;
-    background: var(--trip-chat-user-bubble) !important;
+    border-color: var(--trip-chat-user-bubble-border);
+    background: var(--trip-chat-user-bubble);
 }
 
 .trip-chat-assistant-message {

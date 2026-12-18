@@ -1,0 +1,39 @@
+name: UI quality
+
+on:
+  pull_request:
+    paths:
+      - 'src/TripPlanner.Web/**'
+      - 'tests/TripPlanner.Web.Tests/**'
+      - 'specs/035-design-tokens-theme-engine/contracts/**'
+      - '.github/workflows/ui-quality.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  theme-checks:
+    name: Theme and design-token checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore tests/TripPlanner.Web.Tests
+
+      - name: Theme tests
+        run: dotnet test tests/TripPlanner.Web.Tests --no-restore --filter "FullyQualifiedName~Theme"
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### UI quality"
+            echo "Ran the static theme checks: raw colors, contrast, palette document sync, Bootstrap bridge, legacy aliases, \`!important\`, radius and shadow scales."
+            echo "Browser accessibility, reduced-motion, forced-colors, reflow, and keyboard checks were **not** run here; they need the Aspire app. See docs/design/design-system.md."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -549,7 +549,7 @@
 
     .leg-travel-modes > .btn {
         margin-left: 0;
-        border-radius: var(--bs-border-radius) !important;
+        border-radius: var(--bs-border-radius) !important; /* beats Bootstrap's btn-group corner rules */
     }
 }
 
@@ -621,7 +621,7 @@
     margin-bottom: .25rem;
 }
 
-.text-secondary { color: var(--tp-muted) !important; }
+.text-secondary { color: var(--tp-muted) !important; } /* beats Bootstrap's !important .text-secondary utility */
 
 @media (max-width: 767.98px) {
     .hero-welcome { background: linear-gradient(180deg, var(--tp-hero-scrim-mobile-strong), var(--tp-hero-scrim-mobile-soft)), url("../img/brand/home-hero.jpg") center 40% / cover no-repeat; background-color: var(--tp-hero-bg); }
@@ -659,7 +659,7 @@
         flex-direction: column;
     }
     .notification-item .card-body .d-flex.flex-column.align-items-end {
-        align-items: stretch !important;
+        align-items: stretch !important; /* beats Bootstrap's !important .align-items-end utility */
     }
 }
 
@@ -999,17 +999,17 @@ body:has(.tp-print-shell) {
     .app-topbar,
     .sidebar-backdrop,
     .trip-chat-activator {
-        display: none !important;
+        display: none !important; /* beats layout display utilities when printing */
     }
 
     .app-shell,
     .app-main,
     .app-content {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
+        display: block !important; /* beats layout display utilities when printing */
+        width: 100% !important; /* beats layout sizing when printing */
+        max-width: none !important; /* beats layout sizing when printing */
+        margin: 0 !important; /* beats layout spacing when printing */
+        padding: 0 !important; /* beats layout spacing when printing */
     }
 
     /* Plain white page: drop the themed body gradient/surface tint. */

@@ -47,7 +47,6 @@ All tokens use the `--tp-` prefix. Existing names are kept where they exist (`br
 | Token | Definition |
 |---|---|
 | `--tp-hover` | `color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised))` Day; 10% Night |
-| `--tp-selected` | `var(--tp-primary-soft)` |
 | `--tp-scrim` | Day `#0B111799`; Night `#000000B8` (modal backdrop) |
 | `--tp-shadow-1` | Day `0 1px 2px #14212A14, 0 2px 8px #14212A0F`; Night `0 1px 2px #00000066` (one elevation level) |
 | `--tp-shadow-overlay` | Day `0 12px 32px #14212A2E`; Night `0 12px 32px #000000A6` |

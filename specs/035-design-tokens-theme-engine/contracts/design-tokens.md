@@ -91,4 +91,4 @@ Component-scoped Bootstrap variables set once each (never by overriding the resu
 
 ## 6. Legacy aliases
 
-During 035-038, old names resolve through aliases so unmigrated rules keep working: `--tp-brand` → `--tp-primary`, `--tp-brand-strong` → `--tp-primary-hover`, `--tp-brand-soft` → `--tp-primary-soft`, `--tp-brand-contrast` → `--tp-on-primary`, `--tp-error` → `--tp-danger`, `--tp-selected` → `--tp-primary-soft`, `--tp-secondary-strong` → `--tp-secondary`, `--tp-supporting`/`--tp-sky` → `--tp-accent`/`--tp-info`. 039 deletes the aliases once a repository scan finds zero uses.
+Removed in 039. `--tp-brand*`, `--tp-error`, `--tp-selected`, `--tp-secondary-strong`, `--tp-supporting`, and `--tp-sky` no longer exist; use the role tokens (`--tp-primary*`, `--tp-danger`, `--tp-primary-soft`, `--tp-secondary`, `--tp-accent`, `--tp-info`). `LegacyAliasTests` fails if any reappear.
