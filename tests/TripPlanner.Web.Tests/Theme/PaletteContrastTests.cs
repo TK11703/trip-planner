@@ -19,7 +19,7 @@ public class PaletteContrastTests
         { "link", "primary-soft", 4.5 }, { "text", "primary-soft", 4.5 }, { "muted", "primary-soft", 4.5 },
         { "secondary", "surface-raised", 4.5 }, { "secondary", "secondary-soft", 4.5 }, { "on-secondary", "secondary", 4.5 },
         { "accent-text", "surface-raised", 4.5 }, { "on-accent", "accent", 4.5 },
-        { "success", "surface-raised", 4.5 }, { "success", "success-soft", 4.5 },
+        { "success", "surface-raised", 4.5 }, { "success", "success-soft", 4.5 }, { "on-success", "success", 4.5 },
         { "warning", "surface-raised", 4.5 }, { "warning", "warning-soft", 4.5 },
         { "danger", "surface-raised", 4.5 }, { "danger", "danger-soft", 4.5 }, { "on-danger", "danger", 4.5 },
         { "info", "surface-raised", 4.5 }, { "info", "info-soft", 4.5 },
@@ -71,7 +71,7 @@ public class PaletteContrastTests
         {
             "page", "surface", "surface-raised", "surface-overlay", "text", "muted", "subtle", "border", "border-strong",
             "primary", "primary-hover", "primary-soft", "on-primary", "link", "secondary", "secondary-soft", "on-secondary",
-            "accent", "on-accent", "accent-text", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft",
+            "accent", "on-accent", "accent-text", "success", "on-success", "success-soft", "warning", "warning-soft", "danger", "danger-soft",
             "on-danger", "info", "info-soft", "focus"
         })
         {

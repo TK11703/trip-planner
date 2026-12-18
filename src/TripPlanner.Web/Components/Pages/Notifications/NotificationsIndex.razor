@@ -71,12 +71,12 @@
                                             {
                                                 @if (item.ActionStatus != NotificationActionStatus.Completed)
                                                 {
-                                                    <span class="badge text-bg-primary">Action needed</span>
+                                                    <span class="badge tp-badge-primary">Action needed</span>
                                                 }
                                             }
                                             else
                                             {
-                                                <span class="badge text-bg-secondary">Info</span>
+                                                <span class="badge tp-badge-neutral">Info</span>
                                             }
                                             @if (HasTripLink(item, out var tripId))
                                             {
@@ -89,7 +89,7 @@
                                             <span class="small text-secondary" data-testid="notification-date">@item.CreatedAtUtc.ToLocalTime().ToString("g")</span>
                                             @if (item.ReadAtUtc is null)
                                             {
-                                                <span class="badge text-bg-info">Unread</span>
+                                                <span class="badge tp-badge-info">Unread</span>
                                             }
                                         </div>
                                         <div class="text-body mb-1">@item.Message</div>

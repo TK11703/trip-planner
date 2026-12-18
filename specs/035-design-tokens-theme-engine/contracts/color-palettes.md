@@ -31,6 +31,7 @@ All tokens use the `--tp-` prefix. Existing names are kept where they exist (`br
 | On accent | `--tp-on-accent` | `#14212A` | `#06201B` | Text on accent fill |
 | Accent text | `--tp-accent-text` | `#8A5600` | `#F4B740` | Accent used as text/icon |
 | Success | `--tp-success` | `#1B7A4B` | `#5BD79F` | Success text/icon |
+| On success | `--tp-on-success` | `#FFFFFF` | `#06201B` | Text on success fill |
 | Success soft | `--tp-success-soft` | `#DFF3E8` | `#123425` | Success background |
 | Warning | `--tp-warning` | `#84530A` | `#F4B740` | Warning text/icon |
 | Warning soft | `--tp-warning-soft` | `#FDF0D5` | `#38300F` | Warning background |
@@ -78,6 +79,7 @@ All tokens use the `--tp-` prefix. Existing names are kept where they exist (`br
 | warning on raised / warning-soft | 6.52 / 5.77 | 4.5 | Pass |
 | danger on raised / danger-soft | 6.57 / 5.41 | 4.5 | Pass |
 | on-danger on danger | 6.57 | 4.5 | Pass |
+| on-success on success | 5.34 | 4.5 | Pass |
 | info on raised / info-soft | 5.87 / 4.93 | 4.5 | Pass |
 | border-strong on raised / page | 3.81 / 3.57 | 3.0 | Pass |
 | primary on raised / page (UI) | 5.90 / 5.53 | 3.0 | Pass |
@@ -104,6 +106,7 @@ All tokens use the `--tp-` prefix. Existing names are kept where they exist (`br
 | warning on raised / warning-soft | 9.09 / 7.32 | 4.5 | Pass |
 | danger on raised / danger-soft | 7.38 / 6.86 | 4.5 | Pass |
 | on-danger on danger | 8.26 | 4.5 | Pass |
+| on-success on success | 9.48 | 4.5 | Pass |
 | info on raised / info-soft | 8.86 / 7.50 | 4.5 | Pass |
 | border-strong on raised / page | 4.33 / 5.04 | 3.0 | Pass |
 | primary on raised / page (UI) | 8.35 / 9.71 | 3.0 | Pass |

@@ -40,6 +40,7 @@
 
     /* Status */
     --tp-success: light-dark(#1B7A4B, #5BD79F);
+    --tp-on-success: light-dark(#FFFFFF, #06201B);
     --tp-success-soft: light-dark(#DFF3E8, #123425);
     --tp-warning: light-dark(#84530A, #F4B740);
     --tp-warning-soft: light-dark(#FDF0D5, #38300F);

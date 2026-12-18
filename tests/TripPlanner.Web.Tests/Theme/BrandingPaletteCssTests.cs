@@ -6,6 +6,7 @@ namespace TripPlanner.Web.Tests.Theme;
 public class BrandingPaletteCssTests
 {
     private static readonly string AppCss = WebAssets.Css("app.css");
+    private static readonly string ComponentsCss = WebAssets.Css("components.css");
 
     [Fact]
     public void LightTheme_UsesRefinedTealPalette()
@@ -55,6 +56,7 @@ public class BrandingPaletteCssTests
             "css/tokens.css",
             "css/bootstrap-bridge.css",
             "css/base.css",
+            "css/components.css",
             "css/app.css",
             "TripPlanner.Web.styles.css"
         };
@@ -66,13 +68,13 @@ public class BrandingPaletteCssTests
     [Fact]
     public void TableCards_UseSharedThemeSurfacesAndTransparentTableBackgrounds()
     {
-        var card = Regex.Match(AppCss, @"\.tp-table-card\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
-        var header = Regex.Match(AppCss, @"\.tp-table-card > \.card-header\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
-        var table = Regex.Match(AppCss, @"\.tp-card-table\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var card = Regex.Match(ComponentsCss, @"\.tp-table-card\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var header = Regex.Match(ComponentsCss, @"\.tp-table-card > \.card-header\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
+        var table = Regex.Match(ComponentsCss, @"\.tp-card-table\s*\{(?<body>.*?)\}", RegexOptions.Singleline);
 
         Assert.Contains("background: var(--tp-surface-raised);", card.Groups["body"].Value);
         Assert.Contains("border: 1px solid var(--tp-border);", card.Groups["body"].Value);
-        Assert.Contains("background: var(--tp-surface-raised);", header.Groups["body"].Value);
+        Assert.Contains("background: var(--tp-surface);", header.Groups["body"].Value);
         Assert.Contains("border-bottom: 1px solid var(--tp-border);", header.Groups["body"].Value);
         Assert.Contains("--bs-table-bg: transparent;", table.Groups["body"].Value);
     }

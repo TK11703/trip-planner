@@ -1,0 +1,286 @@
+/*
+ * Shared component rules (037). Tokens only; Bootstrap variables are set in bootstrap-bridge.css.
+ * Rules here exist because Bootstrap exposes no variable for the property.
+ */
+
+/* ===== Forms ===== */
+.form-label {
+    color: var(--tp-text);
+    font-weight: var(--tp-weight-semibold);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--tp-border-strong);
+    background-color: var(--tp-surface-raised);
+    color: var(--tp-text);
+}
+
+.form-control::placeholder {
+    color: var(--tp-subtle);
+    opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tp-primary);
+    background-color: var(--tp-surface-raised);
+    color: var(--tp-text);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    border-color: var(--tp-border);
+    background-color: var(--tp-surface);
+    color: var(--tp-disabled-text);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Native check and radio controls draw their own contrasting glyph on the accent color in both themes. */
+.form-check:not(.form-switch) > .form-check-input[type="checkbox"],
+.form-check > .form-check-input[type="radio"] {
+    appearance: auto;
+    accent-color: var(--tp-primary);
+}
+
+/* Keep browser autofill from painting a light well over the themed field. */
+.form-control:-webkit-autofill,
+.form-select:-webkit-autofill {
+    -webkit-text-fill-color: var(--tp-text);
+    box-shadow: inset 0 0 0 100rem var(--tp-surface-raised);
+}
+
+/* Validation: boundary, an icon, and the message text, so state is never color alone. */
+.form-control.invalid,
+.form-select.invalid,
+.form-check-input.invalid {
+    border-color: var(--tp-danger);
+}
+
+.form-control.valid.modified,
+.form-select.valid.modified {
+    border-color: var(--tp-success);
+}
+
+.validation-message {
+    display: flex;
+    align-items: baseline;
+    gap: var(--tp-space-1);
+    margin-top: var(--tp-space-1);
+    color: var(--tp-danger);
+    font-size: var(--tp-text-sm);
+}
+
+.validation-message::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    align-self: center;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1.5 15 14H1L8 1.5Zm-.75 4.5v4h1.5V6h-1.5Zm0 5.25v1.5h1.5v-1.5h-1.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.profile-page .form-check,
+.entry-form-card .form-check {
+    padding-block: var(--tp-space-1);
+}
+
+/* ===== Buttons ===== */
+/* Icon buttons keep a comfortable touch target; the accessible name comes from aria-label or hidden text. */
+.btn:has(> svg) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tp-target-min);
+    min-height: var(--tp-target-min);
+}
+
+/* Actions that sit on the hero photograph use the fixed on-image tokens. */
+.hero-welcome .btn-light {
+    --bs-btn-color: var(--tp-hero-bg);
+    --bs-btn-bg: var(--tp-on-image);
+    --bs-btn-border-color: var(--tp-on-image);
+    --bs-btn-hover-color: var(--tp-hero-bg);
+    --bs-btn-hover-bg: var(--tp-on-image-muted);
+    --bs-btn-hover-border-color: var(--tp-on-image-muted);
+    --bs-btn-active-color: var(--tp-hero-bg);
+    --bs-btn-active-bg: var(--tp-on-image-muted);
+    --bs-btn-active-border-color: var(--tp-on-image-muted);
+}
+
+.hero-welcome .btn-outline-light {
+    --bs-btn-color: var(--tp-on-image);
+    --bs-btn-border-color: var(--tp-on-image-border);
+    --bs-btn-hover-color: var(--tp-hero-bg);
+    --bs-btn-hover-bg: var(--tp-on-image);
+    --bs-btn-hover-border-color: var(--tp-on-image);
+    --bs-btn-active-color: var(--tp-hero-bg);
+    --bs-btn-active-bg: var(--tp-on-image);
+    --bs-btn-active-border-color: var(--tp-on-image);
+}
+
+/* ===== Surfaces ===== */
+.brand-surface,
+.modern-card,
+.card {
+    background: var(--tp-surface-raised);
+    border-color: var(--tp-border);
+    box-shadow: var(--tp-shadow-1);
+}
+
+.brand-surface {
+    border: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius-lg);
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.profile-page form,
+.entry-form-card {
+    background: var(--tp-surface-raised);
+    border: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius-lg);
+    box-shadow: var(--tp-shadow-1);
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.tp-table-card {
+    background: var(--tp-surface-raised);
+    border: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius-lg);
+    box-shadow: var(--tp-shadow-1);
+}
+
+.tp-table-card > .card-header {
+    padding: 0.75rem clamp(1rem, 3vw, 1.5rem);
+    background: var(--tp-surface);
+    border-bottom: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius-lg) var(--tp-radius-lg) 0 0;
+}
+
+.tp-table-card > .card-body {
+    padding: 0;
+    border-radius: 0 0 var(--tp-radius-lg) var(--tp-radius-lg);
+    overflow: hidden;
+}
+
+.tp-card-table {
+    --bs-table-bg: transparent;
+}
+
+.tp-card-table > :not(caption) > tr > :first-child {
+    padding-left: clamp(1rem, 3vw, 1.5rem);
+}
+
+.tp-card-table > :not(caption) > tr > :last-child {
+    padding-right: clamp(1rem, 3vw, 1.5rem);
+}
+
+.tp-card-table > tbody > tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+/* Dates, times, and money line up in every table. */
+.table th,
+.table td {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Keep flush list items inside the card's rounded corners. */
+.card > .list-group-flush:last-child {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+    overflow: hidden;
+}
+
+.state-message {
+    display: flex;
+    gap: var(--tp-space-4);
+    align-items: flex-start;
+    padding: var(--tp-space-4);
+    border: 1px solid var(--tp-border);
+    border-left-width: .35rem;
+    border-radius: var(--tp-radius-lg);
+    background: var(--tp-surface-raised);
+}
+
+/* Interactive cards lift slightly; reduced motion keeps the border change only. */
+.trip-card:hover,
+.trip-card:focus-visible {
+    border-color: color-mix(in srgb, var(--tp-primary) 55%, var(--tp-border));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .card.shadow-sm,
+    .trip-card {
+        transition: transform var(--tp-duration-base) var(--tp-ease), border-color var(--tp-duration-base) var(--tp-ease);
+    }
+
+    .card.shadow-sm:hover,
+    .trip-card:hover,
+    .trip-card:focus-visible {
+        transform: translateY(-2px);
+    }
+
+    .card.tp-static:hover {
+        transform: none;
+    }
+}
+
+/* ===== Badges (replace Bootstrap's text-bg-* so the label always meets contrast) ===== */
+.badge.tp-badge-primary {
+    background-color: var(--tp-primary);
+    color: var(--tp-on-primary);
+}
+
+.badge.tp-badge-neutral {
+    background-color: var(--tp-surface);
+    color: var(--tp-text);
+    box-shadow: inset 0 0 0 1px var(--tp-border-strong);
+}
+
+.badge.tp-badge-success {
+    background-color: var(--tp-success-soft);
+    color: var(--tp-success);
+}
+
+.badge.tp-badge-warning {
+    background-color: var(--tp-warning-soft);
+    color: var(--tp-warning);
+}
+
+.badge.tp-badge-danger {
+    background-color: var(--tp-danger-soft);
+    color: var(--tp-danger);
+}
+
+.badge.tp-badge-info {
+    background-color: var(--tp-info-soft);
+    color: var(--tp-info);
+}
+
+.badge.tp-badge-inverse {
+    background-color: var(--tp-text);
+    color: var(--tp-page);
+}
+
+/* ===== Navigation, tabs ===== */
+.nav-tabs .nav-link.active {
+    font-weight: var(--tp-weight-semibold);
+}
+
+/* ===== Overlays and option lists ===== */
+.tp-option-list,
+.tp-place-suggestions {
+    --bs-list-group-bg: var(--tp-surface-overlay);
+    border-radius: var(--tp-radius-md);
+    box-shadow: var(--tp-shadow-overlay);
+}
+
+.item-color-options {
+    border: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius-md);
+    background: var(--tp-surface-overlay);
+    box-shadow: var(--tp-shadow-overlay);
+}

@@ -346,13 +346,13 @@ else
 
     private bool CanEditContent => _trip is not null && (_trip.IsOwner || _trip.AccessLevel == TripAccessLevel.Collaborator);
     private string AccessLevelLabel => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "Collaborator" : "Viewer";
-    private string AccessBadgeClass => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "text-bg-success" : "text-bg-secondary";
+    private string AccessBadgeClass => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "tp-badge-success" : "tp-badge-neutral";
 
     private static string AccessBadge(TripAccessLevel level) => level switch
     {
-        TripAccessLevel.Owner => "text-bg-dark",
-        TripAccessLevel.Collaborator => "text-bg-success",
-        _ => "text-bg-secondary"
+        TripAccessLevel.Owner => "tp-badge-inverse",
+        TripAccessLevel.Collaborator => "tp-badge-success",
+        _ => "tp-badge-neutral"
     };
 
     private static string AccessText(TripAccessLevel level) => level switch

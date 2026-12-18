@@ -131,9 +131,9 @@
 
     private static string StatusBadgeClass(ParseStatus status) => status switch
     {
-        ParseStatus.Parsed => "text-bg-success",
-        ParseStatus.Failed => "text-bg-danger",
-        ParseStatus.Unsupported => "text-bg-warning",
-        _ => "text-bg-secondary"
+        ParseStatus.Parsed => "tp-badge-success",
+        ParseStatus.Failed => "tp-badge-danger",
+        ParseStatus.Unsupported => "tp-badge-warning",
+        _ => "tp-badge-neutral"
     };
 }

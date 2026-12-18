@@ -9,7 +9,7 @@
         <span class="item-color-preview" style="background-color: @SwatchColor(CurrentValue)" aria-hidden="true"></span>
         <span id="@($"{Id}-name")">@SelectedName</span>
     </summary>
-    <div class="item-color-options shadow-sm" role="group" aria-label="@($"{Label} options")">
+    <div class="item-color-options" role="group" aria-label="@($"{Label} options")">
         @if (AllowNoPreference)
         {
             <button type="button" class="item-color-option" data-color="" aria-pressed="@(string.IsNullOrEmpty(CurrentValue) ? "true" : "false")" @onclick="() => SelectAsync(string.Empty)">

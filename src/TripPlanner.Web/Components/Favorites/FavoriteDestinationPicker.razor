@@ -7,7 +7,7 @@
            @oninput="OnInput" @onfocus="OnFocus" @onfocusout="Close" @onkeydown="OnKeyDown" />
     @if (_open)
     {
-        <ul id="@ListId" class="list-group tp-option-list shadow-sm" role="listbox" aria-label="Favorite destinations">
+        <ul id="@ListId" class="list-group tp-option-list" role="listbox" aria-label="Favorite destinations">
             @if (_matches.Count == 0)
             {
                 <li class="list-group-item small text-secondary">No favorite matches that search.</li>
