@@ -33,7 +33,8 @@ All tokens use the `--tp-` prefix. Token names are unchanged from 035; only valu
 | Success | `--tp-success` | `#1B7A4B` | `#5BD79F` | Success text and icon |
 | On success | `--tp-on-success` | `#FFFFFF` | `#06201B` | Text on success fill |
 | Success soft | `--tp-success-soft` | `#DFF3E8` | `#123425` | Success background |
-| Warning | `--tp-warning` | `#84530A` | `#F4B740` | Warning text and icon |
+| Warning | `--tp-warning` | `#84530A` | `#F4B740` | Warning text and icon, warning button fill |
+| On warning | `--tp-on-warning` | `#FFFFFF` | `#06192B` | Text on warning fill |
 | Warning soft | `--tp-warning-soft` | `#FDF0D5` | `#38300F` | Warning background |
 | Danger | `--tp-danger` | `#B42318` | `#FF8F80` | Danger text and icon, destructive fill |
 | Danger soft | `--tp-danger-soft` | `#FBE4E1` | `#3C1D1B` | Danger background |
@@ -42,7 +43,7 @@ All tokens use the `--tp-` prefix. Token names are unchanged from 035; only valu
 | Info soft | `--tp-info-soft` | `#DDEEF8` | `#12303F` | Info background |
 | Focus ring | `--tp-focus` | `#5B2FC2` | `#C9A8FF` | Focus indicator (2px with 2px offset); violet so it is distinct from the blue primary and the coral accent |
 
-Status colors (success, warning, danger, info and their soft, on-* companions) keep their 035 values so existing meaning does not change.
+Status colors (success, warning, danger, info and their soft, on-* companions) keep their 035 values so existing meaning does not change. The one addition is `--tp-on-warning`: Bootstrap's warning button used the amber accent in Atlas, and now that the accent is coral (never state), warning buttons and `--bs-warning` map to `--tp-warning` with this label color.
 
 ### Derived tokens (computed or retinted; not independently chosen)
 
@@ -79,6 +80,7 @@ The coral accent MUST NOT be used for any state (error, warning, selected, unrea
 | success on raised / success-soft | 5.34 / 4.61 | 4.5 | Pass |
 | on-success on success | 5.34 | 4.5 | Pass |
 | warning on raised / warning-soft | 6.52 / 5.77 | 4.5 | Pass |
+| on-warning on warning | 6.52 | 4.5 | Pass |
 | danger on raised / danger-soft | 6.57 / 5.41 | 4.5 | Pass |
 | on-danger on danger | 6.57 | 4.5 | Pass |
 | info on raised / info-soft | 5.87 / 4.93 | 4.5 | Pass |
@@ -105,6 +107,7 @@ The coral accent MUST NOT be used for any state (error, warning, selected, unrea
 | success on raised / success-soft | 8.54 / 7.56 | 4.5 | Pass |
 | on-success on success | 9.48 | 4.5 | Pass |
 | warning on raised / warning-soft | 8.56 / 7.32 | 4.5 | Pass |
+| on-warning on warning | 9.90 | 4.5 | Pass |
 | danger on raised / danger-soft | 6.95 / 6.86 | 4.5 | Pass |
 | on-danger on danger | 8.26 | 4.5 | Pass |
 | info on raised / info-soft | 8.34 / 7.50 | 4.5 | Pass |

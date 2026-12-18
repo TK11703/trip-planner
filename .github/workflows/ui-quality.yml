@@ -6,6 +6,7 @@ on:
       - 'src/TripPlanner.Web/**'
       - 'tests/TripPlanner.Web.Tests/**'
       - 'specs/035-design-tokens-theme-engine/contracts/**'
+      - 'specs/041-brand-identity-palette/contracts/**'
       - '.github/workflows/ui-quality.yml'
 
 permissions:

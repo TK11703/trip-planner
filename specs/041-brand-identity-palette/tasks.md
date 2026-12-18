@@ -10,14 +10,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `dotnet build TripPlanner.slnx` and `dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme|FullyQualifiedName~Brand"` and record the green baseline
-- [ ] T002 Search `src`, `tests`, `docs`, and `.github` for references to `trip-planner-mark`, `trip-planner-globe`, `home-welcome`, and `about-illustration`; record the result in `research.md` D3 and keep any file that is referenced
+- [X] T001 Run `dotnet build TripPlanner.slnx` and `dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme|FullyQualifiedName~Brand"` and record the green baseline
+- [X] T002 Search `src`, `tests`, `docs`, and `.github` for references to `trip-planner-mark`, `trip-planner-globe`, `home-welcome`, and `about-illustration`; record the result in `research.md` D3 and keep any file that is referenced
 
 ## Phase 2: Foundational (tests first)
 
-- [ ] T003 Point `PaletteDocumentSyncTests` at `specs/041-brand-identity-palette/contracts/color-palettes.md` and rename "Atlas Day/Night" to "Coastline Day/Night" in `PaletteContrastTests` messages and `tokens.css` header comment; expect the sync test to fail until T005
-- [ ] T004 [P] Add `tests/TripPlanner.Web.Tests/Theme/BrandAssetColorTests.cs`: every hex in `wwwroot/img/brand/*.svg` equals a value in the contract; `BrandMark.razor` contains no raw hex and uses `currentColor`; the favicon has a `prefers-color-scheme: dark` block whose values match the contract table in `brand-assets.md`
-- [ ] T005 [P] Add `tests/TripPlanner.Web.Tests/Theme/NoEmojiInUiTests.cs`: no emoji or pictograph code point (including `U+2726`, `U+1F5D9`, variation selector `U+FE0F`) in `.razor` files under `Components/`, and none in `StateMessage` parameter defaults
+- [X] T003 Point `PaletteDocumentSyncTests` at `specs/041-brand-identity-palette/contracts/color-palettes.md` and rename "Atlas Day/Night" to "Coastline Day/Night" in `PaletteContrastTests` messages and `tokens.css` header comment; expect the sync test to fail until T005
+- [X] T004 [P] Add `tests/TripPlanner.Web.Tests/Theme/BrandAssetColorTests.cs`: every hex in `wwwroot/img/brand/*.svg` equals a value in the contract; `BrandMark.razor` contains no raw hex and uses `currentColor`; the favicon has a `prefers-color-scheme: dark` block whose values match the contract table in `brand-assets.md`
+- [X] T005 [P] Add `tests/TripPlanner.Web.Tests/Theme/NoEmojiInUiTests.cs`: no emoji or pictograph code point (including `U+2726`, `U+1F5D9`, variation selector `U+FE0F`) in `.razor` files under `Components/`, and none in `StateMessage` parameter defaults
 
 ## Phase 3: User Story 1 - One new color identity (Priority: P1) MVP
 
@@ -25,12 +25,12 @@
 
 **Independent Test**: `dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"` is green and Home, Trips, a trip, and the Inbox render with blue primaries in both themes.
 
-- [ ] T006 [US1] Replace the role values in `src/TripPlanner.Web/wwwroot/css/tokens.css` with the Coastline Day and Night values from `contracts/color-palettes.md` section 1; keep every token name; update derived tokens (`--tp-scrim`, `--tp-shadow-1`, `--tp-shadow-overlay`, `--tp-shadow-color`) per the contract
-- [ ] T007 [US1] Update the `--tp-*-rgb` companions under `[data-bs-theme]` in `tokens.css` to the new primary, secondary, danger, success, warning, and info values; keep `BootstrapBridgeTests` green
-- [ ] T008 [US1] Recompute the Night chip fills in `contracts/color-palettes.md` section 3 if any item swatch or raised surface differs from this plan, and confirm `EveryItemColor_HasReadableTitleText_OnItsTintedChip_InBothThemes` passes
-- [ ] T009 [US1] Retint `--tp-hero-bg` and the six `--tp-hero-scrim-*` tokens in `tokens.css` to `#08141E` with their current alpha values, and confirm the hero text contrast assertion in `BrandingPaletteCssTests`
-- [ ] T010 [US1] Update `BrandingPaletteCssTests` (expected primary, secondary, and accent values), the comment in `tests/TripPlanner.E2E.Tests/SidebarChromeRegressionTests.cs` line 259, and any E2E assertion that pins an old computed color
-- [ ] T011 [US1] Review every use of `--tp-accent` and `--tp-accent-text` in `wwwroot/css/*.css` and scoped CSS; replace any use that signals state (selected, unread, warning) with the matching state token, and record the review in the PR
+- [X] T006 [US1] Replace the role values in `src/TripPlanner.Web/wwwroot/css/tokens.css` with the Coastline Day and Night values from `contracts/color-palettes.md` section 1; keep every token name; update derived tokens (`--tp-scrim`, `--tp-shadow-1`, `--tp-shadow-overlay`, `--tp-shadow-color`) per the contract
+- [X] T007 [US1] Update the `--tp-*-rgb` companions under `[data-bs-theme]` in `tokens.css` to the new primary, secondary, danger, success, warning, and info values; keep `BootstrapBridgeTests` green
+- [X] T008 [US1] Recompute the Night chip fills in `contracts/color-palettes.md` section 3 if any item swatch or raised surface differs from this plan, and confirm `EveryItemColor_HasReadableTitleText_OnItsTintedChip_InBothThemes` passes
+- [X] T009 [US1] Retint `--tp-hero-bg` and the six `--tp-hero-scrim-*` tokens in `tokens.css` to `#08141E` with their current alpha values, and confirm the hero text contrast assertion in `BrandingPaletteCssTests`
+- [X] T010 [US1] Update `BrandingPaletteCssTests` (expected primary, secondary, and accent values), the comment in `tests/TripPlanner.E2E.Tests/SidebarChromeRegressionTests.cs` line 259, and any E2E assertion that pins an old computed color
+- [X] T011 [US1] Review every use of `--tp-accent` and `--tp-accent-text` in `wwwroot/css/*.css` and scoped CSS; replace any use that signals state (selected, unread, warning) with the matching state token, and record the review in the PR
 - [ ] T012 [US1] Run the Theme tests and the 039 axe scans in light and dark at 1280px and 360px; fix any violation by adjusting the call site, not by adding exclusions
 
 **Checkpoint**: The site is visually Coastline in both themes with passing contrast evidence.
@@ -41,10 +41,10 @@
 
 **Independent Test**: `BrandAssetColorTests` is green; the sidebar mark and a primary button show the same blue per theme.
 
-- [ ] T013 [P] [US2] Redraw `src/TripPlanner.Web/Components/Shared/BrandMark.razor` as the route-and-pin mark in `contracts/brand-assets.md` section 2, and update `BrandMark.razor.css` so the mark sits on the primary disc using `--tp-on-primary` and `--tp-accent`
-- [ ] T014 [P] [US2] Redraw `src/TripPlanner.Web/wwwroot/img/brand/trip-planner-favicon.svg` with the light and dark values in `contracts/brand-assets.md` section 3
-- [ ] T015 [US2] Delete the four unreferenced SVGs confirmed in T002, and remove any matching row from `wwwroot/img/brand/ATTRIBUTION.md`
-- [ ] T016 [US2] Update `BrandSystemContractTests` and `BrandingRefreshContractTests` if they assert the globe markup or deleted files; keep `BrandCopyContractTests` unchanged
+- [X] T013 [P] [US2] Redraw `src/TripPlanner.Web/Components/Shared/BrandMark.razor` as the route-and-pin mark in `contracts/brand-assets.md` section 2, and update `BrandMark.razor.css` so the mark sits on the primary disc using `--tp-on-primary` and `--tp-accent`
+- [X] T014 [P] [US2] Redraw `src/TripPlanner.Web/wwwroot/img/brand/trip-planner-favicon.svg` with the light and dark values in `contracts/brand-assets.md` section 3
+- [X] T015 [US2] Delete the four unreferenced SVGs confirmed in T002, and remove any matching row from `wwwroot/img/brand/ATTRIBUTION.md`
+- [X] T016 [US2] Update `BrandSystemContractTests` and `BrandingRefreshContractTests` if they assert the globe markup or deleted files; keep `BrandCopyContractTests` unchanged
 
 ## Phase 5: User Story 3 - No emoji icons (Priority: P2)
 
@@ -52,21 +52,21 @@
 
 **Independent Test**: `NoEmojiInUiTests` is green and Home, FAQ, Inbox, and a state message show consistent line icons.
 
-- [ ] T017 [US3] Add `clock`, `folder`, `pin`, `globe`, `lock`, `sparkle`, and `close` to `src/TripPlanner.Web/Components/Shared/ActionIcon.razor` (24px, `currentColor`, existing stroke width), and add a bUnit test that each name renders an `svg` with `aria-hidden`
-- [ ] T018 [US3] Change `StateMessage.Icon` to an icon name with tone defaults (info, warning, success, danger), render it through `ActionIcon`, and migrate `RecentTripsList.razor` and `TripAccessState.razor`
-- [ ] T019 [P] [US3] Replace emoji in `Home.razor` (transport cues and tip badges), `Faq.razor`, `InboxDrafts.razor` (location and time), `TripDataChat.razor`, and the dismiss control in `MainLayout.razor` with `ActionIcon`, keeping accessible names
-- [ ] T020 [US3] Update existing bUnit and E2E assertions that matched emoji text (search for the old glyphs in `tests/`)
+- [X] T017 [US3] Add `clock`, `folder`, `pin`, `globe`, `lock`, `sparkle`, and `close` to `src/TripPlanner.Web/Components/Shared/ActionIcon.razor` (24px, `currentColor`, existing stroke width), and add a bUnit test that each name renders an `svg` with `aria-hidden`
+- [X] T018 [US3] Change `StateMessage.Icon` to an icon name with tone defaults (info, warning, success, danger), render it through `ActionIcon`, and migrate `RecentTripsList.razor` and `TripAccessState.razor`
+- [X] T019 [P] [US3] Replace emoji in `Home.razor` (transport cues and tip badges), `Faq.razor`, `InboxDrafts.razor` (location and time), `TripDataChat.razor`, and the dismiss control in `MainLayout.razor` with `ActionIcon`, keeping accessible names
+- [X] T020 [US3] Update existing bUnit and E2E assertions that matched emoji text (search for the old glyphs in `tests/`)
 
 ## Phase 6: User Story 4 - Re-tunable and verified (Priority: P2)
 
-- [ ] T021 [US4] Add a one-line pointer at the top of `specs/035-design-tokens-theme-engine/contracts/color-palettes.md` that Coastline in 041 supersedes it; update the path filter in `.github/workflows/ui-quality.yml` to include `specs/041-brand-identity-palette/contracts/**`
-- [ ] T022 [US4] Update `docs/design/design-system.md`: Coastline palette names, the contract path, the accent rule, the brand-asset rule, and the re-tuning steps
-- [ ] T023 [P] [US4] Update `docs/design/palette-options.md` so Option C shows Day secondary `#17726C` and a note that it was selected
+- [X] T021 [US4] Add a one-line pointer at the top of `specs/035-design-tokens-theme-engine/contracts/color-palettes.md` that Coastline in 041 supersedes it; update the path filter in `.github/workflows/ui-quality.yml` to include `specs/041-brand-identity-palette/contracts/**`
+- [X] T022 [US4] Update `docs/design/design-system.md`: Coastline palette names, the contract path, the accent rule, the brand-asset rule, and the re-tuning steps
+- [X] T023 [P] [US4] Update `docs/design/palette-options.md` so Option C shows Day secondary `#17726C` and a note that it was selected
 
 ## Phase 7: Polish
 
 - [ ] T024 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach before and after screenshots of Home, Trips, a trip, the Inbox, the sidebar (expanded and collapsed), and the favicon to the PR
-- [ ] T025 Update `.specify/feature.json` and the context pointer in `.github/copilot-instructions.md` once 041 implementation starts
+- [X] T025 Update `.specify/feature.json` and the context pointer in `.github/copilot-instructions.md` once 041 implementation starts
 
 ## Dependencies and order
 

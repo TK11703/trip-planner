@@ -1,6 +1,6 @@
 # Design system
 
-How the Trip Planner UI is themed and how the rules are enforced. The palette values live in one place: [`specs/035-design-tokens-theme-engine/contracts/color-palettes.md`](../../specs/035-design-tokens-theme-engine/contracts/color-palettes.md). The token contract is [`design-tokens.md`](../../specs/035-design-tokens-theme-engine/contracts/design-tokens.md) in the same folder.
+How the Trip Planner UI is themed and how the rules are enforced. The palette values live in one place: [`specs/041-brand-identity-palette/contracts/color-palettes.md`](../../specs/041-brand-identity-palette/contracts/color-palettes.md) (it supersedes the 035 Atlas contract). The token contract is [`design-tokens.md`](../../specs/035-design-tokens-theme-engine/contracts/design-tokens.md) in the 035 folder; brand assets and icons are in [`brand-assets.md`](../../specs/041-brand-identity-palette/contracts/brand-assets.md).
 
 ## Tokens
 
@@ -13,7 +13,7 @@ How the Trip Planner UI is themed and how the rules are enforced. The palette va
 
 ## Palettes and modes
 
-Two palettes, Atlas Day and Atlas Night. The saved mode is `light`, `dark`, or `system`:
+Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (Day) or deep navy (Night), a sea-green secondary, and a coral accent. The saved mode is `light`, `dark`, or `system`:
 
 - `data-theme-mode` on `<html>` holds the chosen mode and sets `color-scheme`; `data-bs-theme` holds the resolved mode for Bootstrap.
 - The `tp-theme` cookie stores the choice on the device. Signed-in users choose System, Light or Dark under Profile Settings > Personalization > Appearance; the choice saves to the account immediately (`PUT /api/theme-preference`) and a layout-level `ThemeSync` carries it to every device. System is the default, and visitors follow their device.
@@ -37,6 +37,10 @@ Two palettes, Atlas Day and Atlas Night. The saved mode is `light`, `dark`, or `
 - Interactive targets are at least 44px for primary touch controls and 24px otherwise.
 - Motion uses `--tp-duration-*` and only inside `prefers-reduced-motion: no-preference`.
 - Legacy aliases (`--tp-brand*`, `--tp-error`, `--tp-selected`, `--tp-secondary-strong`, `--tp-supporting`, `--tp-sky`) are removed and must not return.
+- The coral accent (`--tp-accent`) is decorative only: route lines, the logo, illustration. It never signals state, and accent text uses `--tp-accent-text`. Bootstrap's warning maps to `--tp-warning`, not the accent.
+- Success text and icons sit on raised or success-soft backgrounds; Day success on the sunken surface is 4.49:1.
+- Icons come from `ActionIcon`; emoji are never interface icons (`NoEmojiInUiTests`).
+- Brand assets follow the token rule: the sidebar mark is inline SVG using `currentColor` and tokens; the standalone favicon may carry hex only when each value equals a palette value (`BrandAssetColorTests`).
 
 ## Re-tuning a palette
 

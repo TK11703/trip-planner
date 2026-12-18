@@ -31,6 +31,7 @@
 
 - **Decision**: Remove `trip-planner-mark.svg`, `trip-planner-globe.svg`, `home-welcome.svg`, and `about-illustration.svg`.
 - **Why**: A search of `src` and `tests` found no reference to them; they exist only as stale color. Deleting them satisfies the token rule without redrawing art nobody renders. Task T002 repeats the search over `.github` and `docs` first.
+- **T002 result (2026-12-18)**: No reference in `src`, `tests`, `docs`, or `.github`; matches were only historical task lists in specs 004 and 013 and build output. The four files were deleted and the favicon was redrawn.
 - **Alternatives**: Retint all four (about 65 hex edits, no visible effect).
 
 ### D4 - Favicon carries raw hex, enforced by a test

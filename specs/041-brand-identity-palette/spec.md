@@ -58,7 +58,7 @@ Icons across Home, FAQ, Inbox, state messages, the chat button, and dismiss cont
 
 **Acceptance Scenarios**:
 
-1. **Given** Home, **When** the transport cues render, **Then** car, train, plane, and boat use the existing line icons in the secondary color.
+1. **Given** Home, **When** the transport cues render, **Then** car, train, plane, and boat use the existing line icons in the on-image color (they sit on the photo overlay, so the secondary color would not meet contrast).
 2. **Given** a state message, **When** it shows, **Then** its icon is an icon-set glyph chosen by tone, not a text character.
 3. **Given** a screen reader, **When** it reads an icon-only control, **Then** the accessible name is unchanged or improved.
 
@@ -95,7 +95,7 @@ A maintainer reads one contract listing every role, value, and measured contrast
 
 - **FR-001**: The system MUST replace the palette values in `tokens.css` with the Coastline Day and Coastline Night values in `contracts/color-palettes.md`, keeping every token name.
 - **FR-002**: The Day secondary color MUST be the sea green documented in the contract, and indigo MUST no longer appear anywhere in tokens, styles, or brand assets.
-- **FR-003**: The accent color MUST NOT be used to signal state; accent text MUST use `--tp-accent-text`.
+- **FR-003**: The accent color MUST NOT be used to signal state; accent text MUST use `--tp-accent-text`, and Bootstrap's warning variables and `.btn-warning` MUST map to `--tp-warning` with the new `--tp-on-warning` label color, not to the accent.
 - **FR-004**: The focus color MUST be the documented violet in both themes and stay at least 3:1 against the surrounding surface.
 - **FR-005**: The sidebar brand mark MUST be the route-and-pin symbol defined in `contracts/brand-assets.md`, drawn with `currentColor` and tokens.
 - **FR-006**: The favicon MUST switch between Day and Night values by device color scheme, and each hex in it MUST equal a palette value.
