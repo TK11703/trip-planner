@@ -1,5 +1,5 @@
 <div class="state-message state-message-@Tone @Class" role="@Role" aria-live="polite">
-    <div class="state-message-icon" aria-hidden="true">@Icon</div>
+    <div class="state-message-icon" aria-hidden="true"><ActionIcon Name="@(Icon ?? DefaultIcon)" /></div>
     <div>
         <h3 class="h5 mb-1">@Title</h3>
         @if (!string.IsNullOrWhiteSpace(Message))
@@ -18,7 +18,16 @@
     [Parameter] public string? Message { get; set; }
     [Parameter] public string Tone { get; set; } = "info";
     [Parameter] public string Role { get; set; } = "status";
-    [Parameter] public string? Icon { get; set; } = "✦";
+
+    /// <summary>An ActionIcon name; when omitted the icon follows the tone.</summary>
+    [Parameter] public string? Icon { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string DefaultIcon => Tone switch
+    {
+        "success" => "success",
+        "warning" or "error" or "danger" => "warning",
+        _ => "info"
+    };
 }

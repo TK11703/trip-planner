@@ -3,7 +3,7 @@ using Xunit;
 namespace TripPlanner.Web.Tests.Theme;
 
 /// <summary>
-/// Enforces the pairs documented in specs/035-design-tokens-theme-engine/contracts/color-palettes.md:
+/// Enforces the pairs documented in specs/041-brand-identity-palette/contracts/color-palettes.md:
 /// 4.5:1 for text, 3:1 for non-text UI and focus, in both themes.
 /// </summary>
 public class PaletteContrastTests
@@ -20,7 +20,7 @@ public class PaletteContrastTests
         { "secondary", "surface-raised", 4.5 }, { "secondary", "secondary-soft", 4.5 }, { "on-secondary", "secondary", 4.5 },
         { "accent-text", "surface-raised", 4.5 }, { "on-accent", "accent", 4.5 },
         { "success", "surface-raised", 4.5 }, { "success", "success-soft", 4.5 }, { "on-success", "success", 4.5 },
-        { "warning", "surface-raised", 4.5 }, { "warning", "warning-soft", 4.5 },
+        { "warning", "surface-raised", 4.5 }, { "warning", "warning-soft", 4.5 }, { "on-warning", "warning", 4.5 },
         { "danger", "surface-raised", 4.5 }, { "danger", "danger-soft", 4.5 }, { "on-danger", "danger", 4.5 },
         { "info", "surface-raised", 4.5 }, { "info", "info-soft", 4.5 },
         { "border-strong", "surface-raised", 3.0 }, { "border-strong", "page", 3.0 },
@@ -42,7 +42,7 @@ public class PaletteContrastTests
             var ratio = Wcag.Ratio(fg, bg);
             Assert.True(
                 ratio >= minimum,
-                $"{(night ? "Atlas Night" : "Atlas Day")}: --tp-{foreground} {fg} on --tp-{background} {bg} is {ratio:0.00}:1, below {minimum}:1.");
+                $"{(night ? "Coastline Night" : "Coastline Day")}: --tp-{foreground} {fg} on --tp-{background} {bg} is {ratio:0.00}:1, below {minimum}:1.");
         }
     }
 
@@ -71,7 +71,7 @@ public class PaletteContrastTests
         {
             "page", "surface", "surface-raised", "surface-overlay", "text", "muted", "subtle", "border", "border-strong",
             "primary", "primary-hover", "primary-soft", "on-primary", "link", "secondary", "secondary-soft", "on-secondary",
-            "accent", "on-accent", "accent-text", "success", "on-success", "success-soft", "warning", "warning-soft", "danger", "danger-soft",
+            "accent", "on-accent", "accent-text", "success", "on-success", "success-soft", "warning", "on-warning", "warning-soft", "danger", "danger-soft",
             "on-danger", "info", "info-soft", "focus"
         })
         {

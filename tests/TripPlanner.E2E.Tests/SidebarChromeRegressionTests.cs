@@ -256,8 +256,8 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
             await page.WaitForTimeoutAsync(200);
             var brand = await button.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
             Assert.NotEqual("rgba(0, 0, 0, 0)", brand);
-            // --tp-on-primary: white on the Day teal, near-black on the brighter Night mint.
-            var expectedLabel = theme == "dark" ? "rgb(6, 32, 27)" : "rgb(255, 255, 255)";
+            // --tp-on-primary: white on the Day sea blue, deep navy on the lighter Night blue.
+            var expectedLabel = theme == "dark" ? "rgb(6, 25, 43)" : "rgb(255, 255, 255)";
             Assert.Equal(expectedLabel, await button.EvaluateAsync<string>("element => getComputedStyle(element).color"));
 
             await button.HoverAsync();

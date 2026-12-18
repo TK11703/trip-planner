@@ -10,7 +10,7 @@
     {
         <button @ref="_activator" class="trip-chat-activator" type="button" aria-label="@(_isOpen ? "Close trip chat" : "Open trip chat")"
             aria-controls="trip-data-chat-panel" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="ToggleAsync">
-            <span aria-hidden="true">✦</span>
+            <ActionIcon Name="sparkle" />
             <span>Trip chat</span>
         </button>
 
