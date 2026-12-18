@@ -1,22 +1,12 @@
-/* Trip Planner — additional Bootstrap 5.3 theme tokens, responsive helpers, and card touches. */
-:root {
-    --tp-brand: #1b6ec2;
-    --tp-brand-strong: #155595;
-    --tp-surface: #f7f8fb;
-}
-
-body {
-    background: var(--tp-surface);
-}
+/* Trip Planner — component rules, responsive helpers, and card touches. Colors come from tokens.css. */
 
 .card {
-    border: 1px solid rgba(0,0,0,.06);
     border-radius: .75rem;
 }
 
 .card.shadow-sm:hover {
     transform: translateY(-2px);
-    transition: transform 120ms ease-in-out;
+    transition: transform var(--tp-duration-fast) ease-in-out;
 }
 
 .card.tp-static:hover {
@@ -24,13 +14,9 @@ body {
 }
 
 .border-dashed {
-    border-style: dashed !important;
+    border-style: dashed !important; /* beats Bootstrap's !important .border utility */
     border-width: 1px;
-    border-color: rgba(0,0,0,.15) !important;
-}
-
-.trip-timeline .fc {
-    --fc-border-color: rgba(0,0,0,.08);
+    border-color: color-mix(in srgb, var(--tp-primary) 35%, var(--tp-border)) !important; /* beats Bootstrap's !important .border utility */
 }
 
 /* 007: First-party trip resource timeline */
@@ -41,7 +27,7 @@ body {
     --ttl-hour-h: 1.6rem;
     --ttl-row-h: 3.75rem;
     --ttl-item-h: 1.6rem;
-    --ttl-line: var(--tp-border, rgba(0,0,0,.12));
+    --ttl-line: var(--tp-border);
 }
 
 .ttl-scroll {
@@ -49,7 +35,7 @@ body {
     overflow-y: visible;
     border: 1px solid var(--ttl-line);
     border-radius: .5rem;
-    background: var(--tp-surface-raised, #fff);
+    background: var(--tp-surface-raised);
 }
 
 .ttl-grid {
@@ -63,7 +49,7 @@ body {
     position: sticky;
     left: 0;
     z-index: 3;
-    background: var(--tp-surface-raised, #fff);
+    background: var(--tp-surface-raised);
     border-right: 2px solid var(--ttl-line);
     border-bottom: 1px solid var(--ttl-line);
     padding: .35rem .6rem;
@@ -92,7 +78,7 @@ body {
     position: sticky;
     z-index: 2;
     display: flex;
-    background: var(--tp-surface, #faf7f0);
+    background: var(--tp-surface);
     border-bottom: 1px solid var(--ttl-line);
 }
 
@@ -124,7 +110,7 @@ body {
     justify-content: flex-start;
     padding-left: 2px;
     font-size: .68rem;
-    color: var(--tp-muted, #62717c);
+    color: var(--tp-muted);
     border-right: 1px solid var(--ttl-line);
     box-sizing: border-box;
 }
@@ -137,8 +123,8 @@ body {
     cursor: pointer;
 }
 
-.ttl-leg-label:hover { background: var(--tp-brand-soft, #eef4ee); }
-.ttl-leg-label-muted { cursor: default; background: rgba(0,0,0,.02); }
+.ttl-leg-label:hover { background: var(--tp-primary-soft); }
+.ttl-leg-label-muted { cursor: default; background: var(--tp-surface); }
 
 .ttl-leg-meta {
     display: flex;
@@ -151,7 +137,7 @@ body {
 .ttl-leg-count {
     font-size: .72rem;
     font-weight: 600;
-    color: var(--tp-muted, #62717c);
+    color: var(--tp-muted);
     white-space: nowrap;
 }
 
@@ -162,10 +148,10 @@ body {
 
 .ttl-leg-add {
     flex: 0 0 auto;
-    border: 1px solid var(--tp-border, rgba(0,0,0,.16));
+    border: 1px solid var(--tp-border-strong);
     border-radius: .35rem;
-    background: var(--tp-surface-raised, #fff);
-    color: var(--tp-brand-strong, #155595);
+    background: var(--tp-surface-raised);
+    color: var(--tp-link);
     font-size: .7rem;
     font-weight: 600;
     line-height: 1;
@@ -178,12 +164,12 @@ body {
 }
 
 .ttl-leg-add:hover {
-    background: var(--tp-brand-soft, #d5eef1);
-    border-color: var(--tp-brand, #1f7a8c);
+    background: var(--tp-primary-soft);
+    border-color: var(--tp-primary);
 }
 
 .ttl-leg-add:focus-visible {
-    outline: 2px solid var(--tp-focus, #f1a941);
+    outline: 2px solid var(--tp-focus);
     outline-offset: 1px;
 }
 
@@ -192,7 +178,7 @@ body {
     position: sticky;
     left: 0;
     z-index: 3;
-    background: var(--tp-surface-raised, #fff);
+    background: var(--tp-surface-raised);
     border-right: 2px solid var(--ttl-line);
     border-bottom: 1px solid var(--ttl-line);
     padding: .5rem .6rem;
@@ -210,7 +196,7 @@ body {
 
 .ttl-footer-spacer {
     border-bottom: 1px solid var(--ttl-line);
-    background: var(--tp-surface-raised, #fff);
+    background: var(--tp-surface-raised);
 }
 
 /* 014: Jump-to-date navigation menu */
@@ -219,35 +205,9 @@ body {
     overflow-y: auto;
 }
 
-/* Themed modals: keep the dialog surface distinct from the page/backdrop,
-   with a clearly visible border (especially in dark mode) and a strong shadow. */
-.modal {
-    --bs-modal-bg: var(--tp-surface-raised);
-    --bs-modal-color: var(--tp-text);
-    --bs-modal-border-color: color-mix(in srgb, var(--tp-brand) 45%, var(--tp-border));
-    --bs-modal-header-border-color: var(--tp-border);
-    --bs-modal-footer-border-color: var(--tp-border);
-}
-
+/* Modal colors, shadow, and backdrop come from bootstrap-bridge.css. */
 .modal-content {
     border-width: 1px;
-    box-shadow: 0 1.75rem 4rem rgba(0, 0, 0, .45);
-}
-
-[data-bs-theme="dark"] .modal-content {
-    border-color: color-mix(in srgb, var(--tp-brand) 60%, var(--tp-border));
-    box-shadow:
-        0 0 0 1px color-mix(in srgb, var(--tp-brand) 30%, transparent),
-        0 2rem 4.5rem rgba(0, 0, 0, .7);
-}
-
-/* Deepen the backdrop so the dialog reads as a distinct layer above the page. */
-.modal-backdrop.show {
-    --bs-backdrop-opacity: .6;
-}
-
-[data-bs-theme="dark"] .modal-backdrop.show {
-    --bs-backdrop-opacity: .72;
 }
 
 .ttl-lane {
@@ -283,9 +243,9 @@ body {
     top: .25rem;
     bottom: .25rem;
     border-radius: .35rem;
-    background: var(--tp-timeline-band, var(--tp-brand-soft, #d9eadb));
-    border: 1px solid var(--tp-timeline-band-border, rgba(47, 107, 79, .45));
-    box-shadow: inset 0 0 0 1px var(--tp-timeline-band-inner, rgba(255, 255, 255, .25));
+    background: var(--tp-timeline-band);
+    border: 1px solid var(--tp-timeline-band-border);
+    box-shadow: inset 0 0 0 1px var(--tp-timeline-band-inner);
     pointer-events: none;
 }
 
@@ -294,23 +254,23 @@ body {
     top: .35rem;
     height: var(--ttl-item-h, 1.6rem);
     border: none;
-    border-left: 4px solid rgba(0,0,0,.25);
+    border-left: 4px solid var(--tp-item-edge);
     border-radius: .35rem;
-    background: var(--tp-item, #64748b);
-    color: #fff;
+    background: var(--tp-item, var(--tp-item-slate));
+    color: var(--tp-on-image);
     padding: .15rem .4rem;
     text-align: left;
     display: flex;
     align-items: center;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+    box-shadow: var(--tp-shadow-1);
     z-index: 1;
     cursor: pointer;
     text-decoration: none;
 }
 
 .ttl-item:hover { filter: brightness(1.05); z-index: 2; }
-.ttl-item.is-outside { outline: 2px dashed var(--tp-warning, #b7791f); outline-offset: -2px; }
+.ttl-item.is-outside { outline: 2px dashed var(--tp-warning); outline-offset: -2px; }
 
 .ttl-item-title {
     font-size: .72rem;
@@ -382,15 +342,15 @@ body {
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 50%;
-    border: 2px solid rgba(0,0,0,.15);
-    background: var(--tp-swatch, #64748b);
+    border: 2px solid var(--tp-border-strong);
+    background: var(--tp-swatch, var(--tp-item-slate));
     cursor: pointer;
     padding: 0;
 }
 
 .tp-color-swatch.is-selected {
-    border-color: var(--tp-text, #1f2933);
-    box-shadow: 0 0 0 2px var(--tp-focus, #f1a941);
+    border-color: var(--tp-text);
+    box-shadow: 0 0 0 2px var(--tp-focus);
 }
 
 @media (max-width: 576px) {
@@ -403,80 +363,12 @@ body {
     h1.display-5 { font-size: 1.75rem; }
 }
 
-/* Branding Refresh: globe + aurora brand system */
-:root,
-[data-bs-theme="light"] {
-    color-scheme: light;
-    --tp-brand: #1f7a8c;
-    --tp-brand-strong: #12525f;
-    --tp-brand-contrast: #fff;
-    --tp-brand-soft: #d5eef1;
-    --tp-secondary: #4f5bd5;
-    --tp-secondary-strong: #3a44a8;
-    --tp-supporting: #f0a500;
-    --tp-sky: #3aa0c9;
-    --tp-page: #f3f7f9;
-    --tp-surface: #eef4f7;
-    --tp-surface-raised: #ffffff;
-    --tp-text: #16232b;
-    --tp-muted: #566771;
-    --tp-border: rgba(20, 60, 72, .15);
-    --tp-selected: #1f7a8c;
-    --tp-success: #2f7d57;
-    --tp-warning: #b7791f;
-    --tp-error: #b42318;
-    --tp-info: #1f6f9f;
-    --tp-focus: #1f7a8c;
-    --tp-timeline-band: color-mix(in srgb, var(--tp-brand) 22%, var(--tp-surface-raised));
-    --tp-timeline-band-border: color-mix(in srgb, var(--tp-brand) 55%, transparent);
-    --tp-timeline-band-inner: rgba(255, 255, 255, .35);
-    --bs-primary: var(--tp-brand);
-    --bs-primary-rgb: 31,122,140;
-    --bs-body-bg: var(--tp-page);
-    --bs-body-color: var(--tp-text);
-    --bs-border-color: var(--tp-border);
-    --bs-link-color: var(--tp-brand-strong);
-    --bs-link-hover-color: var(--tp-secondary-strong);
-}
-
-[data-bs-theme="dark"] {
-    color-scheme: dark;
-    --tp-brand: #4fe0b5;
-    --tp-brand-strong: #8ff5cf;
-    --tp-brand-contrast: #0a1017;
-    --tp-brand-soft: #10322b;
-    --tp-secondary: #8a7dff;
-    --tp-secondary-strong: #b3a8ff;
-    --tp-supporting: #6fe3ff;
-    --tp-sky: #6fe3ff;
-    --tp-page: #0a1017;
-    --tp-surface: #0f1a24;
-    --tp-surface-raised: #142230;
-    --tp-text: #eaf6f2;
-    --tp-muted: #a3bdb8;
-    --tp-border: rgba(120, 220, 190, .18);
-    --tp-selected: #4fe0b5;
-    --tp-success: #58e6a2;
-    --tp-warning: #ffce6a;
-    --tp-error: #ff9b8f;
-    --tp-info: #7fd4f4;
-    --tp-focus: #6fe3ff;
-    --tp-timeline-band: color-mix(in srgb, var(--tp-brand) 40%, var(--tp-surface-raised));
-    --tp-timeline-band-border: color-mix(in srgb, var(--tp-brand) 78%, transparent);
-    --tp-timeline-band-inner: rgba(125, 199, 155, .22);
-    --bs-primary: var(--tp-brand);
-    --bs-primary-rgb: 79,224,181;
-    --bs-body-bg: var(--tp-page);
-    --bs-body-color: var(--tp-text);
-    --bs-border-color: var(--tp-border);
-    --bs-link-color: var(--tp-brand-strong);
-    --bs-link-hover-color: var(--tp-secondary-strong);
-}
+/* Branding Refresh: globe + aurora brand system. Tokens live in tokens.css. */
 
 body {
     background:
-        radial-gradient(circle at top left, color-mix(in srgb, var(--tp-supporting) 20%, transparent), transparent 32rem),
-        linear-gradient(180deg, var(--tp-page), color-mix(in srgb, var(--tp-page) 90%, var(--tp-brand-soft)));
+        radial-gradient(circle at top left, color-mix(in srgb, var(--tp-accent) 20%, transparent), transparent 32rem),
+        linear-gradient(180deg, var(--tp-page), color-mix(in srgb, var(--tp-page) 90%, var(--tp-primary-soft)));
     color: var(--tp-text);
 }
 
@@ -493,28 +385,23 @@ body {
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--tp-brand), var(--tp-secondary));
-    color: #fff;
+    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
+    color: var(--tp-on-primary);
     font-weight: 800;
     font-size: .9rem;
     line-height: 1;
     flex: 0 0 auto;
 }
 
+/* Dropdown colors come from bootstrap-bridge.css. */
 .dropdown-menu {
-    --bs-dropdown-bg: var(--tp-surface-raised);
-    --bs-dropdown-border-color: var(--tp-border);
-    --bs-dropdown-link-color: var(--tp-text);
-    --bs-dropdown-link-hover-bg: color-mix(in srgb, var(--tp-brand) 12%, var(--tp-surface-raised));
-    --bs-dropdown-link-hover-color: var(--tp-text);
-    background-color: var(--tp-surface-raised);
-    box-shadow: 0 1rem 2.5rem rgba(20, 37, 28, .14);
+    box-shadow: var(--tp-shadow-overlay);
 }
 
 .navbar-modern .dropdown-menu {
     border-color: var(--tp-border);
     border-radius: .85rem;
-    box-shadow: 0 1rem 2.5rem rgba(20, 37, 28, .14);
+    box-shadow: var(--tp-shadow-overlay);
     padding-block: .35rem;
 }
 
@@ -529,7 +416,7 @@ body {
     gap: .55rem;
     font-weight: 800;
     letter-spacing: -.02em;
-    color: var(--tp-brand-strong) !important;
+    color: var(--tp-primary-hover) !important; /* beats the anchor link color the mark is rendered inside */
 }
 
 .brand-mark-icon {
@@ -539,11 +426,11 @@ body {
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--tp-brand), var(--tp-secondary));
-    color: #fff;
+    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
+    color: var(--tp-on-primary);
     display: inline-grid;
     place-items: center;
-    box-shadow: 0 .45rem 1.2rem rgba(18, 82, 95, .28);
+    box-shadow: var(--tp-shadow-1);
 }
 
 .brand-globe {
@@ -553,7 +440,7 @@ body {
 }
 
 .brand-eyebrow {
-    color: var(--tp-secondary-strong);
+    color: var(--tp-secondary);
     font-weight: 800;
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -566,14 +453,14 @@ body {
 .card {
     background: var(--tp-surface-raised);
     border-color: var(--tp-border);
-    box-shadow: 0 1rem 2.5rem rgba(20, 37, 28, .08);
+    box-shadow: var(--tp-shadow-1);
 }
 
 .tp-table-card {
     background: var(--tp-surface-raised);
     border: 1px solid var(--tp-border);
     border-radius: 1.25rem;
-    box-shadow: 0 1rem 2.5rem rgba(20, 37, 28, .08);
+    box-shadow: var(--tp-shadow-1);
 }
 
 .tp-table-card > .card-header {
@@ -605,36 +492,11 @@ body {
     border-bottom-width: 0;
 }
 
-/* Themed list groups (e.g. Itinerary summary, People with access) so flush
-   items match the card surface. Without this the darker default item
-   background squares off the card's rounded bottom corners in dark mode. */
-.list-group {
-    --bs-list-group-bg: var(--tp-surface-raised);
-    --bs-list-group-color: var(--tp-text);
-    --bs-list-group-border-color: var(--tp-border);
-    --bs-list-group-action-color: var(--tp-text);
-    --bs-list-group-action-hover-bg: color-mix(in srgb, var(--tp-brand) 12%, var(--tp-surface-raised));
-    --bs-list-group-action-hover-color: var(--tp-text);
-}
-
+/* List-group and accordion colors come from bootstrap-bridge.css; this keeps flush items inside the card's rounded corners. */
 .card > .list-group-flush:last-child {
     border-bottom-left-radius: inherit;
     border-bottom-right-radius: inherit;
     overflow: hidden;
-}
-
-/* Themed accordions (e.g. the FAQ) so item/button surfaces match the card in
-   dark mode instead of using the darker default page background. */
-.accordion {
-    --bs-accordion-color: var(--tp-text);
-    --bs-accordion-bg: var(--tp-surface-raised);
-    --bs-accordion-border-color: var(--tp-border);
-    --bs-accordion-btn-color: var(--tp-text);
-    --bs-accordion-btn-bg: var(--tp-surface-raised);
-    --bs-accordion-active-color: var(--tp-text);
-    --bs-accordion-active-bg: color-mix(in srgb, var(--tp-brand) 14%, var(--tp-surface-raised));
-    --bs-accordion-btn-focus-border-color: var(--tp-brand);
-    --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--tp-brand) 30%, transparent);
 }
 
 .brand-surface {
@@ -655,18 +517,18 @@ body {
     align-items: center;
     /* Santorini caldera photo (see img/brand/ATTRIBUTION.md); the scrim keeps text readable. */
     background:
-        linear-gradient(90deg, rgba(6,16,26,.88) 0%, rgba(6,16,26,.72) 45%, rgba(6,16,26,.35) 100%),
+        linear-gradient(90deg, var(--tp-hero-scrim-strong) 0%, var(--tp-hero-scrim-mid) 45%, var(--tp-hero-scrim-soft) 100%),
         url("../img/brand/home-hero.jpg") center 40% / cover no-repeat;
-    background-color: #0a1017;
-    color: #fff;
+    background-color: var(--tp-hero-bg);
+    color: var(--tp-on-image);
 }
 
 .hero-welcome > .row { width: 100%; }
 
 .hero-welcome .text-secondary,
-.hero-welcome .lead { color: rgba(255,255,255,.88) !important; }
+.hero-welcome .lead { color: var(--tp-on-image-muted) !important; } /* beats the global .text-secondary rule */
 
-.hero-welcome .btn-outline-light { border-color: rgba(255,255,255,.6); }
+.hero-welcome .btn-outline-light { border-color: var(--tp-on-image-border); }
 
 .hero-media {
     display: block;
@@ -674,7 +536,7 @@ body {
     height: auto;
     max-height: 22rem;
     border-radius: 1.5rem;
-    box-shadow: 0 1.25rem 3rem rgba(0,0,0,.32);
+    box-shadow: var(--tp-shadow-hero);
 }
 
 .transport-cues {
@@ -692,8 +554,8 @@ body {
     gap: .4rem;
     padding: .35rem .75rem;
     border-radius: 999px;
-    background: rgba(255,255,255,.14);
-    border: 1px solid rgba(255,255,255,.28);
+    background: var(--tp-on-image-chip-bg);
+    border: 1px solid var(--tp-on-image-chip-border);
     font-size: .85rem;
     font-weight: 600;
 }
@@ -714,50 +576,21 @@ body {
     display: inline-grid;
     place-items: center;
     font-size: 1.15rem;
-    background: color-mix(in srgb, var(--tp-brand) 16%, var(--tp-surface-raised));
-    border: 1px solid color-mix(in srgb, var(--tp-brand) 40%, var(--tp-border));
+    background: color-mix(in srgb, var(--tp-primary) 16%, var(--tp-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--tp-primary) 40%, var(--tp-border));
 }
 
-.btn-primary {
-    color: var(--tp-brand-contrast);
-    background-color: var(--tp-brand);
-    border-color: var(--tp-brand);
-    --bs-btn-color: var(--tp-brand-contrast);
-    --bs-btn-bg: var(--tp-brand);
-    --bs-btn-border-color: var(--tp-brand);
-    --bs-btn-hover-color: var(--tp-brand-contrast);
-    --bs-btn-hover-bg: var(--tp-brand-strong);
-    --bs-btn-hover-border-color: var(--tp-brand-strong);
-    --bs-btn-active-color: var(--tp-brand-contrast);
-    --bs-btn-active-bg: var(--tp-brand-strong);
-    --bs-btn-active-border-color: var(--tp-brand-strong);
-    --bs-btn-disabled-color: var(--tp-brand-contrast);
-    --bs-btn-disabled-bg: var(--tp-brand);
-    --bs-btn-disabled-border-color: var(--tp-brand);
-    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
-}
-
-.btn-outline-primary {
-    --bs-btn-color: var(--tp-brand-strong);
-    --bs-btn-border-color: var(--tp-brand);
-    --bs-btn-hover-color: var(--tp-brand-contrast);
-    --bs-btn-hover-bg: var(--tp-brand);
-    --bs-btn-hover-border-color: var(--tp-brand);
-    --bs-btn-active-color: var(--tp-brand-contrast);
-    --bs-btn-active-bg: var(--tp-brand);
-    --bs-btn-active-border-color: var(--tp-brand);
-    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
-}
+/* Button colors come from bootstrap-bridge.css. */
 
 /* Destructive actions stay neutral until reached for, so they never compete with the primary save. */
 .tp-delete-action {
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--bs-danger);
-    --bs-btn-hover-border-color: var(--bs-danger);
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--bs-danger);
-    --bs-btn-active-border-color: var(--bs-danger);
-    --bs-btn-focus-shadow-rgb: var(--bs-danger-rgb);
+    --bs-btn-hover-color: var(--tp-on-danger);
+    --bs-btn-hover-bg: var(--tp-danger);
+    --bs-btn-hover-border-color: var(--tp-danger);
+    --bs-btn-active-color: var(--tp-on-danger);
+    --bs-btn-active-bg: var(--tp-danger);
+    --bs-btn-active-border-color: var(--tp-danger);
+    --bs-btn-focus-shadow-rgb: var(--tp-danger-rgb);
 }
 
 /* Modal footer: commit/destructive actions on the left half, dismissal on the right half. */
@@ -805,22 +638,22 @@ body {
 .state-message-info { border-left-color: var(--tp-info); }
 .state-message-success { border-left-color: var(--tp-success); }
 .state-message-warning { border-left-color: var(--tp-warning); }
-.state-message-error { border-left-color: var(--tp-error); }
-.state-message-icon { font-size: 1.35rem; line-height: 1; color: var(--tp-secondary-strong); }
+.state-message-error { border-left-color: var(--tp-danger); }
+.state-message-icon { font-size: 1.35rem; line-height: 1; color: var(--tp-secondary); }
 
 .empty-trip {
-    border: 1px dashed color-mix(in srgb, var(--tp-brand) 50%, var(--tp-border));
-    background: color-mix(in srgb, var(--tp-brand-soft) 55%, var(--tp-surface-raised));
+    border: 1px dashed color-mix(in srgb, var(--tp-primary) 50%, var(--tp-border));
+    background: color-mix(in srgb, var(--tp-primary-soft) 55%, var(--tp-surface-raised));
 }
 
 .empty-trip-globe {
     width: 3.5rem;
     height: 3.5rem;
-    color: var(--tp-brand);
+    color: var(--tp-primary);
 }
 
 .trip-card {
-    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    transition: transform var(--tp-duration-base) ease, box-shadow var(--tp-duration-base) ease, border-color var(--tp-duration-base) ease;
 }
 /* Names and descriptions are clamped so every card in a row keeps the same height. */
 .trip-card-name {
@@ -842,31 +675,8 @@ body {
 .trip-card:hover,
 .trip-card:focus-visible {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--tp-brand) 55%, var(--tp-border));
-    box-shadow: 0 1.25rem 2.75rem rgba(20, 37, 28, .14);
-}
-
-.theme-selector {
-    display: inline-flex;
-    gap: .25rem;
-    padding: .25rem;
-    border: 1px solid var(--tp-border);
-    border-radius: 999px;
-    background: var(--tp-surface);
-}
-/* Keep the control's footprint but hide it until the applied theme is synced,
-   so the active button doesn't visibly flip from Light to Dark on load. */
-.theme-selector-loading {
-    visibility: hidden;
-}
-.theme-selector .btn {
-    border-radius: 999px;
-    padding-inline: .75rem;
-}
-.theme-selector .active {
-    background: var(--tp-selected);
-    color: var(--tp-page);
-    border-color: var(--tp-selected);
+    border-color: color-mix(in srgb, var(--tp-primary) 55%, var(--tp-border));
+    box-shadow: var(--tp-shadow-overlay);
 }
 
 .profile-page form,
@@ -874,7 +684,7 @@ body {
     background: var(--tp-surface-raised);
     border: 1px solid var(--tp-border);
     border-radius: 1.25rem;
-    box-shadow: 0 1rem 2.5rem rgba(20, 37, 28, .08);
+    box-shadow: var(--tp-shadow-1);
     padding: clamp(1rem, 3vw, 1.5rem);
 }
 
@@ -993,7 +803,7 @@ body {
 
 .item-color-option:hover,
 .item-color-option[aria-pressed="true"] {
-    background: var(--tp-brand-soft);
+    background: var(--tp-primary-soft);
 }
 
 .profile-page .form-label,
@@ -1017,8 +827,8 @@ body {
 
 .profile-page .form-check-input:checked,
 .entry-form-card .form-check-input:checked {
-    background-color: var(--tp-brand);
-    border-color: var(--tp-brand);
+    background-color: var(--tp-primary);
+    border-color: var(--tp-primary);
 }
 
 .profile-page .notification-category {
@@ -1033,16 +843,10 @@ body {
     margin-bottom: .25rem;
 }
 
-:focus-visible {
-    outline: .2rem solid var(--tp-focus);
-    outline-offset: .2rem;
-}
-
 .text-secondary { color: var(--tp-muted) !important; }
-.border-dashed { border-color: color-mix(in srgb, var(--tp-brand) 35%, var(--tp-border)) !important; }
 
 @media (max-width: 767.98px) {
-    .hero-welcome { background: linear-gradient(180deg, rgba(6,16,26,.82), rgba(6,16,26,.7)), url("../img/brand/home-hero.jpg") center 40% / cover no-repeat; background-color: #0a1017; }
+    .hero-welcome { background: linear-gradient(180deg, var(--tp-hero-scrim-mobile-strong), var(--tp-hero-scrim-mobile-soft)), url("../img/brand/home-hero.jpg") center 40% / cover no-repeat; background-color: var(--tp-hero-bg); }
     .hero-media { max-height: 16rem; }
     .brand-surface { padding: 1rem; }
     .navbar .btn, .navbar .nav-link { min-height: 44px; display: inline-flex; align-items: center; }
@@ -1057,15 +861,15 @@ body {
     height: 1.35rem;
     padding: 0 .4rem;
     border-radius: 999px;
-    background: var(--tp-brand, #b3261e);
-    color: #fff;
+    background: var(--tp-danger);
+    color: var(--tp-on-danger);
     font-size: .72rem;
     font-weight: 700;
     line-height: 1;
 }
 
 .notification-item.notification-unread {
-    box-shadow: inset .25rem 0 0 var(--tp-brand, #b3261e);
+    box-shadow: inset .25rem 0 0 var(--tp-primary);
 }
 
 .notification-item .card-body {
@@ -1244,7 +1048,7 @@ body {
     border-radius: .75rem;
     overflow: hidden;
     background: var(--tp-surface);
-    box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .05);
+    box-shadow: var(--tp-shadow-1);
 }
 
 .tp-itinerary-grouped .tp-itinerary-leg-card:last-child { margin-bottom: 0; }
@@ -1257,7 +1061,7 @@ body {
 .tp-itinerary-grouped .tp-column-confirmation { width: 14%; }
 .tp-itinerary-grouped .tp-column-cost { width: 10%; }
 .tp-itinerary-grouped .tp-itinerary-table thead th {
-    background: color-mix(in srgb, var(--tp-brand) 16%, var(--tp-surface-raised));
+    background: color-mix(in srgb, var(--tp-primary) 16%, var(--tp-surface-raised));
     min-width: 0;
     padding: .8rem;
     font-size: .75rem;
@@ -1303,7 +1107,7 @@ body {
 .tp-itinerary-grouped .tp-itinerary-leg-confirmation,
 .tp-itinerary-grouped .tp-itinerary-leg-cost { font-size: .8rem; }
 .tp-itinerary-grouped .tp-itinerary-row-add { margin: 0; flex-shrink: 0; width: 44px; justify-content: center; padding: 0; text-decoration: none; }
-.tp-itinerary-grouped .tp-itinerary-row-add:hover { background: var(--tp-brand-soft); }
+.tp-itinerary-grouped .tp-itinerary-row-add:hover { background: var(--tp-primary-soft); }
 .tp-itinerary-grouped .tp-itinerary-leg-expandable { position: relative; padding-inline-end: 3.55rem; }
 .tp-itinerary-grouped .tp-itinerary-leg-expandable .tp-itinerary-title-action,
 .tp-itinerary-grouped .tp-itinerary-leg-expandable .tp-itinerary-row-add { position: relative; z-index: 2; }
@@ -1320,7 +1124,7 @@ body {
     box-shadow: none;
 }
 .tp-itinerary-grouped .tp-itinerary-leg-toggle:focus-visible {
-    outline: 2px solid var(--tp-brand);
+    outline: 2px solid var(--tp-primary);
     outline-offset: -2px;
 }
 .tp-itinerary-grouped .tp-itinerary-leg-toggle::after { position: absolute; right: 1.45rem; margin: 0; }
@@ -1332,7 +1136,7 @@ body {
 .tp-itinerary-grouped .tp-itinerary-item:nth-child(odd) {
     background: color-mix(in srgb, var(--tp-surface-raised) 97%, var(--tp-text));
 }
-.tp-itinerary-grouped .tp-itinerary-item:hover { background: var(--tp-brand-soft); }
+.tp-itinerary-grouped .tp-itinerary-item:hover { background: var(--tp-primary-soft); }
 .tp-itinerary-grouped .tp-itinerary-unassigned-header,
 .tp-itinerary-grouped .tp-itinerary-item-warning,
 .tp-itinerary-grouped .tp-itinerary-item-warning:hover {
@@ -1350,14 +1154,15 @@ body {
 
 /* The print route is a paper preview, so drop the themed page gradient behind it. */
 body:has(.tp-print-shell) {
-    background: #fff;
+    background: var(--tp-print-bg);
 }
 
 .tp-print-shell {
+    color-scheme: light; /* print preview is always light, whatever the app theme */
     max-width: 60rem;
     margin: 0 auto;
     padding: 1.5rem;
-    background: #fff;
+    background: var(--tp-print-bg);
 }
 
 /* Preview what actually prints: let the table shrink to the page instead of scrolling sideways. */
@@ -1375,7 +1180,7 @@ body:has(.tp-print-shell) {
 }
 
 .tp-print-doc {
-    color: #111;
+    color: var(--tp-print-muted);
 }
 
 .tp-print-meta {
@@ -1435,8 +1240,8 @@ body:has(.tp-print-shell) {
     body,
     .tp-print-shell,
     .tp-print-doc {
-        background: #fff !important;
-        background-image: none !important;
+        background: var(--tp-print-bg) !important; /* overrides themed body backgrounds when printing */
+        background-image: none !important; /* overrides the themed body gradient when printing */
     }
 
     .tp-print-shell {
@@ -1460,7 +1265,7 @@ body:has(.tp-print-shell) {
 
     .tp-itinerary-table th,
     .tp-itinerary-table td {
-        border: 1px solid #bbb;
+        border: 1px solid var(--tp-print-border);
         padding: .35rem .5rem;
     }
 
@@ -1475,17 +1280,17 @@ body:has(.tp-print-shell) {
 
     /* Ink-friendly, high-contrast output regardless of the on-screen theme. */
     .tp-print-doc {
-        color: #000;
+        color: var(--tp-print-text);
     }
 
     .tp-itinerary-table thead th {
-        background: #eee !important;
+        background: var(--tp-print-head) !important; /* overrides themed header fill when printing */
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
     .tp-itinerary-leg > th {
-        background: #ddd !important;
+        background: var(--tp-print-leg) !important; /* overrides themed leg fill when printing */
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }

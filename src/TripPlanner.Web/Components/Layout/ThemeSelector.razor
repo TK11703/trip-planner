@@ -1,28 +1,42 @@
 @inherits ApiComponentBase
 @implements IDisposable
+@using Microsoft.AspNetCore.Components.Authorization
+@using TripPlanner.Web.Features.Theme
+@using WebThemeMode = TripPlanner.Web.Features.Theme.ThemeMode
 @inject ThemeStateService ThemeState
 @inject IThemePreferenceApiClient ThemePreferenceApi
 @inject AccountThemeInitializer AccountThemeInitializer
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-<div class="theme-selector @(_initialized ? null : "theme-selector-loading")" role="group" aria-label="Theme preference">
-    <button type="button" class="btn btn-sm theme-toggle" @onclick="ToggleThemeAsync"
-            aria-label="@ToggleLabel" title="@ToggleLabel" disabled="@(!_initialized || _saving)">
-        <ActionIcon Name="@(IsDark ? "moon" : "sun")" />
-    </button>
+<div class="theme-selector @(_initialized ? null : "theme-selector-loading")" role="radiogroup" aria-label="Theme preference">
+    @foreach (var option in Options)
+    {
+        var id = $"theme-mode-{option.Value}";
+        <input type="radio" class="btn-check" name="theme-mode" id="@id" value="@option.Value" autocomplete="off"
+               checked="@(ThemeState.CurrentMode == option.Mode)"
+               disabled="@(!_initialized || _saving)"
+               @onchange="() => SelectAsync(option.Mode)" />
+        <label class="btn btn-sm btn-outline-secondary theme-option" for="@id" title="@option.Description">
+            <ActionIcon Name="@option.Icon" />
+            <span class="visually-hidden">@option.Label</span>
+        </label>
+    }
 </div>
-@if (!string.IsNullOrWhiteSpace(_message))
-{
-    <span class="visually-hidden" aria-live="polite">@_message</span>
-}
+<span class="visually-hidden" role="status" aria-live="polite">@_message</span>
 
 @code {
+    private sealed record ThemeOption(WebThemeMode Mode, string Value, string Label, string Description, string Icon);
+
+    private static readonly ThemeOption[] Options =
+    [
+        new(WebThemeMode.Light, ThemeModeNames.Light, "Light", "Light theme", "sun"),
+        new(WebThemeMode.Dark, ThemeModeNames.Dark, "Dark", "Dark theme", "moon"),
+        new(WebThemeMode.System, ThemeModeNames.System, "System", "System theme (follows your device setting)", "system")
+    ];
+
     private string? _message;
     private bool _initialized;
     private bool _saving;
-    private bool IsDark => ThemeState.CurrentMode == TripPlanner.Web.Features.Theme.ThemeMode.Dark;
-    private string ToggleLabel => IsDark
-        ? "Current theme: Dark. Switch to light theme."
-        : "Current theme: Light. Switch to dark theme.";
 
     protected override void OnInitialized()
     {
@@ -35,7 +49,7 @@
         {
             // The layout renders as static SSR, so the selector (an interactive
             // island) is responsible for syncing the applied theme into state on
-            // load. Without this the toggle resets to its default after a refresh
+            // load. Without this the control resets to its default after a refresh
             // while the page still shows the persisted theme.
             try
             {
@@ -47,27 +61,41 @@
                 // a script that is not ready yet must not take the whole circuit down with it.
             }
 
-            // Reveal only after browser/account state is synced to avoid flashing the wrong icon.
+            // Reveal only after browser/account state is synced to avoid flashing the wrong selection.
             _initialized = true;
             StateHasChanged();
         }
     }
 
-    private async Task ToggleThemeAsync()
+    private async Task SelectAsync(WebThemeMode mode)
     {
-        if (!_initialized || _saving) return;
+        if (!_initialized || _saving || mode == ThemeState.CurrentMode) return;
         _saving = true;
-        var mode = IsDark ? TripPlanner.Contracts.Theme.ThemeMode.Light : TripPlanner.Contracts.Theme.ThemeMode.Dark;
+        var label = Options.First(o => o.Mode == mode).Label;
         try
         {
+            var auth = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var signedIn = auth.User.Identity?.IsAuthenticated == true;
+
+            // Apply on this device first; the account save must never block or undo the choice.
+            await ThemeState.SetModeAsync(
+                mode,
+                signedIn ? ThemeModeSource.AccountPreference : ThemeModeSource.TemporaryVisitorChoice,
+                persistForVisitor: true);
+
+            if (!signedIn)
+            {
+                _message = $"{label} theme applied on this device.";
+                return;
+            }
+
             await CallApiAsync(
                 async () =>
                 {
-                    var response = await ThemePreferenceApi.SaveAsync(mode);
-                    await ThemeState.ApplyAccountPreferenceAsync(response.ThemeMode);
-                    _message = $"{response.ThemeMode} theme saved to your account.";
+                    await ThemePreferenceApi.SaveAsync(mode.ToContract());
+                    _message = $"{label} theme saved to your account.";
                 },
-                _ => _message = "We couldn't save your theme preference. Please try again.");
+                _ => _message = "We couldn't save your theme preference to your account. It is still applied on this device.");
         }
         finally
         {

@@ -1,8 +1,8 @@
 .sidebar-shell,
 .app-topbar {
-    --shell-accent: #1f7a8c;
-    --shell-accent-hover: #175f6d;
-    --shell-accent-contrast: #fff;
+    --shell-accent: var(--tp-primary);
+    --shell-accent-hover: var(--tp-primary-hover);
+    --shell-accent-contrast: var(--tp-on-primary);
 }
 
 .sidebar-shell {
@@ -13,8 +13,9 @@
     width: var(--app-sidebar-expanded-width, 16rem);
     height: 100vh;
     height: 100dvh;
-    background: #1d304a;
-    color: #c8d4e4;
+    background: var(--tp-nav-bg);
+    color: var(--tp-nav-text);
+    box-shadow: inset -1px 0 var(--tp-border); /* inset so the divider adds no layout width at the zero-width mobile state */
 }
 
 .sidebar-shell.sidebar-collapsed {
@@ -29,7 +30,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #52647b transparent;
+    scrollbar-color: var(--tp-border-strong) transparent;
 }
 
 .sidebar-brand {
@@ -43,7 +44,7 @@
 }
 
 .sidebar-brand ::deep .brand-mark {
-    color: #fff !important;
+    color: var(--tp-nav-text) !important; /* beats the brand-mark color set outside this scope */
     font-size: 1rem;
     white-space: nowrap;
 }
@@ -57,7 +58,7 @@
 .sidebar-group-title {
     margin: 0 0 .6rem;
     padding-inline: .75rem;
-    color: #a2b2c8;
+    color: var(--tp-nav-muted);
     font-size: .65rem;
     font-weight: 700;
     letter-spacing: .1em;
@@ -93,19 +94,20 @@
 }
 
 .sidebar-link:hover,
-.sidebar-link:focus-visible,
-.sidebar-link.active {
-    background: #2a3d57;
-    color: #fff;
+.sidebar-link:focus-visible {
+    background: var(--tp-nav-hover);
+    color: var(--tp-nav-text);
 }
 
 .sidebar-link.active {
-    box-shadow: inset 3px 0 #ac90ff;
+    background: var(--tp-nav-active-bg);
+    color: var(--tp-nav-text);
+    box-shadow: inset 3px 0 var(--tp-nav-active-edge);
     font-weight: 600;
 }
 
 .sidebar-link.active ::deep .sidebar-link-icon {
-    color: #c5b3ff;
+    color: var(--tp-nav-active-edge);
 }
 
 .sidebar-primary-link,
@@ -126,9 +128,8 @@
     align-items: center;
     gap: .5rem;
     padding: 1rem .75rem;
-    background-color: #233650;
-    background-image: radial-gradient(#5d6e854d .75px, transparent .75px);
-    background-size: 6px 6px;
+    background-color: var(--tp-surface-raised);
+    border-block: 1px solid var(--tp-border);
 }
 
 .sidebar-profile-person {
@@ -155,8 +156,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #344965;
-    color: #fff;
+    background: var(--tp-primary-soft);
+    color: var(--tp-primary);
 }
 
 .account-avatar ::deep svg {
@@ -173,8 +174,8 @@
     margin-left: auto;
     border-radius: 1rem;
     padding: .1rem .35rem;
-    background: #d83a55;
-    color: #fff;
+    background: var(--tp-danger);
+    color: var(--tp-on-danger);
     font-size: .65rem;
     font-weight: 700;
     line-height: 1.4;
@@ -248,11 +249,11 @@
     align-items: center;
     justify-content: space-between;
     gap: .75rem;
-    border-bottom: 1px solid var(--tp-border, #e2e6ed);
+    border-bottom: 1px solid var(--tp-border);
     padding: .5rem 1.25rem;
-    background: var(--tp-surface-raised, var(--bs-body-bg));
-    color: var(--tp-text, var(--bs-body-color));
-    box-shadow: 0 1px 8px rgba(20, 30, 50, .04);
+    background: var(--tp-surface-raised);
+    color: var(--tp-text);
+    box-shadow: none;
 }
 
 .sidebar-collapsed + .app-topbar {
@@ -348,8 +349,8 @@
 
 .sidebar-shell ::deep :focus-visible,
 .app-topbar ::deep :focus-visible {
-    outline: 3px solid #ac90ff;
-    outline-offset: 2px;
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: var(--tp-focus-offset);
 }
 
 @media (max-width: 991.98px) {
@@ -374,8 +375,8 @@
         width: min(16rem, calc(100vw - 2rem));
         height: 100vh;
         height: 100dvh;
-        background: #1d304a;
-        box-shadow: .5rem 0 1.5rem rgba(0, 0, 0, .2);
+        background: var(--tp-nav-bg);
+        box-shadow: var(--tp-shadow-overlay);
     }
 
     .sidebar-responsive-ready:not(.sidebar-drawer-open) .sidebar-content {
@@ -399,7 +400,7 @@
         width: 100%;
         height: 100%;
         border: 0;
-        background: rgba(9, 18, 31, .55);
+        background: var(--tp-scrim);
     }
 }
 

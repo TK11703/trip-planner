@@ -1,0 +1,238 @@
+/*
+ * Trip Planner design tokens. The ONLY stylesheet that may contain raw color literals.
+ * Palettes (Atlas Day / Atlas Night) are documented in
+ * specs/035-design-tokens-theme-engine/contracts/color-palettes.md and must match this file.
+ * Every color role is light-dark(<day>, <night>); color-scheme is driven by data-theme-mode on <html>.
+ */
+
+:root {
+    color-scheme: light dark;
+
+    /* Surfaces */
+    --tp-page: light-dark(#F5F8F9, #0B1117);
+    --tp-surface: light-dark(#EBF0F2, #101921);
+    --tp-surface-raised: light-dark(#FFFFFF, #16212B);
+    --tp-surface-overlay: light-dark(#FFFFFF, #1D2B37);
+
+    /* Text */
+    --tp-text: light-dark(#14212A, #E9F1F3);
+    --tp-muted: light-dark(#475A66, #A9BBC4);
+    --tp-subtle: light-dark(#586B76, #8FA3AD);
+
+    /* Borders */
+    --tp-border: light-dark(#D3DDE2, #283945);
+    --tp-border-strong: light-dark(#71868F, #6F8795);
+
+    /* Primary (teal brand) */
+    --tp-primary: light-dark(#0E6E80, #3FCFAE);
+    --tp-primary-hover: light-dark(#0A5766, #6CE0C5);
+    --tp-primary-soft: light-dark(#DDF0F4, #12302B);
+    --tp-on-primary: light-dark(#FFFFFF, #06201B);
+    --tp-link: light-dark(#0B5C6C, #6CE0C5);
+
+    /* Secondary, accent */
+    --tp-secondary: light-dark(#4651C4, #A0A8FF);
+    --tp-secondary-soft: light-dark(#E7E9FA, #222850);
+    --tp-on-secondary: light-dark(#FFFFFF, #0B1117);
+    --tp-accent: light-dark(#F2A900, #F4B740);
+    --tp-on-accent: light-dark(#14212A, #06201B);
+    --tp-accent-text: light-dark(#8A5600, #F4B740);
+
+    /* Status */
+    --tp-success: light-dark(#1B7A4B, #5BD79F);
+    --tp-success-soft: light-dark(#DFF3E8, #123425);
+    --tp-warning: light-dark(#84530A, #F4B740);
+    --tp-warning-soft: light-dark(#FDF0D5, #38300F);
+    --tp-danger: light-dark(#B42318, #FF8F80);
+    --tp-danger-soft: light-dark(#FBE4E1, #3C1D1B);
+    --tp-on-danger: light-dark(#FFFFFF, #2A0B08);
+    --tp-info: light-dark(#1D6A9A, #7CC8F2);
+    --tp-info-soft: light-dark(#DDEEF8, #12303F);
+
+    /* Focus */
+    --tp-focus: light-dark(#2457D6, #8CB4FF);
+    --tp-focus-width: 2px;
+    --tp-focus-offset: 2px;
+
+    /* Derived */
+    --tp-hover: light-dark(
+        color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised)),
+        color-mix(in srgb, var(--tp-primary) 10%, var(--tp-surface-raised)));
+    --tp-selected: var(--tp-primary-soft);
+    --tp-scrim: light-dark(#0B111799, #000000B8);
+    --tp-disabled-text: color-mix(in srgb, var(--tp-text) 45%, var(--tp-surface-raised));
+    --tp-shadow-1: 0 1px 2px light-dark(#14212A14, #00000066), 0 2px 8px light-dark(#14212A0F, #00000000);
+    --tp-shadow-overlay: 0 12px 32px light-dark(#14212A2E, #000000A6);
+    --tp-shadow-color: light-dark(#14212A26, #000000A6);
+
+    /* Timeline bands */
+    --tp-timeline-band: light-dark(
+        color-mix(in srgb, var(--tp-primary) 22%, var(--tp-surface-raised)),
+        color-mix(in srgb, var(--tp-primary) 40%, var(--tp-surface-raised)));
+    --tp-timeline-band-border: light-dark(
+        color-mix(in srgb, var(--tp-primary) 55%, transparent),
+        color-mix(in srgb, var(--tp-primary) 78%, transparent));
+    --tp-timeline-band-inner: light-dark(#FFFFFF59, color-mix(in srgb, var(--tp-primary) 22%, transparent));
+    --tp-item-edge: #00000040;
+
+    /* Item swatches (same in both themes) and tinted chip fills (18% Day, 22% Night) */
+    --tp-item-slate: #64748B;
+    --tp-item-teal: #0D9488;
+    --tp-item-blue: #2563EB;
+    --tp-item-green: #2F7D57;
+    --tp-item-gold: #E7B85D;
+    --tp-item-orange: #C96F34;
+    --tp-item-red: #B42318;
+    --tp-item-purple: #7C3AED;
+    --tp-item-pink: #EC4899;
+    --tp-item-indigo: #4F46E5;
+    --tp-item-cyan: #06B6D4;
+    --tp-item-lime: #84CC16;
+    --tp-item-amber: #F59E0B;
+    --tp-item-brown: #92400E;
+    --tp-item-magenta: #C026D3;
+    --tp-item-navy: #1E3A8A;
+    --tp-item-slate-chip: light-dark(color-mix(in srgb, var(--tp-item-slate) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-slate) 22%, var(--tp-surface-raised)));
+    --tp-item-teal-chip: light-dark(color-mix(in srgb, var(--tp-item-teal) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-teal) 22%, var(--tp-surface-raised)));
+    --tp-item-blue-chip: light-dark(color-mix(in srgb, var(--tp-item-blue) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-blue) 22%, var(--tp-surface-raised)));
+    --tp-item-green-chip: light-dark(color-mix(in srgb, var(--tp-item-green) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-green) 22%, var(--tp-surface-raised)));
+    --tp-item-gold-chip: light-dark(color-mix(in srgb, var(--tp-item-gold) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-gold) 22%, var(--tp-surface-raised)));
+    --tp-item-orange-chip: light-dark(color-mix(in srgb, var(--tp-item-orange) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-orange) 22%, var(--tp-surface-raised)));
+    --tp-item-red-chip: light-dark(color-mix(in srgb, var(--tp-item-red) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-red) 22%, var(--tp-surface-raised)));
+    --tp-item-purple-chip: light-dark(color-mix(in srgb, var(--tp-item-purple) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-purple) 22%, var(--tp-surface-raised)));
+    --tp-item-pink-chip: light-dark(color-mix(in srgb, var(--tp-item-pink) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-pink) 22%, var(--tp-surface-raised)));
+    --tp-item-indigo-chip: light-dark(color-mix(in srgb, var(--tp-item-indigo) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-indigo) 22%, var(--tp-surface-raised)));
+    --tp-item-cyan-chip: light-dark(color-mix(in srgb, var(--tp-item-cyan) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-cyan) 22%, var(--tp-surface-raised)));
+    --tp-item-lime-chip: light-dark(color-mix(in srgb, var(--tp-item-lime) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-lime) 22%, var(--tp-surface-raised)));
+    --tp-item-amber-chip: light-dark(color-mix(in srgb, var(--tp-item-amber) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-amber) 22%, var(--tp-surface-raised)));
+    --tp-item-brown-chip: light-dark(color-mix(in srgb, var(--tp-item-brown) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-brown) 22%, var(--tp-surface-raised)));
+    --tp-item-magenta-chip: light-dark(color-mix(in srgb, var(--tp-item-magenta) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-magenta) 22%, var(--tp-surface-raised)));
+    --tp-item-navy-chip: light-dark(color-mix(in srgb, var(--tp-item-navy) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-navy) 22%, var(--tp-surface-raised)));
+
+    /* Image overlays (photo hero): fixed, not theme-aware */
+    --tp-hero-bg: #0A1017;
+    --tp-hero-scrim-strong: #06101AE0;
+    --tp-hero-scrim-mid: #06101AB8;
+    --tp-hero-scrim-soft: #06101A59;
+    --tp-hero-scrim-mobile-strong: #06101AD1;
+    --tp-hero-scrim-mobile-soft: #06101AB3;
+    --tp-on-image: #FFFFFF;
+    --tp-on-image-muted: #FFFFFFE0;
+    --tp-on-image-border: #FFFFFF99;
+    --tp-on-image-chip-bg: #FFFFFF24;
+    --tp-on-image-chip-border: #FFFFFF47;
+    --tp-shadow-hero: 0 1.25rem 3rem #00000052;
+
+    /* Print: fixed light, ink-friendly */
+    --tp-print-bg: #FFFFFF;
+    --tp-print-text: #000000;
+    --tp-print-muted: #111111;
+    --tp-print-border: #BBBBBB;
+    --tp-print-head: #EEEEEE;
+    --tp-print-leg: #DDDDDD;
+
+    /* Navigation (finalized in 036) */
+    --tp-nav-bg: var(--tp-surface);
+    --tp-nav-text: var(--tp-text);
+    --tp-nav-muted: var(--tp-muted);
+    --tp-nav-hover: var(--tp-hover);
+    --tp-nav-active-bg: var(--tp-primary-soft);
+    --tp-nav-active-edge: var(--tp-primary);
+
+    /* Typography */
+    --tp-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --tp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --tp-text-xs: .75rem;
+    --tp-text-sm: .875rem;
+    --tp-text-base: 1rem;
+    --tp-text-lg: 1.125rem;
+    --tp-text-xl: 1.25rem;
+    --tp-text-2xl: 1.5rem;
+    --tp-text-3xl: 1.875rem;
+    --tp-text-4xl: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+    --tp-weight-regular: 400;
+    --tp-weight-medium: 500;
+    --tp-weight-semibold: 600;
+    --tp-weight-bold: 700;
+    --tp-leading-tight: 1.25;
+    --tp-leading-normal: 1.5;
+
+    /* Spacing (4/8-pt) */
+    --tp-space-1: .25rem;
+    --tp-space-2: .5rem;
+    --tp-space-3: .75rem;
+    --tp-space-4: 1rem;
+    --tp-space-5: 1.5rem;
+    --tp-space-6: 2rem;
+    --tp-space-7: 3rem;
+    --tp-space-8: 4rem;
+
+    /* Shape */
+    --tp-radius-sm: .375rem;
+    --tp-radius-md: .625rem;
+    --tp-radius-lg: 1rem;
+    --tp-radius-pill: 999px;
+    --tp-border-width: 1px;
+
+    /* Targets, motion, layers */
+    --tp-target-min: 2.75rem;
+    --tp-duration-fast: 120ms;
+    --tp-duration-base: 200ms;
+    --tp-ease: cubic-bezier(.2, 0, 0, 1);
+    --tp-z-sticky: 900;
+    --tp-z-topbar: 990;
+    --tp-z-sidebar: 1000;
+    --tp-z-drawer: 1200;
+
+    /* Legacy aliases (removed in 039 once unused) */
+    --tp-brand: var(--tp-primary);
+    --tp-brand-strong: var(--tp-primary-hover);
+    --tp-brand-soft: var(--tp-primary-soft);
+    --tp-brand-contrast: var(--tp-on-primary);
+    --tp-secondary-strong: var(--tp-secondary);
+    --tp-supporting: var(--tp-accent);
+    --tp-sky: var(--tp-info);
+    --tp-error: var(--tp-danger);
+}
+
+[data-theme-mode="light"] {
+    color-scheme: light;
+}
+
+[data-theme-mode="dark"] {
+    color-scheme: dark;
+}
+
+/* RGB companions: Bootstrap composes rgba(var(--bs-*-rgb), a). Must equal the hex roles above. */
+[data-bs-theme="light"] {
+    --tp-primary-rgb: 14, 110, 128;
+    --tp-primary-hover-rgb: 10, 87, 102;
+    --tp-link-rgb: 11, 92, 108;
+    --tp-secondary-rgb: 70, 81, 196;
+    --tp-success-rgb: 27, 122, 75;
+    --tp-accent-rgb: 242, 169, 0;
+    --tp-danger-rgb: 180, 35, 24;
+    --tp-info-rgb: 29, 106, 154;
+    --tp-text-rgb: 20, 33, 42;
+    --tp-page-rgb: 245, 248, 249;
+}
+
+[data-bs-theme="dark"] {
+    --tp-primary-rgb: 63, 207, 174;
+    --tp-primary-hover-rgb: 108, 224, 197;
+    --tp-link-rgb: 108, 224, 197;
+    --tp-secondary-rgb: 160, 168, 255;
+    --tp-success-rgb: 91, 215, 159;
+    --tp-accent-rgb: 244, 183, 64;
+    --tp-danger-rgb: 255, 143, 128;
+    --tp-info-rgb: 124, 200, 242;
+    --tp-text-rgb: 233, 241, 243;
+    --tp-page-rgb: 11, 17, 23;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --tp-duration-fast: 1ms;
+        --tp-duration-base: 1ms;
+    }
+}

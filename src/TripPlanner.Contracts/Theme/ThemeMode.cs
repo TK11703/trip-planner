@@ -9,7 +9,10 @@ public enum ThemeMode
     Light,
 
     [JsonStringEnumMemberName("dark")]
-    Dark
+    Dark,
+
+    [JsonStringEnumMemberName("system")]
+    System
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ThemePreferenceSource>))]

@@ -102,13 +102,12 @@
 .category-share { color: var(--bs-warning-text-emphasis); }
 .trip-update-icon.category-share,
 .trip-update-category.category-share { background-color: var(--bs-warning-bg-subtle); }
-.trip-update-icon.category-share { color: #8a5a00; }
-[data-bs-theme="dark"] .trip-update-icon.category-share { color: #ffda6a; }
+.trip-update-icon.category-share { color: var(--tp-accent-text); }
 
-.category-note { color: #087990; }
+.category-note { color: var(--bs-info-text-emphasis); }
 .trip-update-icon.category-note,
-.trip-update-category.category-note { background-color: #cff4fc; }
-.trip-update-icon.category-note { color: #087990; }
+.trip-update-category.category-note { background-color: var(--bs-info-bg-subtle); }
+.trip-update-icon.category-note { color: var(--bs-info-text-emphasis); }
 
 .trip-update-content {
     flex: 1 1 auto;

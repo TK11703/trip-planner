@@ -157,7 +157,7 @@ public class TrackedItemFormDateDefaultTests : BunitContext
         purple.Click();
 
         Assert.Equal("purple", cut.Find("#item-color-name").TextContent, ignoreCase: true);
-        Assert.Contains("#7c3aed", cut.Find("#item-color .item-color-preview").GetAttribute("style"));
+        Assert.Contains("var(--tp-item-purple)", cut.Find("#item-color .item-color-preview").GetAttribute("style"));
         Assert.False(cut.Find("details").HasAttribute("open"));
         Assert.Equal("true", cut.FindAll(".item-color-option").Single(option => option.TextContent.Trim().Equals("purple", StringComparison.OrdinalIgnoreCase)).GetAttribute("aria-pressed"));
 

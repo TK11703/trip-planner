@@ -102,7 +102,7 @@
 
                                         @if (item.TargetType == NotificationTargetType.Trip && item.RelatedTripId is not null && !item.CanOpenTrip)
                                         {
-                                            <div class="mt-2 small text-warning">This trip is no longer available to you.</div>
+                                            <div class="mt-2 small text-warning-emphasis">This trip is no longer available to you.</div>
                                         }
 
                                         @if (item.ActionStatus == NotificationActionStatus.Completed && item.CompletedAtUtc is DateTimeOffset completedAt)

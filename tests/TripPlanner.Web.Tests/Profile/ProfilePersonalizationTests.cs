@@ -24,14 +24,14 @@ public class ProfilePersonalizationTests : BunitContext
 
         var cut = Render<ProfilePage>();
         cut.WaitForAssertion(() => Assert.Equal("purple", cut.Find("#color-activity-name").TextContent));
-        Assert.Contains("#7c3aed", cut.Find("#color-activity .item-color-preview").GetAttribute("style"));
+        Assert.Contains("var(--tp-item-purple)", cut.Find("#color-activity .item-color-preview").GetAttribute("style"));
         Assert.Equal("teal", cut.Find("#color-event-name").TextContent);
         Assert.Equal("No preference (slate)", cut.Find("#color-reminder-name").TextContent);
-        Assert.Contains("#64748b", cut.Find("#color-reminder .item-color-preview").GetAttribute("style"));
+        Assert.Contains("var(--tp-item-slate)", cut.Find("#color-reminder .item-color-preview").GetAttribute("style"));
         var options = cut.FindAll("#color-activity + .item-color-options button");
         Assert.Equal(17, options.Count);
         Assert.All(options, option => Assert.NotNull(option.QuerySelector(".item-color-preview[aria-hidden='true']")));
-        Assert.Contains("#e7b85d", cut.Find("#color-activity + .item-color-options [data-color='gold'] .item-color-preview").GetAttribute("style"));
+        Assert.Contains("var(--tp-item-gold)", cut.Find("#color-activity + .item-color-options [data-color='gold'] .item-color-preview").GetAttribute("style"));
         cut.Find("#color-activity").Click();
         cut.Find("#color-activity + .item-color-options [data-color='gold']").Click();
         cut.Find("#color-event").Click();
@@ -47,7 +47,7 @@ public class ProfilePersonalizationTests : BunitContext
         Assert.False(colors.ContainsKey("event"));
         Assert.False(colors.ContainsKey("reminder"));
         Assert.Equal("gold", cut.Find("#color-activity-name").TextContent);
-        Assert.Contains("#e7b85d", cut.Find("#color-activity .item-color-preview").GetAttribute("style"));
+        Assert.Contains("var(--tp-item-gold)", cut.Find("#color-activity .item-color-preview").GetAttribute("style"));
         Assert.Equal("No preference (slate)", cut.Find("#color-event-name").TextContent);
     }
 

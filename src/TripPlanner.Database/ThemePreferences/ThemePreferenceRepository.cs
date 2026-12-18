@@ -32,10 +32,22 @@ public sealed class ThemePreferenceRepository : IThemePreferenceRepository
         return row.ToRecord();
     }
 
-    private static string ToDatabaseValue(ThemeMode mode) => mode == ThemeMode.Dark ? "dark" : "light";
+    private static string ToDatabaseValue(ThemeMode mode) => mode switch
+    {
+        ThemeMode.Dark => "dark",
+        ThemeMode.System => "system",
+        _ => "light"
+    };
+
+    private static ThemeMode FromDatabaseValue(string value) => value.ToLowerInvariant() switch
+    {
+        "dark" => ThemeMode.Dark,
+        "system" => ThemeMode.System,
+        _ => ThemeMode.Light
+    };
 
     private sealed record ThemePreferenceRow(string TravelerId, string ThemeMode, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc)
     {
-        public ThemePreferenceRecord ToRecord() => new(TravelerId, string.Equals(ThemeMode, "dark", StringComparison.OrdinalIgnoreCase) ? global::TripPlanner.Contracts.Theme.ThemeMode.Dark : global::TripPlanner.Contracts.Theme.ThemeMode.Light, CreatedAtUtc, UpdatedAtUtc);
+        public ThemePreferenceRecord ToRecord() => new(TravelerId, FromDatabaseValue(ThemeMode), CreatedAtUtc, UpdatedAtUtc);
     }
 }
