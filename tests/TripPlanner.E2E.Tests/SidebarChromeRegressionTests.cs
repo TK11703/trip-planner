@@ -47,8 +47,6 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
 
         Assert.Equal("none", await page.Locator(".sidebar-shell").EvaluateAsync<string>(
             "element => getComputedStyle(element).display"));
-        Assert.Equal("none", await page.Locator(".app-topbar").EvaluateAsync<string>(
-            "element => getComputedStyle(element).display"));
         Assert.Equal("none", await page.Locator(".sidebar-backdrop").EvaluateAsync<string>(
             "element => getComputedStyle(element).display"));
         Assert.Equal("block", await page.Locator(".app-shell").EvaluateAsync<string>(
@@ -159,14 +157,14 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                 await Assertions.Expect(header.Locator("h1")).ToHaveTextAsync(title);
                 Assert.Equal("18px", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).fontSize"));
                 Assert.Equal("none", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).textTransform"));
-                Assert.True(await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height") >= 48);
+                Assert.True(await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height") >= 64 - 0.5);
                 Assert.Equal("static", await header.EvaluateAsync<string>("element => getComputedStyle(element).position"));
                 Assert.True(await page.EvaluateAsync<bool>("""
                     () => {
                         const header = document.querySelector('.entry-page-heading');
                         const rect = header.getBoundingClientRect();
                         const main = document.querySelector('.app-main').getBoundingClientRect();
-                        const toolbar = document.querySelector('.app-topbar').getBoundingClientRect();
+                        const brand = document.querySelector('.sidebar-brand').getBoundingClientRect();
                         const intro = header.querySelector('.entry-page-intro').getBoundingClientRect();
                         const icon = header.querySelector('.entry-page-icon svg').getBoundingClientRect();
                         const title = header.querySelector('h1').getBoundingClientRect();
@@ -174,7 +172,8 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                         const nav = header.querySelector('.entry-breadcrumb').getBoundingClientRect();
                         const last = header.querySelector('.breadcrumb-item:last-child').getBoundingClientRect();
                         return Math.abs(rect.x - main.x) < 1 && Math.abs(rect.width - main.width) < 1
-                            && Math.abs(rect.top - toolbar.bottom) < 1
+                            && Math.abs(rect.top - main.top) < 1
+                            && (window.innerWidth < 992 || Math.abs(rect.bottom - brand.bottom) < 1)
                             && Math.abs(intro.width - nav.width) < 1
                             && Math.abs(icon.top + icon.height / 2 - centerY) < 1
                             && Math.abs(title.top + title.height / 2 - centerY) < 1
@@ -189,7 +188,6 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
             await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
             await page.EvaluateAsync("() => window.scrollTo(0, 200)");
             await page.WaitForFunctionAsync("() => document.querySelector('.entry-page-heading').getBoundingClientRect().bottom < 0");
-            Assert.Equal(0, await page.Locator(".app-topbar").EvaluateAsync<double>("element => element.getBoundingClientRect().top"));
         }
     }
 
@@ -234,7 +232,7 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
     }
 
     [AppUnderTestFact]
-    public async Task PrimaryButtonsAndToolbarActionsUseTheLogoBrandInBothThemes()
+    public async Task PrimaryButtonsUseTheLogoBrandInBothThemes()
     {
         var (context, page) = await browsers.NewPageAsync(ViewportScenario.Desktop);
         await using var _ = context;
@@ -251,61 +249,21 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
             """);
 
         var button = page.Locator("#primary-color-check");
-        var toggle = page.Locator(".sidebar-toggle");
         foreach (var theme in new[] { "light", "dark" })
         {
             await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
             await page.Mouse.MoveAsync(0, 0);
             await page.WaitForTimeoutAsync(200);
-            var brand = await toggle.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
+            var brand = await button.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
             Assert.NotEqual("rgba(0, 0, 0, 0)", brand);
             // --tp-on-primary: white on the Day teal, near-black on the brighter Night mint.
             var expectedLabel = theme == "dark" ? "rgb(6, 32, 27)" : "rgb(255, 255, 255)";
-            Assert.Equal(expectedLabel, await toggle.EvaluateAsync<string>("element => getComputedStyle(element).color"));
+            Assert.Equal(expectedLabel, await button.EvaluateAsync<string>("element => getComputedStyle(element).color"));
 
-            await toggle.HoverAsync();
+            await button.HoverAsync();
             await page.WaitForTimeoutAsync(200);
-            var hover = await toggle.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
+            var hover = await button.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
             Assert.NotEqual(brand, hover);
-        }
-    }
-
-    [AppUnderTestTheory]
-    [InlineData(1200, 800)]
-    [InlineData(360, 640)]
-    public async Task ToolbarSignInIconAlignsWithTheVisibleText(int width, int height)
-    {
-        var (context, page) = await browsers.NewPageAsync(new ViewportScenario("sign-in", width, height));
-        await using var _ = context;
-        await page.GotoAsync(E2EEnvironment.Url("/"));
-        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
-
-        var signIn = page.Locator(".app-topbar .topbar-sign-in");
-        await Assertions.Expect(signIn).ToHaveAccessibleNameAsync("Sign in");
-        await Assertions.Expect(signIn).ToHaveAttributeAsync("href", "MicrosoftIdentity/Account/SignIn");
-        foreach (var theme in new[] { "light", "dark" })
-        {
-            await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
-            var offset = await signIn.EvaluateAsync<double>("""
-                button => {
-                    const icon = button.querySelector('svg').getBoundingClientRect();
-                    const label = button.querySelector('.topbar-sign-in-content > span');
-                    const font = getComputedStyle(label);
-                    const canvas = document.createElement('canvas').getContext('2d');
-                    canvas.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
-                    const cap = canvas.measureText('H');
-                    const range = document.createRange();
-                    range.selectNodeContents(label);
-                    const baseline = range.getBoundingClientRect().top + cap.fontBoundingBoxAscent;
-                    return Math.abs(icon.top + icon.height / 2
-                        - (baseline - cap.actualBoundingBoxAscent / 2));
-                }
-                """);
-            Assert.True(offset <= .75, $"Sign-in icon was {offset}px away from the text's cap-height center in {theme} theme at {width}px.");
-            var size = await signIn.BoundingBoxAsync();
-            Assert.NotNull(size);
-            Assert.True(size.Height >= 44);
-            Assert.True(size.Width >= 44);
         }
     }
 

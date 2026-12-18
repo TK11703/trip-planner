@@ -4,12 +4,19 @@ using Microsoft.Extensions.DependencyInjection;
 using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Tests.Auth;
+using TripPlanner.Web.Tests.Navigation;
 using ProfilePage = TripPlanner.Web.Components.Pages.Profile;
 
 namespace TripPlanner.Web.Tests.Profile;
 
 public class ProfilePersonalizationTests : BunitContext
 {
+    public ProfilePersonalizationTests()
+    {
+        this.AddThemeServices();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     [Fact]
     public void ProfilePage_SavesAndClearsItemTypeColors()
     {

@@ -275,6 +275,7 @@
 
 .card {
     --bs-card-border-radius: var(--tp-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--tp-radius-lg) - var(--bs-card-border-width, 1px)); /* header and footer corners must follow the outer radius */
 }
 
 .modal {

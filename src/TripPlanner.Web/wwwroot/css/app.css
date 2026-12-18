@@ -996,7 +996,6 @@ body:has(.tp-print-shell) {
     .tp-print-actions,
     .d-print-none,
     .sidebar-shell,
-    .app-topbar,
     .sidebar-backdrop,
     .trip-chat-activator {
         display: none !important; /* beats layout display utilities when printing */

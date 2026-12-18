@@ -72,6 +72,8 @@ public class TripSurfaceStylesTests
         var stacked = SurfacesCss.Split("@media screen and (max-width: 767.98px)")[1].Split("/* ===== Maps")[0];
         Assert.Contains("attr(data-label)", stacked);
         Assert.Contains("clip-path: inset(50%);", stacked);
+        // Must out-rank the labelled-cell grid rule, or empty cells show a lone label.
+        Assert.Contains("td[data-label]:not(:first-child):empty {\n        display: none;", stacked.Replace("\r\n", "\n"));
 
         var wide = SurfacesCss.Split("@media (min-width: 768px)")[1].Split("}")[0];
         Assert.Contains("min-width: 64rem;", wide);

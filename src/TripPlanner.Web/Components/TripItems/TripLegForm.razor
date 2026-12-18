@@ -130,7 +130,7 @@
                                  @bind-Value="_model.TravelCost" @oninput="CloseCostConverter" placeholder="Optional - leave blank if unknown" />
                     <button @ref="_converterToggle" type="button" class="btn btn-outline-secondary" disabled="@(_submitting || _deleting)"
                             title="Convert this cost into the trip currency"
-                            aria-expanded="@_showCostConverter" aria-controls="leg-cost-converter" @onclick="ToggleCostConverter">
+                            aria-expanded="@_showCostConverter" aria-controls="@(_showCostConverter ? "leg-cost-converter" : null)" @onclick="ToggleCostConverter">
                         @(_showCostConverter ? "Close converter" : "Convert")
                     </button>
                 </div>
@@ -146,8 +146,8 @@
         </div>
     }
     <div class="mb-3">
-        <label class="form-label">Notes</label>
-        <InputTextArea class="form-control" rows="2" @bind-Value="_model.Notes" />
+        <label class="form-label" for="leg-notes">Notes</label>
+        <InputTextArea id="leg-notes" class="form-control" rows="2" @bind-Value="_model.Notes" />
     </div>
     </div>
     <div class="card-footer entry-form-footer">

@@ -5,12 +5,19 @@ using TripPlanner.Web.Components.Shared;
 using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Tests.Auth;
+using TripPlanner.Web.Tests.Navigation;
 using ProfilePage = TripPlanner.Web.Components.Pages.Profile;
 
 namespace TripPlanner.Web.Tests.Profile;
 
 public class ProfileSaveConfirmationTests : BunitContext
 {
+    public ProfileSaveConfirmationTests()
+    {
+        this.AddThemeServices();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     private IRenderedComponent<ProfilePage> RenderProfile(IProfileApiClient? client = null)
     {
         Services.AddSingleton(client ?? new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));

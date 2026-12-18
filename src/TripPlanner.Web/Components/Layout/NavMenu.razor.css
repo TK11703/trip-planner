@@ -1,5 +1,4 @@
-.sidebar-shell,
-.app-topbar {
+.sidebar-shell {
     --shell-accent: var(--tp-primary);
     --shell-accent-hover: var(--tp-primary-hover);
     --shell-accent-contrast: var(--tp-on-primary);
@@ -35,12 +34,15 @@
 
 .sidebar-brand {
     display: flex;
-    min-height: var(--app-topbar-height, 4rem);
+    box-sizing: border-box;
+    height: var(--app-header-height, 4rem);
     flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     gap: .5rem;
-    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--tp-border);
+    padding: .75rem 4rem .75rem 1rem; /* end padding leaves room for the toggle */
+    background: var(--tp-surface-raised);
 }
 
 .sidebar-brand ::deep .brand-mark {
@@ -129,7 +131,7 @@
     gap: .5rem;
     padding: 1rem .75rem;
     background-color: var(--tp-surface-raised);
-    border-block: 1px solid var(--tp-border);
+    border-bottom: 1px solid var(--tp-border);
 }
 
 .sidebar-profile-person {
@@ -181,34 +183,14 @@
     line-height: 1.4;
 }
 
-.topbar-actions ::deep .theme-selector {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem;
-    border: 0;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-}
-
-.topbar-actions ::deep .theme-selector .btn {
-    display: inline-flex;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    border-color: transparent;
-    border-radius: var(--tp-radius-sm);
-    color: inherit;
-}
-
-.topbar-actions ::deep .theme-selector .btn:hover {
-    background: var(--bs-tertiary-bg);
-}
-
 .sidebar-collapsed .sidebar-brand {
     justify-content: center;
     padding-inline: 0;
+}
+
+/* The compact rail has room for one control in the header band: the expand button replaces the logo. */
+.sidebar-collapsed .sidebar-brand ::deep .brand-mark {
+    display: none;
 }
 
 .sidebar-collapsed .sidebar-nav {
@@ -238,48 +220,7 @@
     padding: .75rem 0;
 }
 
-.app-topbar {
-    position: fixed;
-    z-index: var(--tp-z-topbar);
-    top: 0;
-    right: 0;
-    left: var(--app-sidebar-expanded-width, 16rem);
-    display: flex;
-    height: var(--app-topbar-height, 4rem);
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    border-bottom: 1px solid var(--tp-border);
-    padding: .5rem 1.25rem;
-    background: var(--tp-surface-raised);
-    color: var(--tp-text);
-    box-shadow: none;
-}
-
-.sidebar-collapsed + .app-topbar {
-    left: var(--app-sidebar-compact-width, 4.5rem);
-}
-
-.topbar-start,
-.topbar-actions {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: .5rem;
-}
-
-.topbar-start {
-    flex: 1;
-}
-
-.topbar-actions {
-    flex-shrink: 0;
-}
-
 .sidebar-toggle,
-.topbar-icon-button,
-.topbar-new-trip,
-.topbar-sign-in,
 .sidebar-close {
     display: inline-flex;
     position: relative;
@@ -297,52 +238,34 @@
     text-decoration: none;
 }
 
-.sidebar-toggle,
-.topbar-new-trip,
-.topbar-sign-in {
-    background: var(--shell-accent);
-    color: var(--shell-accent-contrast);
+.sidebar-toggle {
+    position: absolute;
+    z-index: 3;
+    top: calc((var(--app-header-height, 4rem) - 2.75rem) / 2);
+    inset-inline-end: .75rem;
+    color: var(--tp-nav-muted);
 }
 
-.topbar-sign-in {
-    padding-inline: .8rem;
-    font-size: .85rem;
-    font-weight: 600;
-}
-
-.topbar-sign-in-content {
-    line-height: 1;
-}
-
-.topbar-sign-in-content ::deep svg {
-    margin-inline-end: .5rem;
-    vertical-align: -.125em;
+.sidebar-collapsed .sidebar-toggle {
+    inset-inline-end: calc((var(--app-sidebar-compact-width, 4.5rem) - 2.75rem) / 2);
 }
 
 .sidebar-toggle:hover,
-.topbar-new-trip:hover,
-.topbar-sign-in:hover {
-    background: var(--shell-accent-hover);
-    color: var(--shell-accent-contrast);
-}
-
-.topbar-icon-button:hover {
-    background: var(--bs-tertiary-bg);
-    color: inherit;
-}
-
-.topbar-icon-button .notification-badge {
-    position: absolute;
-    top: -.1rem;
-    right: -.1rem;
+.sidebar-close:hover {
+    background: var(--tp-nav-hover);
+    color: var(--tp-nav-text);
 }
 
 .sidebar-close {
     display: none;
 }
 
-.sidebar-shell ::deep :focus-visible,
-.app-topbar ::deep :focus-visible {
+.sidebar-shell ::deep :focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: var(--tp-focus-offset);
+}
+
+.sidebar-toggle:focus-visible {
     outline: var(--tp-focus-width) solid var(--tp-focus);
     outline-offset: var(--tp-focus-offset);
 }
@@ -357,9 +280,33 @@
         background: transparent;
     }
 
-    .app-topbar,
-    .sidebar-collapsed + .app-topbar {
-        left: 0;
+    /* Sits at the start of the page's heading band, which reserves room for it. */
+    .sidebar-toggle,
+    .sidebar-collapsed .sidebar-toggle {
+        position: fixed;
+        top: calc((var(--app-header-height, 4rem) - 2.75rem) / 2);
+        inset-inline: .5rem auto;
+        border: 1px solid var(--tp-border-strong);
+        background: var(--tp-surface-raised);
+        color: var(--tp-text);
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--tp-hover);
+        color: var(--tp-text);
+    }
+
+    .sidebar-drawer-open .sidebar-toggle {
+        visibility: hidden;
+    }
+
+    .sidebar-brand,
+    .sidebar-collapsed .sidebar-brand {
+        padding-inline: 1rem;
+    }
+
+    .sidebar-collapsed .sidebar-brand ::deep .brand-mark {
+        display: inline-flex;
     }
 
     .sidebar-content {
@@ -398,26 +345,9 @@
     }
 }
 
-@media (max-width: 575.98px) {
-    .app-topbar {
-        gap: .5rem;
-        padding-inline: .75rem;
-    }
-
-    .topbar-new-trip,
-    .topbar-secondary {
-        display: none; /* Inbox and Sign out stay reachable in the drawer */
-    }
-
-    .topbar-actions {
-        gap: .25rem;
-    }
-}
-
 @media (prefers-reduced-motion: no-preference) {
     .sidebar-link,
-    .sidebar-toggle,
-    .topbar-icon-button {
+    .sidebar-toggle {
         transition: background-color var(--tp-duration-fast) var(--tp-ease);
     }
 }

@@ -1,6 +1,7 @@
 .theme-selector {
     display: inline-flex;
-    gap: .25rem;
+    flex-wrap: wrap;
+    gap: .5rem;
 }
 
 /* Keep the control's footprint but hide it until the chosen mode is synced,
@@ -11,6 +12,7 @@
 
 .theme-selector ::deep .theme-option {
     display: inline-flex;
+    gap: .5rem;
     min-width: var(--tp-target-min);
     min-height: var(--tp-target-min);
     align-items: center;

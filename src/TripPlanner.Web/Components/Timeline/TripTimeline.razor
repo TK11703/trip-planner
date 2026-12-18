@@ -16,7 +16,7 @@ else if (_timeline.Legs.Count == 0 && _timeline.UnassignedItems.Count == 0)
 {
     <div class="border-dashed rounded p-4 text-center text-secondary">
         No trip legs yet. Add a trip leg to start building your timeline, then relate items to it.
-        @if (CanEdit && TripId != Guid.Empty) { <a class="ttl-leg-add" title="Add a trip leg" aria-label="Add a trip leg" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)"><span aria-hidden="true">+</span> Add leg</a> } else if (OnAddLegRequested.HasDelegate) { <button type="button" class="ttl-leg-add" @onclick="AddLegFromFooterAsync"><span aria-hidden="true">+</span> Add leg</button> }
+        @if (CanEdit && TripId != Guid.Empty) { <a class="ttl-leg-add" title="Add a trip leg" aria-label="Add leg to trip" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)"><span aria-hidden="true">+</span> Add leg</a> } else if (OnAddLegRequested.HasDelegate) { <button type="button" class="ttl-leg-add" @onclick="AddLegFromFooterAsync"><span aria-hidden="true">+</span> Add leg</button> }
     </div>
 }
 else
@@ -84,11 +84,11 @@ else
                                 {
                                     @if (OnLegSlotSelected.HasDelegate)
                                     {
-                                        <button type="button" class="ttl-leg-add" title="Add an item to @leg.Title" aria-label="Add an item to @leg.Title" @onclick="() => AddItemToLegAsync(leg)" @onclick:stopPropagation="true"><span aria-hidden="true">+</span> Add item</button>
+                                        <button type="button" class="ttl-leg-add" title="Add an item to @leg.Title" aria-label="Add item to @leg.Title" @onclick="() => AddItemToLegAsync(leg)" @onclick:stopPropagation="true"><span aria-hidden="true">+</span> Add item</button>
                                     }
                                     else
                                     {
-                                        <a class="ttl-leg-add" title="Add an item to @leg.Title" aria-label="Add an item to @leg.Title" href="@LegItemHref(leg)" @onclick:stopPropagation="true"><span aria-hidden="true">+</span> Add item</a>
+                                        <a class="ttl-leg-add" title="Add an item to @leg.Title" aria-label="Add item to @leg.Title" href="@LegItemHref(leg)" @onclick:stopPropagation="true"><span aria-hidden="true">+</span> Add item</a>
                                     }
                                 }
                             </div>
@@ -175,11 +175,11 @@ else
                     <div class="ttl-leg-footer">
                         @if (OnAddLegRequested.HasDelegate)
                         {
-                            <button type="button" class="ttl-leg-add ttl-leg-add-footer" title="Add a trip leg" aria-label="Add a trip leg" @onclick="AddLegFromFooterAsync"><span aria-hidden="true">+</span> Add leg</button>
+                            <button type="button" class="ttl-leg-add ttl-leg-add-footer" title="Add a trip leg" aria-label="Add leg to trip" @onclick="AddLegFromFooterAsync"><span aria-hidden="true">+</span> Add leg</button>
                         }
                         else
                         {
-                            <a class="ttl-leg-add ttl-leg-add-footer" title="Add a trip leg" aria-label="Add a trip leg" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)"><span aria-hidden="true">+</span> Add leg</a>
+                            <a class="ttl-leg-add ttl-leg-add-footer" title="Add a trip leg" aria-label="Add leg to trip" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)"><span aria-hidden="true">+</span> Add leg</a>
                         }
                     </div>
                     <div class="ttl-footer-spacer" style="width:@(TrackWidthPx)px"></div>

@@ -93,8 +93,8 @@ public sealed class ConditionEmulationTests(BrowserFixture browsers)
 
         var small = await page.EvaluateAsync<string[]>("""
             () => {
-                const primary = new Set(['sidebar-toggle', 'topbar-sign-in']);
-                return [...document.querySelectorAll('button, .btn, input:not(.btn-check), select, textarea, .sidebar-toggle, .topbar-sign-in, .theme-option')]
+                const primary = new Set(['sidebar-toggle']);
+                return [...document.querySelectorAll('button, .btn, input:not(.btn-check), select, textarea, .sidebar-toggle')]
                     .filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed')
                     .map(el => {
                         const box = el.getBoundingClientRect();
@@ -110,35 +110,32 @@ public sealed class ConditionEmulationTests(BrowserFixture browsers)
     }
 
     [AppUnderTestFact]
-    public async Task Keyboard_CanChangeTheTheme_WithAVisibleFocusIndicatorAtEachStep()
+    public async Task Keyboard_CanCollapseAndExpandTheNavigation_WithAVisibleFocusIndicatorAtEachStep()
     {
         var (context, page) = await browsers.NewPageAsync(ViewportScenario.Desktop);
         await using var _ = context;
         await page.GotoAsync(E2EEnvironment.Url("/about"));
         await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
 
-        await page.Keyboard.PressAsync("Tab"); // establishes keyboard modality so :focus-visible applies
-        await page.Locator("input[name='theme-mode']").First.FocusAsync();
-
-        var changed = false;
-        for (var step = 0; step < 4 && !changed; step++)
+        var reached = false;
+        for (var i = 0; i < 6 && !reached; i++)
         {
-            await page.Keyboard.PressAsync("ArrowRight");
-            await page.WaitForTimeoutAsync(100);
-            var focus = await page.EvaluateAsync<string>("""
-                () => {
-                    const ring = document.querySelector('.btn-check:focus-visible + .btn');
-                    if (!ring) return 'missing';
-                    const s = getComputedStyle(ring);
-                    return s.outlineStyle !== 'none' || s.boxShadow !== 'none' ? 'visible' : 'hidden';
-                }
-                """);
-            Assert.Equal("visible", focus);
-
-            var mode = await page.EvaluateAsync<string>("() => document.documentElement.dataset.themeMode");
-            changed = mode is "light" or "dark";
+            await page.Keyboard.PressAsync("Tab");
+            reached = await page.EvaluateAsync<bool>("() => document.activeElement?.classList.contains('sidebar-toggle') === true");
         }
 
-        Assert.True(changed, "Arrow keys never selected a Light or Dark theme.");
+        Assert.True(reached, "The navigation button was not reachable by Tab.");
+
+        foreach (var (key, expectedLabel) in new[] { ("Enter", "Expand navigation"), ("Space", "Collapse navigation") })
+        {
+            var ring = await page.EvaluateAsync<string>("() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth; }");
+            Assert.DoesNotContain("none", ring);
+
+            await page.Keyboard.PressAsync(key);
+            await Assertions.Expect(page.Locator(".sidebar-toggle")).ToHaveAttributeAsync("aria-label", expectedLabel);
+            Assert.True(
+                await page.EvaluateAsync<bool>("() => document.activeElement?.classList.contains('sidebar-toggle') === true"),
+                "Focus left the navigation button after activating it.");
+        }
     }
 }

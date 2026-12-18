@@ -2,7 +2,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    min-height: 3rem;
+    min-height: var(--app-header-height, 4rem);
     box-sizing: border-box;
     margin: 0 calc(-1 * var(--app-content-gutter, 0px)) 1.25rem;
     padding: 0 var(--app-content-gutter, 1.25rem);
@@ -77,6 +77,14 @@ h1 {
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
+}
+
+@media (max-width: 991.98px) {
+    /* Room for the fixed navigation button at the start of the band. */
+    .entry-page-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-inline-start: 3.75rem;
+    }
 }
 
 @media (forced-colors: active) {

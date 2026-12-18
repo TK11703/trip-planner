@@ -26,7 +26,7 @@ public sealed class FooterlessLayoutTests : BunitContext
         Assert.DoesNotContain("&copy;", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("href=\"/faq\"", cut.Markup);
         Assert.Contains("href=\"/about\"", cut.Markup);
-        Assert.Single(cut.FindAll("[aria-label='Theme preference']"));
+        Assert.Empty(cut.FindAll("[aria-label='Theme preference']"));
     }
 
     [Fact]

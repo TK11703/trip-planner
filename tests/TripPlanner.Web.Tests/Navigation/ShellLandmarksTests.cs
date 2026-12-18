@@ -43,20 +43,21 @@ public sealed class ShellLandmarksTests : BunitContext
         Assert.Single(cut.FindAll("main"));
         Assert.Equal("Main content", cut.Find("main").GetAttribute("aria-label"));
         Assert.Equal("Application navigation", Assert.Single(cut.FindAll("aside")).GetAttribute("aria-label"));
-        Assert.Equal("Application toolbar", Assert.Single(cut.FindAll("header")).GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll("header"));
         var navigationNames = cut.FindAll("nav").Select(nav => nav.GetAttribute("aria-label")).ToList();
-        Assert.Equal(["Primary navigation", "Quick actions"], navigationNames);
+        Assert.Equal(["Primary navigation"], navigationNames);
         Assert.Equal(navigationNames.Count, navigationNames.Distinct().Count());
     }
 
     [Fact]
-    public void ToolbarOffersOnlyWorkingControls()
+    public void ShellHasNoTopBarAndLeavesThemeChoiceToProfileSettings()
     {
         var cut = RenderLayout();
 
         Assert.Empty(cut.FindAll("input[type='search']"));
-        Assert.Empty(cut.FindAll(".app-topbar input[disabled]"));
-        Assert.Single(cut.FindAll(".app-topbar .theme-selector"));
+        Assert.Empty(cut.FindAll(".app-topbar"));
+        Assert.Empty(cut.FindAll(".theme-selector"));
+        Assert.NotNull(cut.Find(".sidebar-shell > button.sidebar-toggle"));
     }
 
     private sealed class NoopNotifications : INotificationApiClient

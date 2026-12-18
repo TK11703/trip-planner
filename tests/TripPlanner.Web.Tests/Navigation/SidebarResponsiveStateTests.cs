@@ -20,7 +20,7 @@ public sealed class SidebarResponsiveStateTests : BunitContext
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
-        var toggle = cut.Find(".app-topbar .sidebar-toggle");
+        var toggle = cut.Find(".sidebar-shell .sidebar-toggle");
 
         Assert.Equal("Collapse navigation", toggle.GetAttribute("aria-label"));
         Assert.Equal("sidebar-content", toggle.GetAttribute("aria-controls"));
@@ -38,7 +38,7 @@ public sealed class SidebarResponsiveStateTests : BunitContext
     }
 
     [Fact]
-    public async Task MobileDrawerMakesTopbarInertAndRestoresItWhenClosed()
+    public async Task MobileDrawerMakesTheNavigationButtonInertAndRestoresItWhenClosed()
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
         this.AddAuthorization().SetNotAuthorized();
@@ -49,17 +49,17 @@ public sealed class SidebarResponsiveStateTests : BunitContext
         var menu = cut.FindComponent<NavMenu>().Instance;
 
         await cut.InvokeAsync(() => menu.OnViewportChanged(true));
-        await cut.Find(".app-topbar .sidebar-toggle").ClickAsync();
+        await cut.Find(".sidebar-toggle").ClickAsync();
 
-        Assert.True(cut.Find(".app-topbar").HasAttribute("inert"));
+        Assert.True(cut.Find(".sidebar-toggle").HasAttribute("inert"));
         Assert.Equal("dialog", cut.Find("#sidebar-content").GetAttribute("role"));
         Assert.Equal("true", cut.Find("#sidebar-content").GetAttribute("aria-modal"));
 
         await cut.Find(".sidebar-close").ClickAsync();
 
-        Assert.False(cut.Find(".app-topbar").HasAttribute("inert"));
+        Assert.False(cut.Find(".sidebar-toggle").HasAttribute("inert"));
         Assert.Null(cut.Find("#sidebar-content").GetAttribute("role"));
-        Assert.Equal("false", cut.Find(".app-topbar .sidebar-toggle").GetAttribute("aria-expanded"));
+        Assert.Equal("false", cut.Find(".sidebar-toggle").GetAttribute("aria-expanded"));
     }
 
     private sealed class NoopNotifications : INotificationApiClient
