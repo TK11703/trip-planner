@@ -51,4 +51,6 @@
 
 ## Open items
 
-None.
+- **Spike result (D1)**: verified live. A notice raised immediately before `NavigateTo` is shown by the layout host on the destination page ("Trip deleted" on `/trips`), is a polite status, and clears after five seconds. The queued-on-arrival fallback is not needed.
+- **Escape (D2)**: the embedded browser did not raise the native `cancel` event for Escape, so `appDialog.js` also handles `keydown` Escape and prevents the default, so one request reaches the component either way.
+- **Leave guard reach (D3)**: in the running app a dirty form did not prompt for internal link clicks or browser Back, although `beforeunload` is armed. Pages are per-page interactive islands, so those navigations are enhanced navigations that do not consult `NavigationLock`. The `NavigationLock` wiring is unchanged by 042 (only what runs once it is consulted changed; not re-verified against a pre-042 build), so the dialog is shown whenever the lock is consulted (programmatic navigation and the bUnit-covered paths) but link clicks need a separate fix. Tracked as a follow-up.

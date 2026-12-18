@@ -42,6 +42,15 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 - Icons come from `ActionIcon`; emoji are never interface icons (`NoEmojiInUiTests`).
 - Brand assets follow the token rule: the sidebar mark is inline SVG using `currentColor` and tokens; the standalone favicon may carry hex only when each value equals a palette value (`BrandAssetColorTests`).
 
+## Feedback and dialogs
+
+- A completed action is confirmed with `IFeedbackService.Show(...)`, rendered by `FeedbackHost` in `MainLayout`. Raise the notice immediately before the return navigation; the host lives in the layout, so it survives `NavigateTo`.
+- Success and info notices are `role="status"` and clear after five seconds (paused on hover and focus). Warning and error notices are `role="alert"` and stay until dismissed. Copy names the object: "Leg saved", not "Success".
+- Keep an inline message when it sits next to the control that caused it (a field error, the note composer, per-person sharing status). Use a notice for results that appear on another page or after a dialog closes.
+- Confirmations use `ConfirmDialog` over `AppDialog` (a native `<dialog>` opened with `showModal`). Native `confirm`, `alert`, `prompt`, and hand-built `.modal d-block` markup are not allowed (`NoBrowserDialogsTests`).
+- Confirm buttons name the verb and object ("Delete leg", "Discard draft"). Danger dialogs focus Cancel first and use `role="alertdialog"`; Escape and a backdrop click only cancel.
+- Autosaving rows show `Saving…`, `Saved`, or `Couldn't save` with a Retry control in a polite live region; `Saved` clears after five seconds.
+
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).
