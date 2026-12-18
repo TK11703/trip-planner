@@ -1,6 +1,6 @@
 .entry-breadcrumb {
     min-width: 0;
-    max-height: 39px;
+    max-height: 2.75rem;
     overflow-x: auto;
     scrollbar-width: thin;
     font-size: .75rem;
@@ -43,7 +43,7 @@ a {
 
 a:hover,
 a:focus-visible {
-    background: var(--tp-brand-soft);
+    background: var(--tp-hover);
     color: var(--tp-text);
     text-decoration: underline;
 }

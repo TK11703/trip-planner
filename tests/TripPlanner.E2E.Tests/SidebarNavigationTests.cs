@@ -15,8 +15,8 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
 
         await page.GotoAsync(E2EEnvironment.Url("/"));
         await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        await Assertions.Expect(page.Locator(".sidebar-toggle + .topbar-search")).ToBeDisabledAsync();
-        await Assertions.Expect(page.Locator(".topbar-search")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".topbar-search, .app-topbar input[type='search']")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".app-topbar .theme-selector")).ToBeVisibleAsync();
         var documentId = await page.EvaluateAsync<string>(
             "() => window.sidebarNavigationTestDocument = crypto.randomUUID()");
 
@@ -207,8 +207,8 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             await page.WaitForFunctionAsync("() => document.documentElement.scrollWidth <= window.innerWidth");
             Assert.Equal(360, await page.Locator(".app-main").EvaluateAsync<double>("element => element.getBoundingClientRect().width"));
             await Assertions.Expect(page.Locator(".app-topbar .sidebar-toggle")).ToBeVisibleAsync();
-            await Assertions.Expect(page.Locator(".topbar-search")).ToBeVisibleAsync();
-            await Assertions.Expect(page.Locator(".topbar-search")).ToBeDisabledAsync();
+            await Assertions.Expect(page.Locator(".topbar-search, .app-topbar input[type='search']")).ToHaveCountAsync(0);
+            await Assertions.Expect(page.Locator(".app-topbar .theme-selector")).ToBeVisibleAsync();
             await Assertions.Expect(page.Locator(".app-topbar a[href='MicrosoftIdentity/Account/SignIn']")).ToBeVisibleAsync();
         }
 

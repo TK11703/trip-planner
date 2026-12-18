@@ -1,8 +1,9 @@
 @inherits LayoutComponentBase
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="app-shell">
     <NavMenu />
-    <main class="app-main">
+    <main id="main-content" class="app-main" tabindex="-1" aria-label="Main content">
         <div class="app-content">
             @Body
         </div>

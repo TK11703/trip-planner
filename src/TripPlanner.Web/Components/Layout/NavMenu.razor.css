@@ -8,7 +8,7 @@
 .sidebar-shell {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: var(--tp-z-sidebar);
     flex: 0 0 var(--app-sidebar-expanded-width, 16rem);
     width: var(--app-sidebar-expanded-width, 16rem);
     height: 100vh;
@@ -44,7 +44,7 @@
 }
 
 .sidebar-brand ::deep .brand-mark {
-    color: var(--tp-nav-text) !important; /* beats the brand-mark color set outside this scope */
+    color: var(--tp-nav-text);
     font-size: 1rem;
     white-space: nowrap;
 }
@@ -240,7 +240,7 @@
 
 .app-topbar {
     position: fixed;
-    z-index: 990;
+    z-index: var(--tp-z-topbar);
     top: 0;
     right: 0;
     left: var(--app-sidebar-expanded-width, 16rem);
@@ -270,12 +270,6 @@
 
 .topbar-start {
     flex: 1;
-}
-
-.topbar-search {
-    width: 15rem;
-    min-width: 0;
-    min-height: 2.75rem;
 }
 
 .topbar-actions {
@@ -357,7 +351,7 @@
     .sidebar-shell,
     .sidebar-shell.sidebar-collapsed,
     .sidebar-shell.sidebar-expanded {
-        z-index: 1200;
+        z-index: var(--tp-z-drawer);
         flex-basis: 0;
         width: 0;
         background: transparent;
@@ -410,8 +404,9 @@
         padding-inline: .75rem;
     }
 
-    .topbar-new-trip {
-        display: none;
+    .topbar-new-trip,
+    .topbar-secondary {
+        display: none; /* Inbox and Sign out stay reachable in the drawer */
     }
 
     .topbar-actions {
@@ -423,6 +418,6 @@
     .sidebar-link,
     .sidebar-toggle,
     .topbar-icon-button {
-        transition: background-color 150ms ease;
+        transition: background-color var(--tp-duration-fast) var(--tp-ease);
     }
 }

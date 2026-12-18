@@ -363,14 +363,7 @@
     h1.display-5 { font-size: 1.75rem; }
 }
 
-/* Branding Refresh: globe + aurora brand system. Tokens live in tokens.css. */
-
-body {
-    background:
-        radial-gradient(circle at top left, color-mix(in srgb, var(--tp-accent) 20%, transparent), transparent 32rem),
-        linear-gradient(180deg, var(--tp-page), color-mix(in srgb, var(--tp-page) 90%, var(--tp-primary-soft)));
-    color: var(--tp-text);
-}
+/* Branding Refresh: globe + aurora brand system. Tokens live in tokens.css; the page background is the flat --tp-page set in base.css. */
 
 .account-name {
     max-width: 16rem;
@@ -408,35 +401,6 @@ body {
 .navbar-modern .dropdown-item {
     font-weight: 600;
     padding: .5rem 1rem;
-}
-
-.brand-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: .55rem;
-    font-weight: 800;
-    letter-spacing: -.02em;
-    color: var(--tp-primary-hover) !important; /* beats the anchor link color the mark is rendered inside */
-}
-
-.brand-mark-icon {
-    /* flex-shrink:0 keeps the circle at 2rem when a scrollbar narrows the navbar;
-       without it the disc squeezes and the globe slides off centre. */
-    flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
-    color: var(--tp-on-primary);
-    display: inline-grid;
-    place-items: center;
-    box-shadow: var(--tp-shadow-1);
-}
-
-.brand-globe {
-    flex: 0 0 auto;
-    width: 1.4rem;
-    height: 1.4rem;
 }
 
 .brand-eyebrow {

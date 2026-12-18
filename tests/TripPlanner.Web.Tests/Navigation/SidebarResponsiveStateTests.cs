@@ -15,6 +15,7 @@ public sealed class SidebarResponsiveStateTests : BunitContext
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
         this.AddAuthorization().SetNotAuthorized();
+        this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
 
@@ -41,6 +42,7 @@ public sealed class SidebarResponsiveStateTests : BunitContext
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
         this.AddAuthorization().SetNotAuthorized();
+        this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());

@@ -2,6 +2,7 @@
 
 **Feature**: `032-left-sidebar-navigation` | **Date**: 2026-10-19 | **Spec**: [spec.md](spec.md)
 **Working branch**: `main` (Git observation). Setup returned `BRANCH=""` because selection uses `.specify/feature.json`; no branch was created or switched.
+**Superseded in part by** [`036-app-shell-refresh`](../036-app-shell-refresh/spec.md): navy/purple sidebar colors, the dotted profile panel, fixed white shell buttons, the disabled search placeholder, and the 14px uppercase page title.
 **Input**: Reconciled specification and the user's explicit full-height/grouped/collapsible menu, Shared, home sign-in, New Trip and first-right-content breadcrumb clarification. FR-010 is resolved; no extra sidebar information is invented.
 
 ## Summary

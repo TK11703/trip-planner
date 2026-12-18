@@ -1,0 +1,27 @@
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: var(--tp-weight-bold);
+    letter-spacing: -.02em;
+    color: var(--tp-text);
+}
+
+.brand-mark-icon {
+    /* flex-shrink:0 keeps the circle at 2rem when a scrollbar narrows the navbar;
+       without it the disc squeezes and the globe slides off centre. */
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--tp-radius-pill);
+    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
+    color: var(--tp-on-primary);
+    display: inline-grid;
+    place-items: center;
+}
+
+.brand-globe {
+    flex: 0 0 auto;
+    width: 1.4rem;
+    height: 1.4rem;
+}

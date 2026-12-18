@@ -15,6 +15,7 @@ public sealed class FooterlessLayoutTests : BunitContext
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
         this.AddAuthorization().SetNotAuthorized();
+        this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
 
@@ -25,7 +26,7 @@ public sealed class FooterlessLayoutTests : BunitContext
         Assert.DoesNotContain("&copy;", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("href=\"/faq\"", cut.Markup);
         Assert.Contains("href=\"/about\"", cut.Markup);
-        Assert.Empty(cut.FindAll("[aria-label='Theme preference']"));
+        Assert.Single(cut.FindAll("[aria-label='Theme preference']"));
     }
 
     [Fact]
