@@ -126,7 +126,7 @@
         font-weight: var(--tp-weight-semibold);
     }
 
-    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td:empty {
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child):empty {
         display: none;
     }
 }
