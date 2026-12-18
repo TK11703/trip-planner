@@ -1,13 +1,16 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 -> 1.1.0
-Modified principles: none
-Added sections: Principles VI (Design Tokens and Theming), VII (Accessibility),
-VIII (Bootstrap Usage), IX (Visual Language); Design System Constraints
+Version change: 1.1.0 -> 1.2.0
+Modified principles: VI (brand image assets are covered by the token rule), IX (Coastline
+identity replaces the teal brand; no emoji as UI icons)
+Added sections: Principle X (Task Flow and Feedback)
 Removed sections: none
 Templates requiring updates: none; plan-template Constitution Check is derived from this
-file, so UI features MUST evaluate Principles VI-IX.
-Follow-up TODOs: specs 035-039 implement and verify these principles.
+file, so UI features MUST evaluate Principles VI-X.
+Follow-up TODOs: specs 041-045 implement and verify these changes. Spec 041 moves the
+canonical palette contract to specs/041-brand-identity-palette/contracts/color-palettes.md.
+
+Previous: 1.0.0 -> 1.1.0 added Principles VI-IX and Design System Constraints (specs 035-039).
 -->
 
 # Trip Planner Constitution
@@ -56,6 +59,12 @@ System; System is the default and follows `prefers-color-scheme`. A manual choic
 MUST persist (cookie for first paint, account preference when signed in) and MUST
 not cause a flash of the wrong theme.
 
+Brand image assets (logo, favicon, illustrations) are covered by the same rule. An
+SVG rendered inline MUST take its colors from tokens (`currentColor` or `var(--tp-*)`).
+A standalone SVG that cannot read page tokens (the favicon) MAY carry raw hex, but
+every value MUST equal a token value in the palette contract, and an automated check
+MUST fail when it does not. Raster images are exempt.
+
 ### VII. Accessibility
 
 The UI MUST meet WCAG 2.2 Level AA in both themes: text contrast of at least
@@ -81,9 +90,24 @@ logic.
 
 The interface is calm, border-first, and content-forward: one subtle elevation
 level, a three-step radius scale, a 4/8-point spacing scale, and the system-UI font
-stack with tabular numerals for dates, times, and money. The teal Trip Planner
-brand is retained. Both themes MUST reach visual parity: no component may exist
-only in one theme. Printed output stays light and ink-friendly regardless of mode.
+stack with tabular numerals for dates, times, and money. The Trip Planner identity
+is Coastline: a sea-blue brand on warm sand neutrals (Day) and deep navy (Night),
+with a coral accent that is decorative only and never signals state. Icons come from
+the application icon set; emoji MUST NOT be used as interface icons. Both themes MUST
+reach visual parity: no component may exist only in one theme. Printed output stays
+light and ink-friendly regardless of mode.
+
+### X. Task Flow and Feedback
+
+A traveler MUST be able to complete the common edit of a trip, leg, or item without
+leaving the page that shows it, on viewports wide enough for a side panel; the
+full-page entry routes remain as deep links and the narrow-viewport experience.
+Every save, discard, confirm, and delete MUST give visible, announced feedback.
+Confirmations MUST use the shared application dialog, never a browser `alert`,
+`confirm`, or `prompt`, and MUST name what will be lost. A removal the system can
+reverse cheaply SHOULD offer undo instead of a prior confirmation. Controls whose
+only label is an icon MUST have an accessible name and a visible label wherever
+space allows.
 
 ## Technology Constraints
 
@@ -113,4 +137,4 @@ affected templates or guidance. Versioning follows semantic versioning: MAJOR fo
 incompatible principle changes, MINOR for new or expanded principles, and PATCH
 for clarifications.
 
-**Version**: 1.1.0 | **Ratified**: 2026-06-30 | **Last Amended**: 2026-12-18
+**Version**: 1.2.0 | **Ratified**: 2026-06-30 | **Last Amended**: 2026-12-18
