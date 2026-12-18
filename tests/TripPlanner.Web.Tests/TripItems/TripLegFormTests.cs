@@ -22,6 +22,7 @@ public class TripLegFormTests : BunitContext
 
     public TripLegFormTests()
     {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<ITripApiClient>(_api);
         Services.AddSingleton<ITimezoneOptionsProvider>(new TimezoneOptionsProvider());
@@ -539,10 +540,10 @@ public class TripLegFormTests : BunitContext
         cut.Find("#leg-delete").Click();
 
         Assert.NotNull(cut.Find("[data-testid=leg-delete-confirm]"));
-        Assert.Contains("Are you sure you want to delete this leg", cut.Find("[role='dialog']").TextContent);
+        Assert.Contains("Are you sure you want to delete this leg", cut.Find("[role='alertdialog']").TextContent);
         Assert.Empty(cut.FindAll(".card-footer [data-testid=leg-delete-confirm]"));
-        Assert.NotNull(cut.Find(".modal-backdrop"));
-        Assert.Equal("Delete", cut.Find("#leg-delete-confirm").TextContent.Trim());
+        Assert.NotNull(cut.Find("dialog.tp-dialog"));
+        Assert.Equal("Delete leg", cut.Find("#leg-delete-confirm").TextContent.Trim());
         Assert.Equal("Permanently delete this trip leg", cut.Find("#leg-delete-confirm").GetAttribute("title"));
         Assert.Empty(_api.DeletedLegs);
     }

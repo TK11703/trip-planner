@@ -184,6 +184,7 @@
     --tp-z-topbar: 990;
     --tp-z-sidebar: 1000;
     --tp-z-drawer: 1200;
+    --tp-z-toast: 1300;
 }
 
 [data-theme-mode="light"] {

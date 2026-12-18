@@ -20,6 +20,11 @@ namespace TripPlanner.Web.Tests.EntryPages;
 
 public sealed class EntryPageLifecycleTests : BunitContext
 {
+    public EntryPageLifecycleTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     [Fact]
     public void Shell_ShowsHeaderWithContextBelowItAndAboveTheCard()
     {
@@ -286,20 +291,22 @@ public sealed class EntryPageLifecycleTests : BunitContext
         await cut.InvokeAsync(guard.MarkDirtyAsync);
         var prefix = isLeg ? "leg" : "item";
         cut.Find($"#{prefix}-delete").Click();
-        cut.Find(".modal .btn-outline-secondary").Click();
-        Assert.Empty(cut.FindAll(".modal"));
+        cut.Find("dialog .btn-outline-secondary").Click();
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.True(guard.HasUnsavedChanges);
         Assert.Equal(originalUri, nav.Uri);
 
         cut.Find($"#{prefix}-delete").Click();
         await cut.Find($"#{prefix}-delete-confirm").ClickAsync(new());
 
-        Assert.Contains("Delete refused.", cut.Find(".modal").TextContent);
+        Assert.Contains("Delete refused.", cut.Find("dialog").TextContent);
         Assert.False(cut.Find($"#{prefix}-delete-confirm").HasAttribute("disabled"));
         Assert.True(guard.HasUnsavedChanges);
         Assert.False(guard.IsSubmitting);
         Assert.Equal(originalUri, nav.Uri);
-        Assert.False(await guard.CanNavigateAwayAsync());
+        var leaving = cut.InvokeAsync(guard.CanNavigateAwayAsync);
+        cut.Find("#unsaved-changes-keep").Click();
+        Assert.False(await leaving);
 
         api.LegMutation = () => Task.CompletedTask;
         api.ItemMutation = () => Task.CompletedTask;
@@ -382,7 +389,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
         if (operation == "delete")
         {
             cut.Find("#favorite-delete").Click();
-            await cut.Find(".modal .btn-danger").ClickAsync(new());
+            await cut.Find("#favorite-delete-confirm").ClickAsync(new());
         }
         else
         {
@@ -456,19 +463,48 @@ public sealed class EntryPageLifecycleTests : BunitContext
     }
 
     [Fact]
-    public async Task Guard_RequiresConfirmationForDirtyNavigationAndDoesNotPromptWhenClean()
+    public async Task Guard_AsksInAppForDirtyNavigationAndDoesNotPromptWhenClean()
     {
-        JSInterop.Mode = JSRuntimeMode.Strict;
-        JSInterop.Setup<bool>("confirm", "You have unsaved changes. Leave this page and discard them?").SetResult(false);
+        JSInterop.Mode = JSRuntimeMode.Loose;
         var cut = Render<EntryNavigationGuard>();
 
         await cut.Instance.MarkDirtyAsync();
-        Assert.False(await cut.Instance.CanNavigateAwayAsync());
-        Assert.Single(JSInterop.Invocations, invocation => invocation.Identifier == "confirm");
+
+        var staying = cut.InvokeAsync(cut.Instance.CanNavigateAwayAsync);
+        var dialog = cut.Find("dialog[data-testid='unsaved-changes-confirm']");
+        Assert.Equal("Leave without saving?", dialog.QuerySelector(".modal-title")!.TextContent);
+        Assert.True(cut.Find("#unsaved-changes-keep").HasAttribute("autofocus"));
+        cut.Find("#unsaved-changes-keep").Click();
+        Assert.False(await staying);
+        Assert.Empty(cut.FindAll("dialog"));
+
+        var leaving = cut.InvokeAsync(cut.Instance.CanNavigateAwayAsync);
+        cut.Find("#unsaved-changes-discard").Click();
+        Assert.True(await leaving);
+        Assert.Empty(cut.FindAll("dialog"));
 
         await cut.Instance.MarkCleanAsync();
         Assert.True(await cut.Instance.CanNavigateAwayAsync());
-        Assert.Single(JSInterop.Invocations, invocation => invocation.Identifier == "confirm");
+        Assert.Empty(cut.FindAll("dialog"));
+        Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == "confirm");
+    }
+
+    [Fact]
+    public async Task Guard_EscapeStaysOnThePage_AndAskingTwiceSharesOneDialog()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<EntryNavigationGuard>();
+        await cut.Instance.MarkDirtyAsync();
+
+        var first = cut.InvokeAsync(cut.Instance.CanNavigateAwayAsync);
+        var second = cut.InvokeAsync(cut.Instance.CanNavigateAwayAsync);
+        Assert.Single(cut.FindAll("dialog"));
+
+        await cut.InvokeAsync(cut.FindComponent<AppDialog>().Instance.NotifyCancel);
+
+        Assert.False(await first);
+        Assert.False(await second);
+        Assert.Empty(cut.FindAll("dialog"));
     }
 
     [Theory]

@@ -5,6 +5,7 @@
 @using TripPlanner.Web.Features.EntryPages
 @inject ITripApiClient TripApi
 @inject TripPlanner.Web.Features.Profile.IProfileApiClient ProfileApi
+@inject IFeedbackService Feedback
 @inject NavigationManager Nav
 
 <div class="new-trip-entry">
@@ -71,6 +72,7 @@
             _isDirty = false;
             _isSubmitting = false;
             _pendingDestination = HasExplicitReturn ? Destination : $"/trips/{created.TripId:D}";
+            Feedback.Show(FeedbackKind.Success, "Trip created");
         }
         finally { _isSubmitting = false; }
     }

@@ -25,7 +25,10 @@ namespace TripPlanner.Web.Tests.EmailIngestion;
 public class DraftLegOutcomeTests : BunitContext
 {
     public DraftLegOutcomeTests()
-        => Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+    {
+        Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
 
     private static readonly Guid TripId = Guid.NewGuid();
 

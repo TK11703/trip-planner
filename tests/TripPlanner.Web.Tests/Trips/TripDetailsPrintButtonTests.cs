@@ -16,6 +16,11 @@ namespace TripPlanner.Web.Tests.Trips;
 // links to the printable page.
 public class TripDetailsPrintButtonTests : BunitContext
 {
+    public TripDetailsPrintButtonTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     private IRenderedComponent<TripDetails> Render(bool isOwner, Guid tripId)
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

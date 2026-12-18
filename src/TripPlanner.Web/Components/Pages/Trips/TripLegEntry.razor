@@ -13,7 +13,7 @@
 <EntryPageShell Title="@Title" Context="Plan the travel or stay that connects your itinerary." Icon="leg" Breadcrumbs="Breadcrumbs" LoadState="_state" ErrorMessage="@_loadError" SafeBackHref="@TripHref">
     @if (_trip is not null && _state == EntryPageShell.EntryLoadState.Ready)
     {
-        <TripLegForm @key="FormKey" TripId="@TripId" TripCurrencyCode="@_trip.CurrencyCode" Leg="_leg" TripStartDate="_trip.StartDate" TripEndDate="_trip.EndDate" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
+        <TripLegForm @key="FormKey" TripId="@TripId" TripCurrencyCode="@_trip.CurrencyCode" Leg="_leg" ItemCount="@(_leg is null ? null : _trip.TrackedItems.Count(item => item.TripLegId == _leg.TripLegId))" TripStartDate="_trip.StartDate" TripEndDate="_trip.EndDate" CanEditContent="true" OnSaved="SavedAsync" OnCancel="CancelAsync" OnSubmittingChanged="SetSubmitting" />
     }
 </EntryPageShell>
 </EntryNavigationGuard>

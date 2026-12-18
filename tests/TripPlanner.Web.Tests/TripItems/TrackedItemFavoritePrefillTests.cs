@@ -11,6 +11,11 @@ namespace TripPlanner.Web.Tests.TripItems;
 
 public sealed class TrackedItemFavoritePrefillTests : BunitContext
 {
+    public TrackedItemFavoritePrefillTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     [Fact]
     public void SelectingFavorite_PrefillsOnlyNameAddressAndNotes()
     {

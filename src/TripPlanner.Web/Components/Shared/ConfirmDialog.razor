@@ -1,0 +1,67 @@
+<AppDialog IsOpen="IsOpen" Role="@(Tone == ConfirmTone.Danger ? "alertdialog" : "dialog")" TitleId="@_titleId" DescriptionId="@_descriptionId"
+           TestId="@TestId" Size="AppDialog.DialogSize.Medium" OnRequestClose="RequestCloseAsync">
+    <div class="modal-header">
+        <h2 class="modal-title h5" id="@_titleId">@Title</h2>
+        <button type="button" class="btn-close" aria-label="Close" title="@(CloseTitle ?? "Close without confirming")" disabled="@IsBusy" @onclick="CancelAsync"></button>
+    </div>
+    <div class="modal-body" id="@_descriptionId">
+        @Message
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">@ErrorMessage</div>
+        }
+    </div>
+    <div class="modal-footer gap-3">
+        <button type="button" id="@CancelId" class="btn btn-outline-secondary" title="@CancelTitle" disabled="@IsBusy" autofocus="@(FocusOnCancel)" @onclick="CancelAsync">
+            <ActionIcon Name="cancel" CssClass="me-1 align-text-bottom" />@CancelText
+        </button>
+        <button type="button" id="@ConfirmId" class="btn @(Tone == ConfirmTone.Danger ? "btn-danger" : "btn-primary")" title="@ConfirmTitle" disabled="@IsBusy" autofocus="@(!FocusOnCancel)" @onclick="ConfirmAsync">
+            <ActionIcon Name="@ConfirmIcon" CssClass="me-1 align-text-bottom" />@(IsBusy ? BusyText : ConfirmText)
+        </button>
+    </div>
+</AppDialog>
+
+@code {
+    public enum ConfirmTone { Danger, Neutral }
+    public enum InitialFocusTarget { Cancel, Confirm }
+
+    private readonly string _titleId = $"confirm-title-{Guid.NewGuid():N}";
+    private readonly string _descriptionId = $"confirm-desc-{Guid.NewGuid():N}";
+
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>Names the object and the consequence.</summary>
+    [Parameter] public RenderFragment? Message { get; set; }
+
+    /// <summary>The action as a verb and object, for example "Delete leg".</summary>
+    [Parameter, EditorRequired] public string ConfirmText { get; set; } = string.Empty;
+    [Parameter] public string CancelText { get; set; } = "Cancel";
+    [Parameter] public ConfirmTone Tone { get; set; } = ConfirmTone.Danger;
+
+    /// <summary>Defaults to Cancel for a danger dialog and Confirm for a neutral one.</summary>
+    [Parameter] public InitialFocusTarget? InitialFocus { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string BusyText { get; set; } = "Working…";
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string ConfirmId { get; set; } = "confirm-dialog-confirm";
+    [Parameter] public string CancelId { get; set; } = "confirm-dialog-cancel";
+    [Parameter] public string? ConfirmTitle { get; set; }
+    [Parameter] public string? CancelTitle { get; set; }
+    [Parameter] public string? CloseTitle { get; set; }
+    [Parameter] public string? ConfirmIconName { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string ConfirmIcon => ConfirmIconName ?? (Tone == ConfirmTone.Danger ? "delete" : "success");
+
+    private bool FocusOnCancel => (InitialFocus ?? (Tone == ConfirmTone.Danger ? InitialFocusTarget.Cancel : InitialFocusTarget.Confirm)) == InitialFocusTarget.Cancel;
+
+    private Task ConfirmAsync() => IsBusy ? Task.CompletedTask : OnConfirm.InvokeAsync();
+
+    private Task CancelAsync() => IsBusy ? Task.CompletedTask : OnCancel.InvokeAsync();
+
+    // Escape and a backdrop click both mean "cancel"; neither ever confirms.
+    private Task RequestCloseAsync() => CancelAsync();
+}

@@ -8,6 +8,7 @@
 @inject ITripApiClient TripApi
 @inject IEmailIngestionApiClient EmailIngestionApi
 @inject IProfileApiClient ProfileApi
+@inject IFeedbackService Feedback
 
 <section class="draft-edit-page" aria-label="Edit parsed item">
             <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="@($"draft-edit-{Draft.ParsedItemDraftId}")">
@@ -356,32 +357,15 @@
             </EditForm>
 </section>
 
-@if (_confirmDelete)
-{
-    <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="draft-delete-title" data-testid="draft-delete-confirm">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="draft-delete-title">Delete draft</h2>
-                    <button type="button" class="btn-close" aria-label="Close" title="Close without deleting this draft" disabled="@_deleting" @onclick="CancelDelete"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to delete this draft: <strong>@_model.Title</strong>?</p>
-                    <p class="mb-0">This removes it from your inbox without adding it to a trip.</p>
-                    @if (!string.IsNullOrWhiteSpace(_error))
-                    {
-                        <div class="alert alert-danger mt-3 mb-0" role="alert">@_error</div>
-                    }
-                </div>
-                <div class="modal-footer gap-3">
-                    <button type="button" class="btn btn-outline-secondary" title="Cancel deletion and keep this draft" disabled="@_deleting" @onclick="CancelDelete"><ActionIcon Name="cancel" CssClass="me-1 align-text-bottom" />Keep draft</button>
-                    <button type="button" id="draft-delete-confirm" class="btn btn-danger" title="Delete this draft from your inbox" disabled="@_deleting" @onclick="DeleteDraftAsync"><ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />@(_deleting ? "Deleting..." : "Delete")</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-backdrop show"></div>
-}
+<ConfirmDialog IsOpen="_confirmDelete" Title="Discard draft" ConfirmText="Discard draft" CancelText="Keep draft" BusyText="Deleting..."
+               IsBusy="_deleting" ErrorMessage="@_error" TestId="draft-delete-confirm" ConfirmId="draft-delete-confirm" CancelId="draft-delete-cancel"
+               ConfirmTitle="Delete this draft from your inbox" CancelTitle="Cancel deletion and keep this draft" CloseTitle="Close without deleting this draft"
+               OnConfirm="DeleteDraftAsync" OnCancel="CancelDelete">
+    <Message>
+        <p>Are you sure you want to discard this draft: <strong>@_model.Title</strong>?</p>
+        <p class="mb-0">This removes it from your inbox without adding it to a trip.</p>
+    </Message>
+</ConfirmDialog>
 
 @code {
     private sealed class DraftModel : IValidatableObject
@@ -887,6 +871,7 @@
                 }
 
                 _confirmDelete = false;
+                Feedback.Show(FeedbackKind.Success, "Draft discarded");
                 await OnDeleted.InvokeAsync();
             }, message => _error = message);
         }
@@ -921,6 +906,7 @@
             return;
         }
 
+        Feedback.Show(FeedbackKind.Success, "Draft saved");
         await OnSaved.InvokeAsync();
         await OnClose.InvokeAsync();
     }

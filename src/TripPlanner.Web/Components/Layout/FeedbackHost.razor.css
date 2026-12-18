@@ -1,0 +1,96 @@
+.feedback-host {
+    position: fixed;
+    inset-block-end: calc(var(--tp-space-4) + env(safe-area-inset-bottom, 0px));
+    inset-inline-start: var(--tp-space-4);
+    z-index: var(--tp-z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-2);
+    width: min(24rem, calc(100vw - 2 * var(--tp-space-4)));
+    pointer-events: none;
+}
+
+.feedback-notice {
+    --notice-edge: var(--tp-info);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--tp-space-3);
+    padding: var(--tp-space-3) var(--tp-space-3) var(--tp-space-3) var(--tp-space-4);
+    border: 1px solid var(--tp-border-strong);
+    border-inline-start: 4px solid var(--notice-edge);
+    border-radius: var(--tp-radius-md);
+    background: var(--tp-surface-overlay);
+    color: var(--tp-text);
+    box-shadow: var(--tp-shadow-overlay);
+    font-size: var(--tp-text-sm);
+}
+
+.feedback-notice-success { --notice-edge: var(--tp-success); }
+.feedback-notice-info { --notice-edge: var(--tp-info); }
+.feedback-notice-warning { --notice-edge: var(--tp-warning); }
+.feedback-notice-error { --notice-edge: var(--tp-danger); }
+
+.feedback-notice-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    font-size: 1.25rem;
+    color: var(--notice-edge);
+}
+
+.feedback-notice-message {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.feedback-notice-action {
+    flex: 0 0 auto;
+    min-height: var(--tp-target-min);
+}
+
+.feedback-notice-dismiss {
+    flex: 0 0 auto;
+    margin: 0;
+    /* Keeps a 44px touch target around the 1rem close glyph. */
+    padding: calc((var(--tp-target-min) - 1rem) / 2);
+    box-sizing: content-box;
+}
+
+@media (max-width: 575.98px) {
+    .feedback-host {
+        inset-inline: var(--tp-space-3);
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .feedback-notice {
+        animation: feedback-notice-in var(--tp-duration-base) var(--tp-ease);
+    }
+}
+
+@keyframes feedback-notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .feedback-notice {
+        border: 1px solid CanvasText;
+        border-inline-start-width: 4px;
+    }
+}
+
+@media print {
+    .feedback-host {
+        display: none;
+    }
+}

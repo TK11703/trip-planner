@@ -78,6 +78,7 @@ public static class WebApplicationBuilderExtensions
         .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
 
         builder.Services.AddScoped<NotificationCountState>();
+        builder.Services.AddScoped<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
 
         builder.Services.AddHttpClient<IFavoriteDestinationApiClient, FavoriteDestinationApiClient>(client =>
         {

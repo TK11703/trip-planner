@@ -13,6 +13,7 @@ public class TrackedItemFormLocationMapTests : BunitContext
 {
     public TrackedItemFormLocationMapTests()
     {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<ITripApiClient>(new FormStubTripApiClient());
         Services.AddSingleton<TripPlanner.Web.Features.Maps.IMapPreferenceProvider>(new StubMapPreferenceProvider());

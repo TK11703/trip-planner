@@ -1,4 +1,4 @@
-@inject IJSRuntime JS
+@implements IDisposable
 
 <NavigationLock OnBeforeInternalNavigation="BeforeInternalNavigation" ConfirmExternalNavigation="ConfirmExternalNavigation" />
 <CascadingValue Value="this" IsFixed="true">
@@ -7,9 +7,21 @@
     </div>
 </CascadingValue>
 
+<ConfirmDialog IsOpen="_asking" Title="Leave without saving?" ConfirmText="Discard changes" CancelText="Keep editing"
+               TestId="unsaved-changes-confirm" ConfirmId="unsaved-changes-discard" CancelId="unsaved-changes-keep"
+               ConfirmTitle="Leave this page and discard your changes" CancelTitle="Stay on this page and keep editing"
+               CloseTitle="Stay on this page" ConfirmIconName="back"
+               OnConfirm="() => ResolveAsync(true)" OnCancel="() => ResolveAsync(false)">
+    <Message>
+        <p class="mb-0">You have unsaved changes on this page. If you leave now, they will be lost.</p>
+    </Message>
+</ConfirmDialog>
+
 @code {
     private bool _localDirty;
     private bool _previousParameterDirty;
+    private bool _asking;
+    private TaskCompletionSource<bool>? _decision;
 
     [Parameter] public bool IsDirty { get; set; }
     [Parameter] public EventCallback<bool> IsDirtyChanged { get; set; }
@@ -49,7 +61,23 @@
             return true;
         }
 
-        return await JS.InvokeAsync<bool>("confirm", "You have unsaved changes. Leave this page and discard them?");
+        if (_decision is { } pending)
+        {
+            return await pending.Task;
+        }
+
+        _decision = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _asking = true;
+        await InvokeAsync(StateHasChanged);
+        return await _decision.Task;
+    }
+
+    private Task ResolveAsync(bool leave)
+    {
+        _asking = false;
+        _decision?.TrySetResult(leave);
+        _decision = null;
+        return Task.CompletedTask;
     }
 
     private Task OnInput(ChangeEventArgs _) => MarkDirtyAsync();
@@ -71,4 +99,6 @@
             context.PreventNavigation();
         }
     }
+
+    public void Dispose() => _decision?.TrySetResult(false);
 }
