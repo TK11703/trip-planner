@@ -41,7 +41,7 @@ A keyboard user can skip repeated navigation, always sees where focus is, and un
 
 **Acceptance Scenarios**:
 
-1. **Given** a page load, **When** the user presses Tab once, **Then** a skip link appears and activating it moves focus to the main content heading.
+1. **Given** a page load, **When** the user moves through the tab order, **Then** a skip link is the first focusable element, appears on focus, and activating it moves focus to the main content heading. (Blazor already focuses the heading after load, so keyboard users reach the skip link by moving backwards from it.)
 2. **Given** any focusable shell control, **When** it receives keyboard focus, **Then** the two-ring focus indicator is visible in both themes.
 3. **Given** a screen reader, **When** it lists landmarks, **Then** it finds one banner, one navigation for primary links, one navigation for quick actions, and one main region, each named.
 4. **Given** the mobile drawer is open, **When** the user presses Escape, **Then** it closes and focus returns to the control that opened it (existing behavior preserved).

@@ -18,6 +18,7 @@ public sealed class SidebarInventoryTests : BunitContext
         var notifications = new RecordingNotifications(42);
         Services.AddSingleton<INotificationApiClient>(notifications);
         this.AddAuthorization().SetNotAuthorized();
+        this.AddThemeServices();
         SetupSidebarModule();
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
@@ -36,13 +37,13 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.NotNull(signIn.QuerySelector(".topbar-sign-in-content > svg[aria-hidden='true'] + span"));
         Assert.Empty(cut.FindAll(".app-topbar a[href='/notifications']"));
         Assert.Empty(cut.FindAll(".sidebar-profile"));
-        Assert.Empty(cut.FindAll(".theme-selector"));
+        Assert.Single(cut.FindAll(".app-topbar .theme-selector[role='radiogroup']"));
+        Assert.Empty(cut.FindAll("input[type='search']"));
+        Assert.Empty(cut.FindAll(".topbar-search"));
+
         Assert.Equal(["Explore", "Help", "Account"],
             cut.FindAll(".sidebar-group-title").Select(heading => heading.TextContent));
         Assert.Empty(cut.FindAll("a[href='/inbox/drafts'], a[href='/profile']"));
-        var search = cut.Find(".sidebar-toggle + .topbar-search");
-        Assert.True(search.HasAttribute("disabled"));
-        Assert.Equal("Search (not available yet)", search.GetAttribute("aria-label"));
         Assert.Equal(0, notifications.RequestCount);
     }
 
@@ -212,6 +213,7 @@ public sealed class SidebarInventoryTests : BunitContext
     {
         Services.AddSingleton<INotificationApiClient>(new RecordingNotifications(0));
         this.AddAuthorization().SetNotAuthorized();
+        this.AddThemeServices();
         SetupSidebarModule();
         var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
         navigation.NavigateTo("/");

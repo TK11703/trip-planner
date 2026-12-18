@@ -142,7 +142,7 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
     [AppUnderTestTheory]
     [InlineData(1200, 360)]
     [InlineData(360, 640)]
-    public async Task PageHeaderIsFortyPixelsFlushFullWidthAndScrollsAway(int width, int height)
+    public async Task PageHeaderIsReadableFlushFullWidthAndScrollsAway(int width, int height)
     {
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("header", width, height));
         await using var _ = context;
@@ -157,9 +157,9 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                 await page.EvaluateAsync("() => window.scrollTo(0, 0)");
                 var header = page.Locator(".entry-page-heading");
                 await Assertions.Expect(header.Locator("h1")).ToHaveTextAsync(title);
-                Assert.Equal("14px", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).fontSize"));
-                Assert.Equal("uppercase", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).textTransform"));
-                Assert.Equal(40, await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height"));
+                Assert.Equal("18px", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).fontSize"));
+                Assert.Equal("none", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).textTransform"));
+                Assert.True(await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height") >= 48);
                 Assert.Equal("static", await header.EvaluateAsync<string>("element => getComputedStyle(element).position"));
                 Assert.True(await page.EvaluateAsync<bool>("""
                     () => {
