@@ -83,9 +83,11 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/035-design-tokens-theme-engine/plan.md
+at specs/041-brand-identity-palette/plan.md
 The UI redesign is split into features 035-039 (tokens and theme engine, app shell,
 core components, trip surfaces, accessibility gates); each branch is stacked on the previous one.
+Follow-up design features 041-045 (identity and palette, feedback patterns, in-place editing,
+inbox review, trip page and navigation) each live on their own stacked branch.
 Currency feature 034 was rolled back. Its simplified scope is recorded in
 specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
 tasks, and contracts are superseded and must not be executed.
