@@ -159,7 +159,7 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                 Assert.Equal("none", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).textTransform"));
                 Assert.True(await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height") >= 64 - 0.5);
                 Assert.Equal("static", await header.EvaluateAsync<string>("element => getComputedStyle(element).position"));
-                Assert.True(await page.EvaluateAsync<bool>("""
+                var misaligned = await page.EvaluateAsync<string[]>("""
                     () => {
                         const header = document.querySelector('.entry-page-heading');
                         const rect = header.getBoundingClientRect();
@@ -169,19 +169,28 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                         const icon = header.querySelector('.entry-page-icon svg').getBoundingClientRect();
                         const title = header.querySelector('h1').getBoundingClientRect();
                         const centerY = rect.top + rect.height / 2;
-                        const nav = header.querySelector('.entry-breadcrumb').getBoundingClientRect();
-                        const last = header.querySelector('.breadcrumb-item:last-child').getBoundingClientRect();
-                        return Math.abs(rect.x - main.x) < 1 && Math.abs(rect.width - main.width) < 1
-                            && Math.abs(rect.top - main.top) < 1
-                            && (window.innerWidth < 992 || Math.abs(rect.bottom - brand.bottom) < 1)
-                            && Math.abs(intro.width - nav.width) < 1
-                            && Math.abs(icon.top + icon.height / 2 - centerY) < 1
-                            && Math.abs(title.top + title.height / 2 - centerY) < 1
-                            && Math.abs(intro.right - nav.left) < 1
-                            && Math.abs(last.right - nav.right) < 1
-                            && document.documentElement.scrollWidth <= window.innerWidth;
+                        // Home and other top-level pages render no breadcrumb; only check its alignment when present.
+                        const nav = header.querySelector('.entry-breadcrumb');
+                        const last = header.querySelector('.breadcrumb-item:last-child');
+                        const navRect = nav?.getBoundingClientRect();
+                        const lastRect = last?.getBoundingClientRect();
+                        const checks = {
+                            flushLeft: Math.abs(rect.x - main.x) < 1,
+                            fullWidth: Math.abs(rect.width - main.width) < 1,
+                            flushTop: Math.abs(rect.top - main.top) < 1,
+                            matchesBrand: window.innerWidth < 992 || Math.abs(rect.bottom - brand.bottom) < 1,
+                            iconCentered: Math.abs(icon.top + icon.height / 2 - centerY) < 1,
+                            titleCentered: Math.abs(title.top + title.height / 2 - centerY) < 1,
+                            // Two equal columns exist only from 992px; below it the breadcrumb column is auto-sized.
+                            crumbWidth: !nav || !last || window.innerWidth < 992 || Math.abs(intro.width - navRect.width) < 1,
+                            crumbAfterTitle: !nav || !last || Math.abs(intro.right - navRect.left) < 1,
+                            crumbFlushRight: !nav || !last || Math.abs(lastRect.right - navRect.right) < 1,
+                            noOverflow: document.documentElement.scrollWidth <= window.innerWidth
+                        };
+                        return Object.keys(checks).filter(key => !checks[key]);
                     }
-                    """));
+                    """);
+                Assert.True(misaligned.Length == 0, $"{path} ({theme}, {width}px): {string.Join(", ", misaligned)}");
             }
 
             await page.GotoAsync(E2EEnvironment.Url("/faq"));

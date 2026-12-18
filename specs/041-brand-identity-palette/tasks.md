@@ -85,7 +85,9 @@ Open items (T024): run the full E2E suite against the Aspire app, do the manual 
 
 Verification run: Web tests 901 passed, 3 skipped. `AccessibilityScanTests` and `ConditionEmulationTests` ran against the Web project served standalone (26 passed, 0 skipped) in both themes at 1280px and 360px on the public pages.
 
-Known unrelated failure: `SidebarChromeRegressionTests.PageHeaderIsReadableFlushFullWidthAndScrollsAway` fails on `/` because Home renders no breadcrumb (`EntryBreadcrumb` returns nothing for empty items) while the test reads `.entry-breadcrumb`. It depends on markup, not colors, and the test and Home markup were last changed in 040; it is left for a separate fix.
+Known unrelated failure: `SidebarChromeRegressionTests.PageHeaderIsReadableFlushFullWidthAndScrollsAway` failed because it assumed every page has a breadcrumb and two equal columns at every width, but Home has no breadcrumb and the heading grid is auto-sized below 992px (both changed before 041). The test now checks breadcrumb alignment only when a breadcrumb exists, applies the equal-column check from 992px, and reports which condition failed; it passes at 1200px and 360px.
+
+Remaining E2E failures against the standalone app, none caused by 041: `TripUpdatesOverviewFlowTests` needs `TRIPPLANNER_E2E_STORAGESTATE` (an authenticated session), and `SidebarNavigationTests.NarrowDrawerSupportsEscapeFocusRestorationAndDoesNotOverflowTheViewport`, `SidebarNavigationTests.ShortDrawerScrollsToEveryDestinationAtPhoneAndTabletWidths`, and `PublicNavigationTests.Landing_FAQ_About_Navigate_OnMobileAndDesktop(phone)` fail identically when run against the 040 branch.
 
 What landed beyond or differently from the plan:
 
