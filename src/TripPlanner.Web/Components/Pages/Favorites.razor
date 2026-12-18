@@ -29,7 +29,7 @@
             <span class="nav-item">
                 <a id="favorite-tab-list" class="nav-link active" aria-selected="true" aria-controls="favorite-panel-list" aria-current="page" href="@EntryPageUrls.Favorites(_search)">
                     Favorites
-                    <span class="badge rounded-pill text-bg-secondary ms-1" data-testid="favorite-count-badge" title="@_totalFavorites favorite@(_totalFavorites == 1 ? null : "s") saved">@_totalFavorites<span class="visually-hidden"> favorite@(_totalFavorites == 1 ? null : "s") saved</span></span>
+                    <span class="badge rounded-pill tp-badge-neutral ms-1" data-testid="favorite-count-badge" title="@_totalFavorites favorite@(_totalFavorites == 1 ? null : "s") saved">@_totalFavorites<span class="visually-hidden"> favorite@(_totalFavorites == 1 ? null : "s") saved</span></span>
                 </a>
             </span>
             <span class="nav-item">
@@ -37,7 +37,7 @@
                     <ActionIcon Name="import" CssClass="me-1 align-text-bottom" />Import
                     @if (_openImport is { Status: FavoriteDestinationImportStatus.NeedsReview } && ReviewItemCount > 0)
                     {
-                        <span class="badge rounded-pill text-bg-warning ms-1" data-testid="favorite-import-badge" title="@ReviewItemCount item@(ReviewItemCount == 1 ? null : "s") to review">@ReviewItemCount<span class="visually-hidden"> item@(ReviewItemCount == 1 ? null : "s") to review</span></span>
+                        <span class="badge rounded-pill tp-badge-warning ms-1" data-testid="favorite-import-badge" title="@ReviewItemCount item@(ReviewItemCount == 1 ? null : "s") to review">@ReviewItemCount<span class="visually-hidden"> item@(ReviewItemCount == 1 ? null : "s") to review</span></span>
                     }
                     else if (_openImport is { Status: FavoriteDestinationImportStatus.Queued or FavoriteDestinationImportStatus.Processing })
                     {
@@ -45,7 +45,7 @@
                     }
                     else if (_openImport is { Status: FavoriteDestinationImportStatus.Failed })
                     {
-                        <span class="badge rounded-pill text-bg-danger ms-1" data-testid="favorite-import-failed-badge" title="Import failed">!<span class="visually-hidden"> Import failed</span></span>
+                        <span class="badge rounded-pill tp-badge-danger ms-1" data-testid="favorite-import-failed-badge" title="Import failed">!<span class="visually-hidden"> Import failed</span></span>
                     }
                 </a>
             </span>

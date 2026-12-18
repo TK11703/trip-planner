@@ -88,7 +88,7 @@
         </div>
         @if (_showSuggestions && _placeSuggestions.Count > 0)
         {
-            <ul class="list-group tp-place-suggestions shadow-sm" role="listbox" aria-label="Address suggestions">
+            <ul class="list-group tp-place-suggestions" role="listbox" aria-label="Address suggestions">
                 @foreach (var suggestion in _placeSuggestions)
                 {
                     <li>
@@ -110,7 +110,7 @@
             {
                 <div class="alert alert-primary d-flex align-items-center gap-2 py-2 px-3 mb-3 small" id="item-leg-window-hint" role="note">
                     <ActionIcon Name="info" CssClass="flex-shrink-0" />
-                    <span>Must fall within the <span class="badge text-bg-primary text-wrap">@SelectedLeg.Title</span> date range of <span class="badge text-bg-primary text-wrap">@LegWindowHint()</span>.</span>
+                    <span>Must fall within the <span class="badge tp-badge-primary text-wrap">@SelectedLeg.Title</span> date range of <span class="badge tp-badge-primary text-wrap">@LegWindowHint()</span>.</span>
                 </div>
             }
             <div class="row gx-2 gy-3 mb-3">

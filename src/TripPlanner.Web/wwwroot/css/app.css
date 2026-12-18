@@ -1,17 +1,4 @@
-/* Trip Planner — component rules, responsive helpers, and card touches. Colors come from tokens.css. */
-
-.card {
-    border-radius: .75rem;
-}
-
-.card.shadow-sm:hover {
-    transform: translateY(-2px);
-    transition: transform var(--tp-duration-fast) ease-in-out;
-}
-
-.card.tp-static:hover {
-    transform: none;
-}
+/* Trip Planner — component rules and responsive helpers. Colors come from tokens.css; shared component rules live in components.css. */
 
 .border-dashed {
     border-style: dashed !important; /* beats Bootstrap's !important .border utility */
@@ -34,7 +21,7 @@
     overflow-x: auto;
     overflow-y: visible;
     border: 1px solid var(--ttl-line);
-    border-radius: .5rem;
+    border-radius: var(--tp-radius-md);
     background: var(--tp-surface-raised);
 }
 
@@ -149,7 +136,7 @@
 .ttl-leg-add {
     flex: 0 0 auto;
     border: 1px solid var(--tp-border-strong);
-    border-radius: .35rem;
+    border-radius: var(--tp-radius-sm);
     background: var(--tp-surface-raised);
     color: var(--tp-link);
     font-size: .7rem;
@@ -242,7 +229,7 @@
     position: absolute;
     top: .25rem;
     bottom: .25rem;
-    border-radius: .35rem;
+    border-radius: var(--tp-radius-sm);
     background: var(--tp-timeline-band);
     border: 1px solid var(--tp-timeline-band-border);
     box-shadow: inset 0 0 0 1px var(--tp-timeline-band-inner);
@@ -255,7 +242,7 @@
     height: var(--ttl-item-h, 1.6rem);
     border: none;
     border-left: 4px solid var(--tp-item-edge);
-    border-radius: .35rem;
+    border-radius: var(--tp-radius-sm);
     background: var(--tp-item, var(--tp-item-slate));
     color: var(--tp-on-image);
     padding: .15rem .4rem;
@@ -330,7 +317,7 @@
     height: 70vh;
     min-height: 320px;
     width: 100%;
-    border-radius: .5rem;
+    border-radius: var(--tp-radius-md);
     border: 1px solid var(--bs-border-color);
 }
 
@@ -372,35 +359,9 @@
     white-space: nowrap;
 }
 
-.account-avatar {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
-    color: var(--tp-on-primary);
-    font-weight: 800;
-    font-size: .9rem;
-    line-height: 1;
-    flex: 0 0 auto;
-}
-
 /* Dropdown colors come from bootstrap-bridge.css. */
 .dropdown-menu {
     box-shadow: var(--tp-shadow-overlay);
-}
-
-.navbar-modern .dropdown-menu {
-    border-color: var(--tp-border);
-    border-radius: .85rem;
-    box-shadow: var(--tp-shadow-overlay);
-    padding-block: .35rem;
-}
-
-.navbar-modern .dropdown-item {
-    font-weight: 600;
-    padding: .5rem 1rem;
 }
 
 .brand-eyebrow {
@@ -410,63 +371,6 @@
     text-transform: uppercase;
     font-size: .78rem;
     margin-bottom: .55rem;
-}
-
-.brand-surface,
-.modern-card,
-.card {
-    background: var(--tp-surface-raised);
-    border-color: var(--tp-border);
-    box-shadow: var(--tp-shadow-1);
-}
-
-.tp-table-card {
-    background: var(--tp-surface-raised);
-    border: 1px solid var(--tp-border);
-    border-radius: 1.25rem;
-    box-shadow: var(--tp-shadow-1);
-}
-
-.tp-table-card > .card-header {
-    padding: 0.75rem clamp(1rem, 3vw, 1.5rem);
-    background: var(--tp-surface-raised);
-    border-bottom: 1px solid var(--tp-border);
-    border-radius: 1.25rem 1.25rem 0 0;
-}
-
-.tp-table-card > .card-body {
-    padding: 0;
-    border-radius: 0 0 1.25rem 1.25rem;
-    overflow: hidden;
-}
-
-.tp-card-table {
-    --bs-table-bg: transparent;
-}
-
-.tp-card-table > :not(caption) > tr > :first-child {
-    padding-left: clamp(1rem, 3vw, 1.5rem);
-}
-
-.tp-card-table > :not(caption) > tr > :last-child {
-    padding-right: clamp(1rem, 3vw, 1.5rem);
-}
-
-.tp-card-table > tbody > tr:last-child > * {
-    border-bottom-width: 0;
-}
-
-/* List-group and accordion colors come from bootstrap-bridge.css; this keeps flush items inside the card's rounded corners. */
-.card > .list-group-flush:last-child {
-    border-bottom-left-radius: inherit;
-    border-bottom-right-radius: inherit;
-    overflow: hidden;
-}
-
-.brand-surface {
-    border: 1px solid var(--tp-border);
-    border-radius: 1.25rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
 }
 
 .brand-surface-title { font-weight: 800; letter-spacing: -.03em; }
@@ -499,7 +403,7 @@
     width: 100%;
     height: auto;
     max-height: 22rem;
-    border-radius: 1.5rem;
+    border-radius: var(--tp-radius-lg);
     box-shadow: var(--tp-shadow-hero);
 }
 
@@ -517,7 +421,7 @@
     align-items: center;
     gap: .4rem;
     padding: .35rem .75rem;
-    border-radius: 999px;
+    border-radius: var(--tp-radius-pill);
     background: var(--tp-on-image-chip-bg);
     border: 1px solid var(--tp-on-image-chip-border);
     font-size: .85rem;
@@ -536,7 +440,7 @@
     flex: 0 0 auto;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: .85rem;
+    border-radius: var(--tp-radius-md);
     display: inline-grid;
     place-items: center;
     font-size: 1.15rem;
@@ -589,16 +493,6 @@
     justify-content: flex-end;
 }
 
-.state-message {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    padding: 1rem;
-    border: 1px solid var(--tp-border);
-    border-left-width: .35rem;
-    border-radius: 1rem;
-    background: var(--tp-surface-raised);
-}
 .state-message-info { border-left-color: var(--tp-info); }
 .state-message-success { border-left-color: var(--tp-success); }
 .state-message-warning { border-left-color: var(--tp-warning); }
@@ -616,9 +510,6 @@
     color: var(--tp-primary);
 }
 
-.trip-card {
-    transition: transform var(--tp-duration-base) ease, box-shadow var(--tp-duration-base) ease, border-color var(--tp-duration-base) ease;
-}
 /* Names and descriptions are clamped so every card in a row keeps the same height. */
 .trip-card-name {
     overflow: hidden;
@@ -635,21 +526,6 @@
     white-space: pre-line;
     line-height: 1.5;
     height: 3em;
-}
-.trip-card:hover,
-.trip-card:focus-visible {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--tp-primary) 55%, var(--tp-border));
-    box-shadow: var(--tp-shadow-overlay);
-}
-
-.profile-page form,
-.entry-form-card {
-    background: var(--tp-surface-raised);
-    border: 1px solid var(--tp-border);
-    border-radius: 1.25rem;
-    box-shadow: var(--tp-shadow-1);
-    padding: clamp(1rem, 3vw, 1.5rem);
 }
 
 .profile-page form.card {
@@ -672,7 +548,7 @@
     gap: .5rem;
     background: var(--tp-surface-raised);
     border-top: 1px solid var(--tp-border);
-    border-radius: 0 0 1.25rem 1.25rem;
+    border-radius: 0 0 var(--tp-radius-lg) var(--tp-radius-lg);
 }
 
 .entry-form-actions {
@@ -735,7 +611,7 @@
     width: 1rem;
     height: 1rem;
     border: 1px solid var(--tp-border);
-    border-radius: .25rem;
+    border-radius: var(--tp-radius-sm);
 }
 
 .item-color-options {
@@ -746,9 +622,6 @@
     max-height: 15rem;
     overflow-y: auto;
     padding: .25rem;
-    border: 1px solid var(--tp-border);
-    border-radius: .5rem;
-    background: var(--tp-surface-raised);
 }
 
 .item-color-option {
@@ -759,7 +632,7 @@
     min-height: 44px;
     padding: .5rem;
     border: 0;
-    border-radius: .25rem;
+    border-radius: var(--tp-radius-sm);
     background: transparent;
     color: var(--tp-text);
     text-align: start;
@@ -770,34 +643,9 @@
     background: var(--tp-primary-soft);
 }
 
-.profile-page .form-label,
-.entry-form-card .form-label {
-    color: var(--tp-text);
-    font-weight: 700;
-}
-
-.profile-page .form-control,
-.entry-form-card .form-control,
-.entry-form-card .form-select {
-    border-color: var(--tp-border);
-    background-color: var(--tp-surface);
-    color: var(--tp-text);
-}
-
-.profile-page .form-check,
-.entry-form-card .form-check {
-    padding-block: .25rem;
-}
-
-.profile-page .form-check-input:checked,
-.entry-form-card .form-check-input:checked {
-    background-color: var(--tp-primary);
-    border-color: var(--tp-primary);
-}
-
 .profile-page .notification-category {
     border: 1px solid var(--tp-border);
-    border-radius: .75rem;
+    border-radius: var(--tp-radius-md);
     padding: .75rem 1rem;
 }
 
@@ -824,7 +672,7 @@
     min-width: 1.35rem;
     height: 1.35rem;
     padding: 0 .4rem;
-    border-radius: 999px;
+    border-radius: var(--tp-radius-pill);
     background: var(--tp-danger);
     color: var(--tp-on-danger);
     font-size: .72rem;
@@ -867,7 +715,7 @@
 .tp-itinerary-flush {
     padding: 0;
     overflow: hidden;
-    border-radius: 0 0 calc(.75rem - 1px) calc(.75rem - 1px);
+    border-radius: 0 0 calc(var(--tp-radius-lg) - 1px) calc(var(--tp-radius-lg) - 1px);
 }
 
 .tp-itinerary-flush .tp-itinerary-table-region:focus-visible {
@@ -972,7 +820,7 @@
 }
 
 .tp-itinerary-title-action:focus-visible {
-    border-radius: .125rem;
+    border-radius: var(--tp-radius-sm);
     outline: 2px solid var(--bs-primary);
     outline-offset: 2px;
 }
@@ -1009,7 +857,7 @@
     min-width: 64rem;
     margin-bottom: 1.25rem;
     border: 1px solid var(--tp-border);
-    border-radius: .75rem;
+    border-radius: var(--tp-radius-lg);
     overflow: hidden;
     background: var(--tp-surface);
     box-shadow: var(--tp-shadow-1);
@@ -1083,7 +931,7 @@
     height: 100%;
     min-height: 44px;
     padding: 0;
-    border-radius: .25rem;
+    border-radius: var(--tp-radius-sm);
     background: transparent;
     box-shadow: none;
 }

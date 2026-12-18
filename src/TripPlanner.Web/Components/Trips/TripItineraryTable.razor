@@ -197,7 +197,7 @@ else
                 </div>
                 @if (leg.Items.Count > 0)
                 {
-                    <span class="badge rounded-pill text-bg-secondary tp-itinerary-leg-count">@leg.Items.Count @(leg.Items.Count == 1 ? "item" : "items")</span>
+                    <span class="badge rounded-pill tp-badge-neutral tp-itinerary-leg-count">@leg.Items.Count @(leg.Items.Count == 1 ? "item" : "items")</span>
                 }
                 @RenderAddItemAction(leg)
                 @if (expandable)

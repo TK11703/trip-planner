@@ -117,7 +117,7 @@ public class TrackedItemFormDateDefaultTests : BunitContext
         Assert.Equal("currentColor", icon.GetAttribute("fill"));
         Assert.Contains("flex-shrink-0", icon.ClassList);
         Assert.Single(cut.FindAll("#item-leg-window-hint"));
-        var badges = hint.QuerySelectorAll(".badge.text-bg-primary.text-wrap");
+        var badges = hint.QuerySelectorAll(".badge.tp-badge-primary.text-wrap");
         Assert.Equal(2, badges.Length);
         Assert.Equal(title, badges[0].TextContent);
         var dateRange = $"{leg.StartLocal:g} – {leg.EndLocal:g}";

@@ -50,15 +50,15 @@
                                         <div class="fw-semibold mb-1">@(draft.Title ?? draft.ItemType ?? "Untitled item")</div>
                                         @if (draft.ProposedOutcome == DraftOutcome.Leg)
                                         {
-                                            <span class="badge text-bg-primary me-1" data-testid="draft-outcome-badge">Trip leg</span>
+                                            <span class="badge tp-badge-primary me-1" data-testid="draft-outcome-badge">Trip leg</span>
                                             @if (IsTravelLeg(draft) && !string.IsNullOrWhiteSpace(draft.TransportationMode))
                                             {
-                                                <span class="badge text-bg-secondary me-1">@TransportationModes.Label(draft.TransportationMode)</span>
+                                                <span class="badge tp-badge-neutral me-1">@TransportationModes.Label(draft.TransportationMode)</span>
                                             }
                                         }
                                         else if (!string.IsNullOrWhiteSpace(draft.ItemType))
                                         {
-                                            <span class="badge text-bg-secondary me-1">@draft.ItemType</span>
+                                            <span class="badge tp-badge-neutral me-1">@draft.ItemType</span>
                                         }
                                         @if (draft.ProposedOutcome == DraftOutcome.Leg
                                              && IsTravelLeg(draft)

@@ -709,7 +709,7 @@ public class InboxReviewPageTests : BunitContext
         var start = new DateTime(2026, 8, 10, 17, 0, 0).ToString("MMM d, yyyy h:mm tt", CultureInfo.CurrentCulture);
         var end = new DateTime(2026, 8, 14, 16, 59, 0).ToString("MMM d, yyyy h:mm tt", CultureInfo.CurrentCulture);
         Assert.Equal(["San Francisco", $"{start} \u2013 {end}"],
-            hint.QuerySelectorAll(".badge.text-bg-primary.text-wrap").Select(badge => badge.TextContent));
+            hint.QuerySelectorAll(".badge.tp-badge-primary.text-wrap").Select(badge => badge.TextContent));
         Assert.Contains("Must fall within the", hint.TextContent, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("#draft-start + .form-text"));
 

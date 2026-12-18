@@ -7,17 +7,17 @@
         <p class="trip-card-description mb-0 @(string.IsNullOrWhiteSpace(Trip.Description) ? "text-secondary fst-italic" : null)">@(string.IsNullOrWhiteSpace(Trip.Description) ? "No description yet." : Trip.Description.Trim())</p>
         <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
             <div class="d-flex flex-wrap gap-1">
-                <span class="badge rounded-pill text-bg-primary">@Trip.ItemCount itinerary items</span>
+                <span class="badge rounded-pill tp-badge-primary">@Trip.ItemCount itinerary items</span>
                 @if (ShowAccess)
                 {
                     @if (Trip.IsOwner)
                     {
-                        <span class="badge rounded-pill text-bg-secondary">Owned</span>
+                        <span class="badge rounded-pill tp-badge-neutral">Owned</span>
                     }
                     else
                     {
-                        <span class="badge rounded-pill text-bg-info">Shared</span>
-                        <span class="badge rounded-pill @(Trip.AccessLevel == TripAccessLevel.Collaborator ? "text-bg-success" : "text-bg-secondary")">
+                        <span class="badge rounded-pill tp-badge-info">Shared</span>
+                        <span class="badge rounded-pill @(Trip.AccessLevel == TripAccessLevel.Collaborator ? "tp-badge-success" : "tp-badge-neutral")">
                             @(Trip.AccessLevel == TripAccessLevel.Collaborator ? "Collaborator" : "Viewer")
                         </span>
                     }

@@ -27,7 +27,7 @@
     margin: 20vh auto;
     padding: 2rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--tp-radius-md);
     box-shadow: var(--tp-shadow-overlay);
     opacity: 0;
     transition: display 0.5s allow-discrete, overlay 0.5s allow-discrete;
@@ -94,7 +94,7 @@
     background-color: var(--tp-primary);
     color: var(--tp-on-primary);
     padding: 4px 24px;
-    border-radius: 4px;
+    border-radius: var(--tp-radius-sm);
 }
 
     #components-reconnect-modal button:hover {
