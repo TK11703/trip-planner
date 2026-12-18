@@ -176,7 +176,7 @@
                 <span class="input-group-text">@TripCurrencyCode</span>
                 <InputNumber @key="_costInputVersion" id="item-estimated-cost" class="form-control" step="0.01" min="0" @bind-Value="_model.EstimatedCost" @oninput="CloseCostConverter" placeholder="Optional - leave blank if unknown" />
                 <button @ref="_converterToggle" type="button" class="btn btn-outline-secondary" disabled="@(_submitting || _deleting)"
-                        title="Convert this cost into the trip currency" aria-expanded="@_showCostConverter" aria-controls="item-cost-converter" @onclick="ToggleCostConverter">
+                        title="Convert this cost into the trip currency" aria-expanded="@_showCostConverter" aria-controls="@(_showCostConverter ? "item-cost-converter" : null)" @onclick="ToggleCostConverter">
                     @(_showCostConverter ? "Close converter" : "Convert")
                 </button>
             </div>

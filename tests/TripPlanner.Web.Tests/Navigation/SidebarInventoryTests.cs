@@ -85,8 +85,9 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(cut.FindAll("header"));
         Assert.Empty(cut.FindAll(".topbar-new-trip, .topbar-icon-button, .topbar-sign-in"));
-        Assert.Equal("Notifications, 99+ total",
-            cut.Find(".sidebar-nav a[href='/notifications']").GetAttribute("aria-label"));
+        var notificationsLink = cut.Find(".sidebar-nav a[href='/notifications']");
+        Assert.Null(notificationsLink.GetAttribute("aria-label"));
+        Assert.Contains("99+ total", notificationsLink.TextContent);
         Assert.NotNull(cut.Find(".sidebar-nav a[href='MicrosoftIdentity/Account/SignOut']"));
         Assert.Equal(1, notifications.RequestCount);
     }

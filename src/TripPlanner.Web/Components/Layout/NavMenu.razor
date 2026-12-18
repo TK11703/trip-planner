@@ -78,12 +78,13 @@
                         <li><a class="@LinkClass("/profile", RouteFamily.Profile)" href="/profile" aria-current="@AriaCurrent(RouteFamily.Profile)" aria-label="Profile Settings" title="Profile Settings"><ActionIcon Name="settings" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Profile Settings</span></a></li>
                         <li><a class="@LinkClass("/inbox/drafts", RouteFamily.Inbox)" href="/inbox/drafts" aria-current="@AriaCurrent(RouteFamily.Inbox)" aria-label="Inbox" title="Inbox"><ActionIcon Name="inbox" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Inbox</span></a></li>
                         <li>
-                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)" aria-label="@NotificationLabel" title="Notifications">
+                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)" aria-label="@(IsIconOnlyRail ? NotificationLabel : null)" title="Notifications">
                                 <ActionIcon Name="notification" CssClass="sidebar-link-icon" />
                                 <span class="sidebar-link-label">Notifications</span>
                                 @if (_unreadCount > 0)
                                 {
-                                    <span class="notification-badge" aria-label="@($"{DisplayCount} notifications")">@DisplayCount</span>
+                                    <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
+                                    <span class="visually-hidden">@DisplayCount total</span>
                                 }
                             </a>
                         </li>
@@ -143,7 +144,8 @@
     private bool? _lastModalOpen;
 
     private string DisplayCount => _unreadCount > 99 ? "99+" : _unreadCount.ToString();
-    private string NotificationLabel => _unreadCount > 0 ? $"Notifications, {DisplayCount} total" : "Notifications";
+    private string NotificationLabel => _unreadCount > 0 ? $"Notifications {DisplayCount} total" : "Notifications";
+    private bool IsIconOnlyRail => !_isExpanded && !_isNarrow;
     private bool IsNavigationOpen => _isNarrow ? _drawerOpen : _isExpanded;
     private string ToggleLabel => _isNarrow
         ? (_drawerOpen ? "Close navigation" : "Open navigation")

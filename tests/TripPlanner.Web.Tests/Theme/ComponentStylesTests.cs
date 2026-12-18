@@ -48,6 +48,14 @@ public class ComponentStylesTests
     }
 
     [Fact]
+    public void CardHeadersAndFooters_FollowTheCardRadius_SoNestedCardsHaveConnectedCorners()
+    {
+        var bridge = WebAssets.Css("bootstrap-bridge.css");
+        Assert.Contains("--bs-card-border-radius: var(--tp-radius-lg);", bridge);
+        Assert.Contains("--bs-card-inner-border-radius: calc(var(--tp-radius-lg)", bridge);
+    }
+
+    [Fact]
     public void ValidationMessage_ShowsAnIconBesideTheText_SoStateIsNotColorAlone()
     {
         Assert.Contains("color: var(--tp-danger);", Rule(ComponentsCss, ".validation-message"));
