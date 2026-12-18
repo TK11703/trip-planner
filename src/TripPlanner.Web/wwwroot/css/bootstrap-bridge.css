@@ -285,3 +285,8 @@
 .dropdown-menu {
     --bs-dropdown-border-radius: var(--tp-radius-md);
 }
+
+/* Headings on the photo hero must follow the on-image color, not the theme text color. */
+.hero-welcome {
+    --bs-heading-color: var(--tp-on-image);
+}

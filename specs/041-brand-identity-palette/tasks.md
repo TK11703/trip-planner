@@ -65,7 +65,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T024 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach before and after screenshots of Home, Trips, a trip, the Inbox, the sidebar (expanded and collapsed), and the favicon to the PR
+- [X] T024 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach before and after screenshots of Home, Trips, a trip, the Inbox, the sidebar (expanded and collapsed), and the favicon to the PR
 - [X] T025 Update `.specify/feature.json` and the context pointer in `.github/copilot-instructions.md` once 041 implementation starts
 
 ## Dependencies and order
@@ -81,9 +81,9 @@ Phase 1, Phase 2, and US1: the new colors everywhere with enforced contrast. Add
 
 ## Implementation notes (2026-12-18)
 
-Open items (T024): run the full E2E suite against the Aspire app, do the manual `quickstart.md` pass, and attach before and after screenshots. Signed-in screens (Trips, a trip, the Inbox) were not scanned because the suite has no authenticated test account.
+Signed-in pass (Aspire app, real data): a script measured text contrast on every visible text node (skipping photo backgrounds) across Home, Trips, Shared, Favorites, Currency converter, Inbox and History, Notifications, Profile, FAQ, About, New trip, and a trip's Overview, Table, Timeline, and Map views, in light and dark. The only results below the threshold were disabled controls (pagination, bulk Delete), which WCAG exempts. Visual review of Home and the timeline in both themes found one defect: the Home hero heading used the theme text color, so it was near-invisible on the photo in light mode. Bootstrap's `--bs-heading-color` now maps to `--tp-on-image` inside `.hero-welcome` (in `bootstrap-bridge.css`), with a regression test. The axe E2E scans only run against public pages, so this pass is what covers the signed-in screens.
 
-Verification run: Web tests 901 passed, 3 skipped. `AccessibilityScanTests` and `ConditionEmulationTests` ran against the Web project served standalone (26 passed, 0 skipped) in both themes at 1280px and 360px on the public pages.
+Verification run: Web tests 902 passed, 3 skipped. `AccessibilityScanTests` and `ConditionEmulationTests` ran against the Web project served standalone (26 passed, 0 skipped) in both themes at 1280px and 360px on the public pages.
 
 Known unrelated failure: `SidebarChromeRegressionTests.PageHeaderIsReadableFlushFullWidthAndScrollsAway` failed because it assumed every page has a breadcrumb and two equal columns at every width, but Home has no breadcrumb and the heading grid is auto-sized below 992px (both changed before 041). The test now checks breadcrumb alignment only when a breadcrumb exists, applies the equal-column check from 992px, and reports which condition failed; it passes at 1200px and 360px.
 

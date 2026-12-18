@@ -44,6 +44,13 @@ public class BootstrapBridgeTests
         Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b|rgba?\(", Bridge);
     }
 
+    [Fact]
+    public void HeroHeadings_UseTheOnImageColor_NotTheThemeTextColor()
+    {
+        // Bootstrap headings read --bs-heading-color (the theme text color), which is dark in Day and unreadable on the photo.
+        Assert.Matches(@"\.hero-welcome\s*\{[^}]*--bs-heading-color:\s*var\(--tp-on-image\)", Bridge);
+    }
+
     [Theory]
     [InlineData("light")]
     [InlineData("dark")]
