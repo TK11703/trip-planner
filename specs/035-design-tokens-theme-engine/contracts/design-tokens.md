@@ -12,8 +12,9 @@
 | 4 | `css/bootstrap-bridge.css` | Maps tokens to `--bs-*` and component-scoped Bootstrap variables | No |
 | 5 | `css/base.css` | Element defaults: body, headings, links, focus ring, selection, reduced motion, forced colors | No |
 | 6 | `css/components.css` | Shared component rules where Bootstrap exposes no variable (forms, badges, surfaces, option lists) | No |
-| 7 | `css/app.css` | Existing app/component rules; shrinks across 036-038 | No |
-| 8 | `TripPlanner.Web.styles.css` | Scoped component CSS: layout only | No |
+| 7 | `css/trip-surfaces.css` | Timeline chips (`tp-item-<name>` classes), stacked itinerary table below 768px, Leaflet theming and the dark tile filter (`--tp-map-tile-filter`) | No |
+| 8 | `css/app.css` | Existing app/component rules; shrinks across 036-038 | No |
+| 9 | `TripPlanner.Web.styles.css` | Scoped component CSS: layout only | No |
 
 `wwwroot/app.css` (starter template) is deleted. Cascade layers are not used: the vendored Bootstrap `<link>` cannot be placed in a layer, so unlayered rules would always beat layered ones. Order plus variable-only overrides gives the same predictability.
 

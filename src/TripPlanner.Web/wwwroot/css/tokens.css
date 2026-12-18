@@ -216,6 +216,7 @@
     --tp-info-rgb: 29, 106, 154;
     --tp-text-rgb: 20, 33, 42;
     --tp-page-rgb: 245, 248, 249;
+    --tp-map-tile-filter: none;
 }
 
 [data-bs-theme="dark"] {
@@ -229,6 +230,7 @@
     --tp-info-rgb: 124, 200, 242;
     --tp-text-rgb: 233, 241, 243;
     --tp-page-rgb: 11, 17, 23;
+    --tp-map-tile-filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
 }
 
 @media (prefers-reduced-motion: reduce) {

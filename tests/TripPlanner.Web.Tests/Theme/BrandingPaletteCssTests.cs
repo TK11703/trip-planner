@@ -57,6 +57,7 @@ public class BrandingPaletteCssTests
             "css/bootstrap-bridge.css",
             "css/base.css",
             "css/components.css",
+            "css/trip-surfaces.css",
             "css/app.css",
             "TripPlanner.Web.styles.css"
         };
