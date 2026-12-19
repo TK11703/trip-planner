@@ -3,7 +3,7 @@
 
 @if (IsOpen)
 {
-    <dialog @ref="_dialog" class="tp-dialog tp-dialog-@SizeClass @Class" role="@Role" aria-labelledby="@TitleId" aria-describedby="@DescriptionId" data-testid="@TestId">
+    <dialog @ref="_dialog" class="tp-dialog @PresentationClass @Class" role="@Role" aria-labelledby="@TitleId" aria-describedby="@DescriptionId" data-testid="@TestId">
         <div class="modal-content tp-dialog-content">
             @ChildContent
         </div>
@@ -12,6 +12,9 @@
 
 @code {
     public enum DialogSize { Small, Medium, Large }
+
+    /// <summary>A centered dialog, or a full-height sheet anchored to the inline-end edge.</summary>
+    public enum DialogPresentation { Dialog, Panel }
 
     private readonly string _id = Guid.NewGuid().ToString("N");
     private ElementReference _dialog;
@@ -23,6 +26,7 @@
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public DialogSize Size { get; set; } = DialogSize.Medium;
+    [Parameter] public DialogPresentation Presentation { get; set; } = DialogPresentation.Dialog;
     [Parameter] public string Role { get; set; } = "dialog";
     [Parameter] public string? TitleId { get; set; }
     [Parameter] public string? DescriptionId { get; set; }
@@ -44,6 +48,8 @@
         DialogSize.Large => "lg",
         _ => "md"
     };
+
+    private string PresentationClass => Presentation == DialogPresentation.Panel ? "tp-dialog-panel" : $"tp-dialog-{SizeClass}";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

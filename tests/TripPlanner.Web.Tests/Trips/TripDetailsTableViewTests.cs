@@ -17,6 +17,7 @@ public class TripDetailsTableViewTests : BunitContext
     public TripDetailsTableViewTests()
     {
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+        Services.AddSingleton<TripPlanner.Web.Features.Profile.IProfileApiClient>(new TripPlanner.Web.Tests.Profile.RecordingProfileApiClient(TripPlanner.Web.Tests.Profile.ProfileTestData.CompleteProfile()));
     }
 
     private bool _servicesConfigured;

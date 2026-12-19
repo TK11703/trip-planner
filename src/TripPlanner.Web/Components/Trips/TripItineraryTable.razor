@@ -10,7 +10,7 @@
             No trip legs yet. Add a trip leg to start building your itinerary, then relate items to it.
             @if (CanEdit && TripId != Guid.Empty)
             {
-                <a id="tp-table-add-leg" class="ttl-leg-add" title="Add a trip leg" aria-label="Add leg" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)"><span aria-hidden="true">+</span> Add leg</a>
+                <a id="tp-table-add-leg" class="ttl-leg-add" title="Add a trip leg" aria-label="Add leg" href="@EntryPageUrls.LegCreate(TripId, ReturnUrl)" data-tp-edit="leg:new"><span aria-hidden="true">+</span> Add leg</a>
             }
             else
             {
@@ -214,7 +214,7 @@ else
     {
         @if (CanEdit && TripId != Guid.Empty)
         {
-            <a id="@EditLegActionId(leg.TripLegId)" class="tp-itinerary-leg-title tp-itinerary-title-action" title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, ReturnUrl)">@leg.Title</a>
+            <a id="@EditLegActionId(leg.TripLegId)" class="tp-itinerary-leg-title tp-itinerary-title-action" title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, ReturnUrl)" data-tp-edit="leg:@leg.TripLegId">@leg.Title</a>
         }
         else if (OnEditLeg.HasDelegate)
         {
@@ -249,7 +249,7 @@ else
     {
         @if (leg.CanContainItems && CanEdit && TripId != Guid.Empty)
         {
-            <a id="@AddItemActionId(leg.TripLegId)" class="@AddItemClass" title="Add an item to @leg.Title" aria-label="Add item to @leg.Title" href="@EntryPageUrls.ItemCreate(TripId, leg.TripLegId, returnUrl: ReturnUrl)"><ActionIcon Name="add" />@if (!GroupByLeg) { <span>Add item</span> }</a>
+            <a id="@AddItemActionId(leg.TripLegId)" class="@AddItemClass" title="Add an item to @leg.Title" aria-label="Add item to @leg.Title" href="@EntryPageUrls.ItemCreate(TripId, leg.TripLegId, returnUrl: ReturnUrl)" data-tp-edit="item:new" data-tp-leg="@leg.TripLegId"><ActionIcon Name="add" />@if (!GroupByLeg) { <span>Add item</span> }</a>
         }
         else if (leg.CanContainItems && OnAddItem.HasDelegate)
         {
@@ -272,7 +272,7 @@ else
                     }
                     @if (CanEdit && TripId != Guid.Empty)
                     {
-                        <a id="@EditItemActionId(item.TrackedItemId)" class="tp-itinerary-title-action" aria-label="Edit item @item.Title" href="@EntryPageUrls.ItemEdit(TripId, item.TrackedItemId, ReturnUrl)">@item.Title</a>
+                        <a id="@EditItemActionId(item.TrackedItemId)" class="tp-itinerary-title-action" aria-label="Edit item @item.Title" href="@EntryPageUrls.ItemEdit(TripId, item.TrackedItemId, ReturnUrl)" data-tp-edit="item:@item.TrackedItemId">@item.Title</a>
                     }
                     else if (OnEditItem.HasDelegate)
                     {

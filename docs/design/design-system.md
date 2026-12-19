@@ -51,6 +51,14 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 - Confirm buttons name the verb and object ("Delete leg", "Discard draft"). Danger dialogs focus Cancel first and use `role="alertdialog"`; Escape and a backdrop click only cancel.
 - Autosaving rows show `Saving…`, `Saved`, or `Couldn't save` with a Retry control in a polite live region; `Saved` clears after five seconds.
 
+## Editing in place
+
+- Legs and items open in `TripEditorPanel`, a right-anchored sheet built on `AppDialog` with `Presentation="Panel"` (36rem from 992px, full height, `--tp-surface-overlay` and `--tp-shadow-overlay`). It reuses `TripLegForm` and `TrackedItemForm` unchanged; the sheet is the card, so panel CSS scopes layout fixes to `.tp-editor-body` only.
+- Controls keep their `href` to the full-page entry routes and add `data-tp-edit="item:{id}|leg:{id}|item:new|leg:new"`. `wwwroot/js/tripEditor.js` upgrades plain primary clicks at 992px and wider; modified clicks, narrower screens, and no-script use the full page. The full-page routes stay the deep links and the phone experience.
+- State is the `edit` query value on the trip page (`edit=item:{id}`, `leg:new`, `item:new&legId=&startLocal=`). Opening pushes a history entry, so Back closes the panel; Save replaces it. Return URLs never carry `edit`.
+- The sheet names itself with its heading (focused on open), traps focus, closes on Escape, and returns focus to the opener, or to the edited element after a save. Closing a dirty form asks through the same leave dialog as the full pages.
+- A panel open below 992px (resize, or a shared link on a phone) redirects to the matching full-page form.
+
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).

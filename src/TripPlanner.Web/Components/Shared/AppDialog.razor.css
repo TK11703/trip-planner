@@ -32,6 +32,35 @@
     --tp-dialog-width: 50rem;
 }
 
+/* Right-anchored sheet for editing in place; the page behind stays visible under the scrim. */
+.tp-dialog-panel {
+    --tp-dialog-width: 36rem;
+
+    width: min(100%, var(--tp-dialog-width));
+    height: 100dvh;
+    max-height: none;
+    margin-block: 0;
+    margin-inline: auto 0;
+}
+
+.tp-dialog-panel .tp-dialog-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    border-radius: var(--tp-radius-lg) 0 0 var(--tp-radius-lg);
+    border-inline-end: 0;
+    background: var(--tp-surface-overlay);
+    box-shadow: var(--tp-shadow-overlay);
+}
+
+@media (max-width: 575.98px) {
+    .tp-dialog-panel .tp-dialog-content {
+        border-radius: 0;
+    }
+}
+
 .tp-dialog::backdrop {
     background: var(--tp-scrim);
 }
@@ -48,6 +77,22 @@
 @media (prefers-reduced-motion: no-preference) {
     .tp-dialog[open] {
         animation: tp-dialog-in var(--tp-duration-base) var(--tp-ease);
+    }
+
+    .tp-dialog-panel[open] {
+        animation: tp-panel-in var(--tp-duration-base) var(--tp-ease);
+    }
+}
+
+@keyframes tp-panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(1.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
     }
 }
 

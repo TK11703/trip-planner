@@ -34,4 +34,29 @@ public static class E2EEnvironment
     /// <summary>Absolute URL for a path on the application under test.</summary>
     public static string Url(string relativePath) =>
         $"{BaseUrl}/{relativePath.TrimStart('/')}";
+
+    public const string StorageStateVariable = "TRIPPLANNER_E2E_STORAGESTATE";
+    public const string TripIdVariable = "TRIPPLANNER_E2E_TRIP_ID";
+
+    /// <summary>An isolated authenticated Playwright storage-state file, when one was supplied.</summary>
+    public static string? StorageState
+    {
+        get
+        {
+            var value = Environment.GetEnvironmentVariable(StorageStateVariable);
+            return !string.IsNullOrWhiteSpace(value) && File.Exists(value) ? value : null;
+        }
+    }
+
+    /// <summary>A pre-seeded trip the signed-in account can edit, when one was supplied.</summary>
+    public static Guid? TripId =>
+        Guid.TryParse(Environment.GetEnvironmentVariable(TripIdVariable), out var id) ? id : null;
+
+    public static bool HasSignedInSession => IsConfigured && StorageState is not null && TripId is not null;
+
+    public static string SignedInSkipReason =>
+        IsConfigured
+            ? $"No signed-in session. Set {StorageStateVariable} to an isolated authenticated Playwright storage-state file " +
+              $"and {TripIdVariable} to a trip it owns with at least one stay leg and one item on it."
+            : SkipReason;
 }
