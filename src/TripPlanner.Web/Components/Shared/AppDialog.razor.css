@@ -1,0 +1,70 @@
+.tp-dialog {
+    /* Bootstrap's modal parts read these on .modal; this dialog is not a .modal, so supply the shape here. */
+    --bs-modal-padding: 1rem;
+    --bs-modal-border-width: 1px;
+    --bs-modal-border-radius: var(--tp-radius-lg);
+    --bs-modal-inner-border-radius: calc(var(--tp-radius-lg) - 1px);
+    --bs-modal-header-padding-x: 1rem;
+    --bs-modal-header-padding-y: 1rem;
+    --bs-modal-header-padding: 1rem 1rem;
+    --bs-modal-header-border-width: 1px;
+    --bs-modal-footer-border-width: 1px;
+    --bs-modal-footer-gap: .5rem;
+    --bs-modal-title-line-height: 1.5;
+    --tp-dialog-width: 32rem;
+
+    box-sizing: border-box;
+    width: min(100% - 2rem, var(--tp-dialog-width));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tp-text);
+    overflow: visible;
+}
+
+.tp-dialog-sm {
+    --tp-dialog-width: 24rem;
+}
+
+.tp-dialog-lg {
+    --tp-dialog-width: 50rem;
+}
+
+.tp-dialog::backdrop {
+    background: var(--tp-scrim);
+}
+
+.tp-dialog-content {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+}
+
+.tp-dialog ::deep .modal-footer .btn {
+    min-height: var(--tp-target-min);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tp-dialog[open] {
+        animation: tp-dialog-in var(--tp-duration-base) var(--tp-ease);
+    }
+}
+
+@keyframes tp-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .tp-dialog-content {
+        border: 1px solid CanvasText;
+    }
+}

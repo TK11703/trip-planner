@@ -138,31 +138,13 @@
         </div>
     }
 
-    @if (_showBulkDeleteConfirm)
-    {
-        <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="favoriteBulkDeleteTitle">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title h5" id="favoriteBulkDeleteTitle">Delete favorites</h2>
-                        <button type="button" class="btn-close" aria-label="Close" disabled="@_isBulkDeleting" @onclick="CancelBulkDelete"></button>
-                    </div>
-                    <div class="modal-body">
-                        @if (_bulkDeleteError is not null)
-                        {
-                            <div class="alert alert-danger small" role="alert">@_bulkDeleteError</div>
-                        }
-                        <p class="mb-0">Remove <strong>@SelectedFavorites.Count</strong> selected favorite@(SelectedFavorites.Count == 1 ? null : "s")? Existing trip items will not change.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="favorite-bulk-delete-cancel" type="button" class="btn btn-outline-secondary" disabled="@_isBulkDeleting" @onclick="CancelBulkDelete">Cancel</button>
-                        <button id="favorite-bulk-delete-confirm" type="button" class="btn btn-danger" disabled="@_isBulkDeleting" @onclick="DeleteSelectedAsync">@(_isBulkDeleting ? "Deleting..." : "Delete favorites")</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-backdrop show"></div>
-    }
+    <ConfirmDialog IsOpen="_showBulkDeleteConfirm" Title="Delete favorites" ConfirmText="@($"Delete {SelectedFavorites.Count} {(SelectedFavorites.Count == 1 ? "favorite" : "favorites")}")"
+                   BusyText="Deleting..." IsBusy="_isBulkDeleting" ErrorMessage="@_bulkDeleteError" TestId="favorite-bulk-delete" ConfirmId="favorite-bulk-delete-confirm"
+                   CancelId="favorite-bulk-delete-cancel" OnConfirm="DeleteSelectedAsync" OnCancel="CancelBulkDelete">
+        <Message>
+            <p class="mb-0">Remove <strong>@SelectedFavorites.Count</strong> selected favorite@(SelectedFavorites.Count == 1 ? null : "s")? Existing trip items will not change.</p>
+        </Message>
+    </ConfirmDialog>
 
     @if (_mapFavorite is { } mapFavorite)
     {

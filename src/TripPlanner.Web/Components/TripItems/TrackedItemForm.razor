@@ -6,6 +6,7 @@
 @using TripPlanner.Contracts.FavoriteDestinations
 @using TripPlanner.Web.Features.FavoriteDestinations
 @inject ITripApiClient TripApi
+@inject IFeedbackService Feedback
 @inject TripPlanner.Web.Features.Maps.IMapPreferenceProvider MapPreference
 @implements IDisposable
 
@@ -215,32 +216,15 @@
     </div>
 </EditForm>
 
-@if (_confirmDelete)
-{
-    <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="item-delete-title" data-testid="item-delete-confirm">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="item-delete-title">Delete item</h2>
-                    <button type="button" class="btn-close" aria-label="Close" title="Close without deleting this trip item" disabled="@_deleting" @onclick="CancelDelete"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to delete this item: <strong>@_model.Title</strong>?</p>
-                    <p class="mb-0">This can't be undone.</p>
-                    @if (!string.IsNullOrWhiteSpace(_error))
-                    {
-                        <div class="alert alert-danger mt-3 mb-0" role="alert">@_error</div>
-                    }
-                </div>
-                <div class="modal-footer gap-3">
-                    <button type="button" class="btn btn-outline-secondary" title="Cancel deletion and keep this trip item" disabled="@_deleting" @onclick="CancelDelete"><ActionIcon Name="cancel" CssClass="me-1 align-text-bottom" />Keep item</button>
-                    <button type="button" id="item-delete-confirm" class="btn btn-danger" title="Permanently delete this trip item" disabled="@_deleting" @onclick="DeleteItemAsync"><ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />@(_deleting ? "Deleting…" : "Delete")</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-backdrop show"></div>
-}
+<ConfirmDialog IsOpen="_confirmDelete" Title="Delete item" ConfirmText="Delete item" CancelText="Keep item" BusyText="Deleting…"
+               IsBusy="_deleting" ErrorMessage="@_error" TestId="item-delete-confirm" ConfirmId="item-delete-confirm" CancelId="item-delete-cancel"
+               ConfirmTitle="Permanently delete this trip item" CancelTitle="Cancel deletion and keep this trip item" CloseTitle="Close without deleting this trip item"
+               OnConfirm="DeleteItemAsync" OnCancel="CancelDelete">
+    <Message>
+        <p>Are you sure you want to delete this item: <strong>@_model.Title</strong>?</p>
+        <p class="mb-0">This can't be undone.</p>
+    </Message>
+</ConfirmDialog>
 
 @code {
     [Parameter] public PersonalizationPreferences? Personalization { get; set; }
@@ -784,6 +768,7 @@
                 {
                     await TripApi.DeleteItemAsync(TripId, Item!.TrackedItemId);
                     _confirmDelete = false;
+                    Feedback.Show(FeedbackKind.Success, "Item deleted");
                     await OnSaved.InvokeAsync();
                 },
                 message => _error = message);
@@ -840,6 +825,7 @@
                 request.Notes,
                 request.EstimatedCost));
         }
+        Feedback.Show(FeedbackKind.Success, "Item saved");
         await OnSaved.InvokeAsync();
     }
 }

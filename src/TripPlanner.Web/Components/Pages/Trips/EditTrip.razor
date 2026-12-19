@@ -4,6 +4,7 @@
 @inherits ApiComponentBase
 @using TripPlanner.Web.Features.EntryPages
 @inject ITripApiClient TripApi
+@inject IFeedbackService Feedback
 @inject NavigationManager Nav
 
 <div class="edit-trip-entry">
@@ -104,6 +105,7 @@
             _isDirty = false;
             _isSubmitting = false;
             _returnAfterSuccess = true;
+            Feedback.Show(FeedbackKind.Success, "Trip saved");
         }
         finally { _isSubmitting = false; }
     }

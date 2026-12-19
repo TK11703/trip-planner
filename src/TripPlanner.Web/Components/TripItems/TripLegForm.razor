@@ -3,6 +3,7 @@
 @using TripPlanner.Contracts.Currencies
 @using TripPlanner.Web.Features.Currencies
 @inject ITripApiClient TripApi
+@inject IFeedbackService Feedback
 
 <EditForm @ref="_editForm" Model="_model" OnValidSubmit="SubmitAsync" FormName="@FormName" class="d-flex flex-column overflow-hidden">
     <DataAnnotationsValidator />
@@ -169,35 +170,28 @@
     </div>
 </EditForm>
 
-@if (_confirmDelete)
-{
-    <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="leg-delete-title" data-testid="leg-delete-confirm">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="leg-delete-title">Delete leg</h2>
-                    <button type="button" class="btn-close" aria-label="Close" title="Close without deleting this trip leg" disabled="@_deleting" @onclick="CancelDelete"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to delete this leg: <strong>@_model.Title</strong>?</p>
-                    <p class="mb-0">This can't be undone. Items on this leg have to be moved off it first.</p>
-                    @if (!string.IsNullOrWhiteSpace(_error))
-                    {
-                        <div class="alert alert-danger mt-3 mb-0" role="alert">@_error</div>
-                    }
-                </div>
-                <div class="modal-footer gap-3">
-                    <button type="button" class="btn btn-outline-secondary" title="Cancel deletion and keep this trip leg" disabled="@_deleting" @onclick="CancelDelete"><ActionIcon Name="cancel" CssClass="me-1 align-text-bottom" />Keep leg</button>
-                    <button type="button" id="leg-delete-confirm" class="btn btn-danger" title="Permanently delete this trip leg" disabled="@_deleting" @onclick="DeleteLegAsync"><ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />@(_deleting ? "Deleting…" : "Delete")</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-backdrop show"></div>
-}
+<ConfirmDialog IsOpen="_confirmDelete" Title="Delete leg" ConfirmText="Delete leg" CancelText="Keep leg" BusyText="Deleting…"
+               IsBusy="_deleting" ErrorMessage="@_error" TestId="leg-delete-confirm" ConfirmId="leg-delete-confirm" CancelId="leg-delete-cancel"
+               ConfirmTitle="Permanently delete this trip leg" CancelTitle="Cancel deletion and keep this trip leg" CloseTitle="Close without deleting this trip leg"
+               OnConfirm="DeleteLegAsync" OnCancel="CancelDelete">
+    <Message>
+        <p>Are you sure you want to delete this leg: <strong>@_model.Title</strong>?</p>
+        @if (ItemCount > 0)
+        {
+            <p class="mb-0">This leg still has @ItemCount @(ItemCount == 1 ? "item" : "items"). Move @(ItemCount == 1 ? "it" : "them") to another leg first. This can't be undone.</p>
+        }
+        else
+        {
+            <p class="mb-0">This can't be undone. Items on this leg have to be moved off it first.</p>
+        }
+    </Message>
+</ConfirmDialog>
 
 @code {
     public enum LegKind { Travel, Stay }
+
+    /// <summary>How many items are on this leg, when the host knows; used to explain a refused delete.</summary>
+    [Parameter] public int? ItemCount { get; set; }
 
     private string OriginHelp => $"Where this leg starts. {PlaceHint}";
 
@@ -455,6 +449,7 @@
                 {
                     await TripApi.DeleteLegAsync(TripId, Leg!.TripLegId);
                     _confirmDelete = false;
+                    Feedback.Show(FeedbackKind.Success, "Leg deleted");
                     await OnSaved.InvokeAsync();
                 },
                 // The API refuses to delete a leg that still holds items, and it says why, so the
@@ -514,6 +509,7 @@
                 request.TravelCost,
                 request.ConfirmationCode));
         }
+        Feedback.Show(FeedbackKind.Success, "Leg saved");
         await OnSaved.InvokeAsync();
     }
 }

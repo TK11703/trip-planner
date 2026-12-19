@@ -1,5 +1,6 @@
 @inherits ApiComponentBase
 @inject ITripApiClient TripApi
+@inject IFeedbackService Feedback
 @implements IDisposable
 
 <section class="share-trip-page" aria-label="Share trip">
@@ -126,9 +127,27 @@
                                                     <option value="@TripAccessLevel.Collaborator">Collaborator</option>
                                                 </select>
                                                 <button type="button" class="btn btn-sm btn-outline-danger"
-                                                        @onclick="() => RemoveAsync(member)" disabled="@_busy">
+                                                        @onclick="() => RequestRemove(member)" disabled="@_busy">
                                                     Remove
                                                 </button>
+                                                <span class="share-row-status small" role="status" data-testid="share-status-@member.UserId">
+                                                    @if (_rowStates.TryGetValue(member.UserId, out var rowState))
+                                                    {
+                                                        switch (rowState)
+                                                        {
+                                                            case ShareRowState.Saving:
+                                                                <span class="text-secondary">Saving…</span>
+                                                                break;
+                                                            case ShareRowState.Saved:
+                                                                <span class="text-success"><ActionIcon Name="success" CssClass="me-1 align-text-bottom" />Saved</span>
+                                                                break;
+                                                            case ShareRowState.Failed:
+                                                                <span class="text-danger"><ActionIcon Name="warning" CssClass="me-1 align-text-bottom" />Couldn't save</span>
+                                                                <button type="button" class="btn btn-sm btn-link p-0 ms-1 align-baseline" @onclick="() => RetryLevelAsync(member)" disabled="@_busy">Retry</button>
+                                                                break;
+                                                        }
+                                                    }
+                                                </span>
                                             </div>
                                         }
                                     </li>
@@ -149,7 +168,25 @@
             </div>
 </section>
 
+<ConfirmDialog IsOpen="_removing is not null" Title="Remove access" ConfirmText="Remove access" CancelText="Keep access" BusyText="Removing…" IsBusy="_busy"
+               ErrorMessage="@_removeError" TestId="share-remove-confirm" ConfirmId="share-remove-confirm" CancelId="share-remove-cancel"
+               OnConfirm="RemoveConfirmedAsync" OnCancel="CancelRemove">
+    <Message>
+        <p class="mb-0"><strong>@(_removing is null ? null : MemberName(_removing))</strong> will no longer be able to open this trip.</p>
+    </Message>
+</ConfirmDialog>
+
 @code {
+    private enum ShareRowState { Saving, Saved, Failed }
+
+    private readonly Dictionary<string, ShareRowState> _rowStates = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TripAccessLevel> _failedLevels = new(StringComparer.Ordinal);
+    private TripShareMember? _removing;
+    private string? _removeError;
+
+    /// <summary>How long a person's "Saved" status stays before it clears.</summary>
+    [Parameter] public TimeSpan SavedStatusDuration { get; set; } = TimeSpan.FromSeconds(5);
+
     [Parameter] public Guid TripId { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
@@ -292,6 +329,7 @@
                 async () =>
                 {
                     await TripApi.UpsertShareAsync(TripId, new UpsertTripShareRequest(user.UserId, user.DisplayName, user.Email ?? user.UserPrincipalName, LevelFor(user.UserId)));
+                    Feedback.Show(FeedbackKind.Success, $"Shared with {(string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email ?? user.UserPrincipalName ?? user.UserId : user.DisplayName)}");
                     _results.RemoveAll(r => r.UserId == user.UserId);
                     _newLevels.Remove(user.UserId);
                     _searchTerm = string.Empty;
@@ -315,8 +353,20 @@
         {
             return;
         }
+
+        await ChangeLevelAsync(member, level);
+    }
+
+    private Task RetryLevelAsync(TripShareMember member)
+        => _failedLevels.TryGetValue(member.UserId, out var level) ? ChangeLevelAsync(member, level) : Task.CompletedTask;
+
+    private async Task ChangeLevelAsync(TripShareMember member, TripAccessLevel level)
+    {
         _busy = true;
         _error = null;
+        _rowStates[member.UserId] = ShareRowState.Saving;
+        _failedLevels.Remove(member.UserId);
+        var failed = false;
         await OnSubmittingChanged.InvokeAsync(true);
         try
         {
@@ -328,19 +378,73 @@
                     await OnChanged.InvokeAsync();
                     await OnPendingChangesChanged.InvokeAsync(_newLevels.Count > 0);
                 },
-                message => _error = message);
+                message =>
+                {
+                    failed = true;
+                    _error = message;
+                });
         }
         finally
         {
             _busy = false;
             await OnSubmittingChanged.InvokeAsync(false);
         }
+
+        if (failed)
+        {
+            _rowStates[member.UserId] = ShareRowState.Failed;
+            _failedLevels[member.UserId] = level;
+            Feedback.Show(FeedbackKind.Error, $"Couldn't change access for {MemberName(member)}. Try again.");
+        }
+        else
+        {
+            _rowStates[member.UserId] = ShareRowState.Saved;
+            _ = ClearSavedAsync(member.UserId);
+        }
     }
 
-    private async Task RemoveAsync(TripShareMember member)
+    private async Task ClearSavedAsync(string userId)
     {
+        try
+        {
+            await Task.Delay(SavedStatusDuration, _disposeCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_rowStates.TryGetValue(userId, out var state) && state == ShareRowState.Saved)
+        {
+            _rowStates.Remove(userId);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private static string MemberName(TripShareMember member)
+        => string.IsNullOrWhiteSpace(member.DisplayName) ? member.Email ?? member.UserId : member.DisplayName;
+
+    private void RequestRemove(TripShareMember member)
+    {
+        _removeError = null;
+        _removing = member;
+    }
+
+    private void CancelRemove()
+    {
+        if (_busy) return;
+        _removing = null;
+        _removeError = null;
+    }
+
+    private async Task RemoveConfirmedAsync()
+    {
+        if (_removing is not { } member) return;
+
+        var failed = false;
         _busy = true;
         _error = null;
+        _removeError = null;
         await OnSubmittingChanged.InvokeAsync(true);
         try
         {
@@ -352,12 +456,23 @@
                     await OnChanged.InvokeAsync();
                     await OnPendingChangesChanged.InvokeAsync(_newLevels.Count > 0);
                 },
-                message => _error = message);
+                message =>
+                {
+                    failed = true;
+                    _removeError = message;
+                });
         }
         finally
         {
             _busy = false;
             await OnSubmittingChanged.InvokeAsync(false);
+        }
+
+        if (!failed)
+        {
+            _rowStates.Remove(member.UserId);
+            _removing = null;
+            Feedback.Show(FeedbackKind.Success, $"Access removed for {MemberName(member)}");
         }
     }
 

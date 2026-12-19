@@ -2,46 +2,41 @@
 @implements IAsyncDisposable
 @using System.Globalization
 
-<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="favorite-place-map-title" data-testid="favorite-place-map">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title h5" id="favorite-place-map-title">@Name</h2>
-                    @if (Subtitle is not null)
-                    {
-                        <p class="small text-secondary mb-0 text-break">@Subtitle</p>
-                    }
-                </div>
-                <button id="favorite-place-map-close-x" type="button" class="btn-close" aria-label="Close map" @onclick="CloseAsync"></button>
-            </div>
-            <div class="modal-body">
-                @if (HasCoordinates)
-                {
-                    <div class="tp-map-canvas" @ref="_mapElement" aria-label="Map showing @Name"></div>
-                }
-                else
-                {
-                    <div class="alert alert-info mb-0" role="status" data-testid="favorite-place-map-unplaced">
-                        This place has no map location yet, so it can't be pinned on the map.@(ExternalMapUrl is null ? null : " You can still open it in a new tab.")
-                    </div>
-                }
-                @BodyContent
-            </div>
-            <div class="modal-footer">
-                @Actions
-                @if (ExternalMapUrl is not null)
-                {
-                    <a id="favorite-place-map-open" class="btn btn-outline-secondary" href="@ExternalMapUrl" target="_blank" rel="noopener noreferrer" title="Open @Name in a new tab or window">
-                        <ActionIcon Name="map" CssClass="me-1 align-text-bottom" />Open in new tab
-                    </a>
-                }
-                <button id="favorite-place-map-close" type="button" class="btn btn-outline-secondary" @onclick="CloseAsync">Close</button>
-            </div>
+<AppDialog IsOpen="true" Size="AppDialog.DialogSize.Large" TitleId="favorite-place-map-title" TestId="favorite-place-map" OnRequestClose="CloseAsync" OnOpened="InitializeMapAsync">
+    <div class="modal-header">
+        <div>
+            <h2 class="modal-title h5" id="favorite-place-map-title">@Name</h2>
+            @if (Subtitle is not null)
+            {
+                <p class="small text-secondary mb-0 text-break">@Subtitle</p>
+            }
         </div>
+        <button id="favorite-place-map-close-x" type="button" class="btn-close" aria-label="Close map" @onclick="CloseAsync"></button>
     </div>
-</div>
-<div class="modal-backdrop show"></div>
+    <div class="modal-body">
+        @if (HasCoordinates)
+        {
+            <div class="tp-map-canvas" @ref="_mapElement" aria-label="Map showing @Name"></div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0" role="status" data-testid="favorite-place-map-unplaced">
+                This place has no map location yet, so it can't be pinned on the map.@(ExternalMapUrl is null ? null : " You can still open it in a new tab.")
+            </div>
+        }
+        @BodyContent
+    </div>
+    <div class="modal-footer">
+        @Actions
+        @if (ExternalMapUrl is not null)
+        {
+            <a id="favorite-place-map-open" class="btn btn-outline-secondary" href="@ExternalMapUrl" target="_blank" rel="noopener noreferrer" title="Open @Name in a new tab or window">
+                <ActionIcon Name="map" CssClass="me-1 align-text-bottom" />Open in new tab
+            </a>
+        }
+        <button id="favorite-place-map-close" type="button" class="btn btn-outline-secondary" @onclick="CloseAsync">Close</button>
+    </div>
+</AppDialog>
 
 @code {
     [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
@@ -94,9 +89,9 @@
         }
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private async Task InitializeMapAsync()
     {
-        if (!firstRender || !HasCoordinates)
+        if (!HasCoordinates || _module is not null)
         {
             return;
         }

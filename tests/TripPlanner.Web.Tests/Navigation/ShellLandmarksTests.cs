@@ -13,6 +13,7 @@ public sealed class ShellLandmarksTests : BunitContext
     private IRenderedComponent<CascadingAuthenticationState> RenderLayout()
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         this.AddAuthorization().SetNotAuthorized();
         this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;

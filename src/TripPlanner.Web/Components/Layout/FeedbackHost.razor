@@ -1,0 +1,109 @@
+@rendermode InteractiveServer
+@implements IDisposable
+@inject IFeedbackService Feedback
+
+<section class="feedback-host" aria-label="Notifications">
+    @foreach (var notice in Feedback.Notices)
+    {
+        var urgent = notice.Kind is FeedbackKind.Warning or FeedbackKind.Error;
+        <div @key="notice.Id" class="feedback-notice feedback-notice-@KindClass(notice.Kind)" role="@(urgent ? "alert" : "status")" data-testid="feedback-notice"
+             @onmouseenter="() => Pause(notice.Id)" @onmouseleave="() => Resume(notice)"
+             @onfocusin="() => Pause(notice.Id)" @onfocusout="() => Resume(notice)">
+            <span class="feedback-notice-icon" aria-hidden="true"><ActionIcon Name="@IconFor(notice.Kind)" /></span>
+            <span class="feedback-notice-message">@notice.Message</span>
+            @if (notice.Action is { } action)
+            {
+                <button type="button" class="btn btn-sm btn-outline-secondary feedback-notice-action" @onclick="() => RunActionAsync(notice, action)">@action.Label</button>
+            }
+            <button type="button" class="btn-close feedback-notice-dismiss" aria-label="Dismiss notice" title="Dismiss" @onclick="() => Feedback.Dismiss(notice.Id)"></button>
+        </div>
+    }
+</section>
+
+@code {
+    private readonly Dictionary<Guid, CancellationTokenSource> _timers = [];
+    private bool _disposed;
+
+    /// <summary>How long a success or info notice stays; warnings and errors stay until dismissed.</summary>
+    [Parameter] public TimeSpan QuietLifetime { get; set; } = TimeSpan.FromSeconds(5);
+
+    protected override void OnInitialized()
+    {
+        Feedback.Changed += OnChanged;
+        foreach (var notice in Feedback.Notices) StartTimer(notice);
+    }
+
+    private static string KindClass(FeedbackKind kind) => kind.ToString().ToLowerInvariant();
+
+    private static string IconFor(FeedbackKind kind) => kind switch
+    {
+        FeedbackKind.Success => "success",
+        FeedbackKind.Info => "info",
+        _ => "warning"
+    };
+
+    private void OnChanged()
+    {
+        if (_disposed) return;
+
+        var live = Feedback.Notices;
+        foreach (var gone in _timers.Keys.Where(id => live.All(n => n.Id != id)).ToList()) StopTimer(gone);
+        foreach (var notice in live) if (!_timers.ContainsKey(notice.Id)) StartTimer(notice);
+
+        _ = InvokeAsync(() =>
+        {
+            if (!_disposed) StateHasChanged();
+        });
+    }
+
+    private void StartTimer(FeedbackNotice notice)
+    {
+        if (notice.Kind is not (FeedbackKind.Success or FeedbackKind.Info)) return;
+
+        var cts = new CancellationTokenSource();
+        _timers[notice.Id] = cts;
+        _ = ExpireAsync(notice.Id, cts.Token);
+    }
+
+    private async Task ExpireAsync(Guid id, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(QuietLifetime, token);
+            Feedback.Dismiss(id);
+        }
+        catch (OperationCanceledException)
+        {
+            // Paused, dismissed, or disposed.
+        }
+    }
+
+    private void StopTimer(Guid id)
+    {
+        if (_timers.Remove(id, out var cts))
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+    }
+
+    private void Pause(Guid id) => StopTimer(id);
+
+    private void Resume(FeedbackNotice notice)
+    {
+        if (!_timers.ContainsKey(notice.Id)) StartTimer(notice);
+    }
+
+    private async Task RunActionAsync(FeedbackNotice notice, FeedbackAction action)
+    {
+        Feedback.Dismiss(notice.Id);
+        await action.Invoke();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Feedback.Changed -= OnChanged;
+        foreach (var id in _timers.Keys.ToList()) StopTimer(id);
+    }
+}

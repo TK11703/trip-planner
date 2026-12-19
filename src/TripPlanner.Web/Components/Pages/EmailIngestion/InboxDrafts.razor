@@ -6,6 +6,7 @@
 @using TripPlanner.Web.Components.EmailIngestion
 @using TripPlanner.Web.Features.EmailIngestion
 @inject IEmailIngestionApiClient EmailIngestionApi
+@inject IFeedbackService Feedback
 @inject NavigationManager Nav
 
 <PageTitle>Review Draft Trip Items</PageTitle>
@@ -181,7 +182,7 @@
                                         </button>
                                         <a class="btn btn-sm btn-outline-secondary" title="Edit this parsed item before confirming" href="@DraftHref(draft)"><ActionIcon Name="edit" /><span class="visually-hidden">Edit</span></a>
                                         <button type="button" class="btn btn-sm btn-outline-danger" title="Discard this parsed item without adding it to a trip"
-                                                @onclick="() => DiscardAsync(draft.ParsedItemDraftId)"
+                                                @onclick="() => RequestDiscard(draft)"
                                                 disabled="@_isBusy">
                                             <ActionIcon Name="delete" /><span class="visually-hidden">Discard</span>
                                         </button>
@@ -195,6 +196,15 @@
         </div>
     </div>
 </section>
+
+<ConfirmDialog IsOpen="_discarding is not null" Title="Discard draft" ConfirmText="Discard draft" CancelText="Keep draft" BusyText="Discarding…"
+               IsBusy="_isDiscarding" ErrorMessage="@_discardError" TestId="draft-discard-confirm" ConfirmId="draft-discard-confirm" CancelId="draft-discard-cancel"
+               OnConfirm="DiscardConfirmedAsync" OnCancel="CancelDiscard">
+    <Message>
+        <p>Are you sure you want to discard this draft: <strong>@(_discarding?.Title ?? _discarding?.ItemType ?? "Untitled item")</strong>?</p>
+        <p class="mb-0">This removes it from your inbox without adding it to a trip.</p>
+    </Message>
+</ConfirmDialog>
 
 @code {
     private static readonly IReadOnlyList<BreadcrumbItem> Breadcrumbs = [new("Home", "/"), new("Inbox", IsCurrent: true)];
@@ -347,6 +357,15 @@
             var result = await EmailIngestionApi.ConfirmDraftAsync(draft.ParsedItemDraftId);
             if (result.Succeeded)
             {
+                var tripName = chosen?.TripName ?? draft.Placement?.SuggestedTripName;
+                var viewTrip = targetTripId is { } tripId
+                    ? new FeedbackAction("View trip", () =>
+                    {
+                        Nav.NavigateTo(EntryPageUrls.TripDetails(tripId));
+                        return Task.CompletedTask;
+                    })
+                    : null;
+                Feedback.Show(FeedbackKind.Success, string.IsNullOrWhiteSpace(tripName) ? "Added to your trip" : $"Added to {tripName}", viewTrip);
                 await LoadAsync();
             }
             else
@@ -381,18 +400,46 @@
         _ => field
     };
 
-    private async Task DiscardAsync(Guid draftId)
+    private ParsedItemDraftDto? _discarding;
+    private bool _isDiscarding;
+    private string? _discardError;
+
+    private void RequestDiscard(ParsedItemDraftDto draft)
     {
+        _discardError = null;
+        _discarding = draft;
+    }
+
+    private void CancelDiscard()
+    {
+        if (_isDiscarding) return;
+        _discarding = null;
+        _discardError = null;
+    }
+
+    private async Task DiscardConfirmedAsync()
+    {
+        if (_discarding is not { } draft || _isDiscarding) return;
+
+        _isDiscarding = true;
         _isBusy = true;
+        _discardError = null;
         try
         {
-            if (await EmailIngestionApi.DiscardDraftAsync(draftId))
+            if (await EmailIngestionApi.DiscardDraftAsync(draft.ParsedItemDraftId))
             {
+                _discarding = null;
+                Feedback.Show(FeedbackKind.Success, "Draft discarded");
                 await LoadAsync();
+            }
+            else
+            {
+                _discardError = "The draft could not be discarded. Please try again.";
             }
         }
         finally
         {
+            _isDiscarding = false;
             _isBusy = false;
         }
     }

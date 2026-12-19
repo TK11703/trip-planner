@@ -1,3 +1,4 @@
+@implements IAsyncDisposable
 @inject IJSRuntime JS
 
 <NavigationLock OnBeforeInternalNavigation="BeforeInternalNavigation" ConfirmExternalNavigation="ConfirmExternalNavigation" />
@@ -7,9 +8,26 @@
     </div>
 </CascadingValue>
 
+<ConfirmDialog IsOpen="_asking" Title="Leave without saving?" ConfirmText="Discard changes" CancelText="Keep editing"
+               TestId="unsaved-changes-confirm" ConfirmId="unsaved-changes-discard" CancelId="unsaved-changes-keep"
+               ConfirmTitle="Leave this page and discard your changes" CancelTitle="Stay on this page and keep editing"
+               CloseTitle="Stay on this page" ConfirmIconName="back"
+               OnConfirm="() => ResolveAsync(true)" OnCancel="() => ResolveAsync(false)">
+    <Message>
+        <p class="mb-0">You have unsaved changes on this page. If you leave now, they will be lost.</p>
+    </Message>
+</ConfirmDialog>
+
 @code {
     private bool _localDirty;
     private bool _previousParameterDirty;
+    private bool _asking;
+    private TaskCompletionSource<bool>? _decision;
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private DotNetObjectReference<EntryNavigationGuard>? _self;
+    private bool _scriptEnabled;
+    private bool _scriptActive;
+    private bool _disposed;
 
     [Parameter] public bool IsDirty { get; set; }
     [Parameter] public EventCallback<bool> IsDirtyChanged { get; set; }
@@ -49,11 +67,59 @@
             return true;
         }
 
-        return await JS.InvokeAsync<bool>("confirm", "You have unsaved changes. Leave this page and discard them?");
+        if (_decision is { } pending)
+        {
+            return await pending.Task;
+        }
+
+        _decision = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _asking = true;
+        await InvokeAsync(StateHasChanged);
+        return await _decision.Task;
+    }
+
+    private Task ResolveAsync(bool leave)
+    {
+        _asking = false;
+        _decision?.TrySetResult(leave);
+        _decision = null;
+        return Task.CompletedTask;
     }
 
     private Task OnInput(ChangeEventArgs _) => MarkDirtyAsync();
     private Task OnChange(ChangeEventArgs _) => MarkDirtyAsync();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => SyncScriptAsync();
+
+    /// <summary>Called by the page script for link clicks and Back/Forward, which bypass NavigationLock.</summary>
+    [JSInvokable]
+    public Task<bool> RequestLeave() => CanNavigateAwayAsync();
+
+    private async Task SyncScriptAsync()
+    {
+        var wanted = ConfirmExternalNavigation;
+        if (_disposed || wanted == _scriptActive || (!_scriptEnabled && !wanted))
+        {
+            return;
+        }
+
+        try
+        {
+            if (!_scriptEnabled)
+            {
+                _self = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("tripPlannerNavigationGuard.enable", _id, _self);
+                _scriptEnabled = true;
+            }
+
+            await JS.InvokeVoidAsync("tripPlannerNavigationGuard.setActive", _id, wanted);
+            _scriptActive = wanted;
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // A closed circuit or an unloaded page must not surface as an application error.
+        }
+    }
 
     private async Task SetDirtyAsync(bool value)
     {
@@ -62,6 +128,8 @@
         {
             await IsDirtyChanged.InvokeAsync(value);
         }
+
+        await SyncScriptAsync();
     }
 
     private async Task BeforeInternalNavigation(LocationChangingContext context)
@@ -69,6 +137,27 @@
         if (!await CanNavigateAwayAsync())
         {
             context.PreventNavigation();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _decision?.TrySetResult(false);
+        try
+        {
+            if (_scriptEnabled)
+            {
+                await JS.InvokeVoidAsync("tripPlannerNavigationGuard.disable", _id);
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Nothing left to release.
+        }
+        finally
+        {
+            _self?.Dispose();
         }
     }
 }

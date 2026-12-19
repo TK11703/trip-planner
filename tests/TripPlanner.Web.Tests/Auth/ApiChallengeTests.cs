@@ -19,6 +19,11 @@ namespace TripPlanner.Web.Tests.Auth;
 /// </summary>
 public class ApiChallengeTests : BunitContext
 {
+    public ApiChallengeTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     [Fact]
     public void ChallengeIsHandedToTheChallengeHandlerRatherThanRendered()
     {

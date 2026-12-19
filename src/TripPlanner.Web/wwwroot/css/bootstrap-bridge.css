@@ -111,7 +111,8 @@
     --bs-card-cap-bg: var(--tp-surface-raised);
 }
 
-.modal {
+.modal,
+.tp-dialog {
     --bs-modal-bg: var(--tp-surface-overlay);
     --bs-modal-color: var(--tp-text);
     --bs-modal-border-color: color-mix(in srgb, var(--tp-primary) 45%, var(--tp-border));

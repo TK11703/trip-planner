@@ -223,6 +223,7 @@ public sealed class FavoriteDestinationImportTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IFavoriteDestinationApiClient>(api);
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         return Render<FavoriteDestinationImport>(parameters =>
         {
             parameters.Add(component => component.PollInterval, TimeSpan.FromMilliseconds(10));

@@ -17,6 +17,7 @@ public sealed class FavoritesPageTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IFavoriteDestinationApiClient>(new RecordingFavoriteDestinationApiClient());
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
     }
 
     [Theory]
@@ -151,7 +152,7 @@ public sealed class FavoritesPageTests : BunitContext
         Assert.NotNull(cut.Find("#favorite-select-all"));
         var cells = cut.FindAll(".favorites-table tbody tr > *").Skip(1).Select(cell => cell.TextContent.Trim()).Where(text => text.Length > 0).ToArray();
         Assert.Equal(["Museum Island", "Bodestraße 1, Berlin", "Berlin", "Germany"], cells);
-        Assert.Empty(cut.FindAll(".modal"));
+        Assert.Empty(cut.FindAll("dialog"));
         var edit = cut.Find($"[data-testid='favorite-edit-{favorite.FavoriteDestinationId}']");
         Assert.Equal($"/favorites/{favorite.FavoriteDestinationId:D}/edit?returnUrl=%2Ffavorites", edit.GetAttribute("href"));
         Assert.Empty(cut.FindAll("#favorite-form"));

@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inherits ApiComponentBase
 @inject ITripApiClient TripApi
+@inject IFeedbackService Feedback
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @using TripPlanner.Web.Features.EntryPages
@@ -289,31 +290,12 @@ else
         </section>
     }
 
-    @if (_showDeleteModal)
-    {
-        <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title h5">Delete trip</h2>
-                        <button type="button" class="btn-close" aria-label="Close" @onclick="CloseDeleteModal" disabled="@_isDeleting"></button>
-                    </div>
-                    <div class="modal-body">
-                        @if (_deleteError is not null)
-                        {
-                            <div class="alert alert-danger small" role="alert">@_deleteError</div>
-                        }
-                        <p class="mb-0">Are you sure you want to delete <strong>@_trip.Name</strong>? This permanently removes the trip and all of its legs, items, and shares. This can't be undone.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" @onclick="CloseDeleteModal" disabled="@_isDeleting">Cancel</button>
-                        <button type="button" class="btn btn-danger" @onclick="HandleTripDeleteAsync" disabled="@_isDeleting"><ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />@(_isDeleting ? "Deleting…" : "Delete trip")</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-backdrop show"></div>
-    }
+    <ConfirmDialog IsOpen="_showDeleteModal" Title="Delete trip" ConfirmText="Delete trip" BusyText="Deleting…" IsBusy="_isDeleting" ErrorMessage="@_deleteError"
+                   TestId="trip-delete-confirm" ConfirmId="trip-delete-confirm" CancelId="trip-delete-cancel" OnConfirm="HandleTripDeleteAsync" OnCancel="CloseDeleteModal">
+        <Message>
+            <p class="mb-0">Are you sure you want to delete <strong>@_trip.Name</strong>? This permanently removes the trip and all of its legs, items, and shares. This can't be undone.</p>
+        </Message>
+    </ConfirmDialog>
 }
 
 @code {
@@ -423,7 +405,7 @@ else
     {
         _deleteError = null;
         _isDeleting = true;
-        try { await TripApi.DeleteTripAsync(TripId); Nav.NavigateTo("/trips"); }
+        try { await TripApi.DeleteTripAsync(TripId); Feedback.Show(FeedbackKind.Success, "Trip deleted"); Nav.NavigateTo("/trips"); }
         catch { _deleteError = "We couldn't delete this trip. Please try again."; _isDeleting = false; }
     }
 

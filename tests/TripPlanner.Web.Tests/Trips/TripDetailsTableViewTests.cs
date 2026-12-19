@@ -14,6 +14,11 @@ namespace TripPlanner.Web.Tests.Trips;
 
 public class TripDetailsTableViewTests : BunitContext
 {
+    public TripDetailsTableViewTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     private bool _servicesConfigured;
 
     [Theory]

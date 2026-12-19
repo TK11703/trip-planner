@@ -17,6 +17,7 @@ public class TrackedItemFormDeleteTests : BunitContext
 
     public TrackedItemFormDeleteTests()
     {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<ITripApiClient>(_api);
         Services.AddSingleton<TripPlanner.Web.Features.Maps.IMapPreferenceProvider>(new StubMapPreferenceProvider());
@@ -101,10 +102,10 @@ public class TrackedItemFormDeleteTests : BunitContext
         cut.Find("#item-delete").Click();
 
         Assert.NotNull(cut.Find("[data-testid=item-delete-confirm]"));
-        Assert.Contains("Are you sure you want to delete this item", cut.Find("[role='dialog']").TextContent);
+        Assert.Contains("Are you sure you want to delete this item", cut.Find("[role='alertdialog']").TextContent);
         Assert.Empty(cut.FindAll(".card-footer [data-testid=item-delete-confirm]"));
-        Assert.NotNull(cut.Find(".modal-backdrop"));
-        Assert.Equal("Delete", cut.Find("#item-delete-confirm").TextContent.Trim());
+        Assert.NotNull(cut.Find("dialog.tp-dialog"));
+        Assert.Equal("Delete item", cut.Find("#item-delete-confirm").TextContent.Trim());
         Assert.Equal("Permanently delete this trip item", cut.Find("#item-delete-confirm").GetAttribute("title"));
         Assert.Empty(_api.DeletedItems);
     }
@@ -146,7 +147,7 @@ public class TrackedItemFormDeleteTests : BunitContext
         cut.Find("#item-delete-confirm").Click();
 
         Assert.Contains(reason, cut.Markup, StringComparison.Ordinal);
-        Assert.Contains(reason, cut.Find("[role='dialog'] [role='alert']").TextContent);
+        Assert.Contains(reason, cut.Find("[role='alertdialog'] [role='alert']").TextContent);
         Assert.NotNull(cut.Find("[data-testid=item-delete-confirm]"));
     }
 }

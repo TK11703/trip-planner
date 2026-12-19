@@ -27,7 +27,10 @@ namespace TripPlanner.Web.Tests.EmailIngestion;
 public class InboxReviewPageTests : BunitContext
 {
     public InboxReviewPageTests()
-        => Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+    {
+        Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
 
     private static ParsedItemDraftDto Draft(Guid? tripId = null, Guid? legId = null, DateTime? start = null, DraftPlacement? placement = null) =>
         new(Guid.NewGuid(), Guid.NewGuid(), tripId, legId, "flight", "Flight ABC123", "SEA",
@@ -131,16 +134,59 @@ public class InboxReviewPageTests : BunitContext
     {
         var client = new StubEmailIngestionApiClient([Draft(Guid.NewGuid(), Guid.NewGuid(), new DateTime(2026, 8, 12, 9, 30, 0))]);
         Services.AddSingleton<IEmailIngestionApiClient>(client);
+        JSInterop.Mode = JSRuntimeMode.Loose;
 
         var cut = Render<InboxDrafts>();
         cut.WaitForAssertion(() => Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal));
 
         cut.FindAll("button").Single(b => b.TextContent.Contains("Discard", StringComparison.Ordinal)).Click();
+        Assert.Empty(client.Discarded);
+        Assert.Contains("Flight ABC123", cut.Find("[data-testid='draft-discard-confirm']").TextContent, StringComparison.Ordinal);
+        cut.Find("#draft-discard-confirm").Click();
 
         cut.WaitForAssertion(() => Assert.Contains("No items are waiting for review", cut.Markup, StringComparison.Ordinal));
         Assert.NotNull(cut.Find(".alert.alert-info svg"));
         Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Single(client.Discarded);
+        var notice = Assert.Single(Services.GetRequiredService<TripPlanner.Web.Features.Feedback.IFeedbackService>().Notices);
+        Assert.Equal("Draft discarded", notice.Message);
+    }
+
+    [Fact]
+    public void KeepingADraftInTheDiscardDialogChangesNothing()
+    {
+        var client = new StubEmailIngestionApiClient([Draft(Guid.NewGuid(), Guid.NewGuid(), new DateTime(2026, 8, 12, 9, 30, 0))]);
+        Services.AddSingleton<IEmailIngestionApiClient>(client);
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<InboxDrafts>();
+        cut.WaitForAssertion(() => Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal));
+
+        cut.FindAll("button").Single(b => b.TextContent.Contains("Discard", StringComparison.Ordinal)).Click();
+        cut.Find("#draft-discard-cancel").Click();
+
+        Assert.Empty(cut.FindAll("dialog"));
+        Assert.Empty(client.Discarded);
+        Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal);
+        Assert.Empty(Services.GetRequiredService<TripPlanner.Web.Features.Feedback.IFeedbackService>().Notices);
+    }
+
+    [Fact]
+    public void AFailedDiscardKeepsTheDialogOpenWithAnError()
+    {
+        var client = new StubEmailIngestionApiClient([Draft(Guid.NewGuid(), Guid.NewGuid(), new DateTime(2026, 8, 12, 9, 30, 0))])
+        {
+            DiscardResult = Task.FromResult(false)
+        };
+        Services.AddSingleton<IEmailIngestionApiClient>(client);
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<InboxDrafts>();
+        cut.WaitForAssertion(() => Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal));
+
+        cut.FindAll("button").Single(b => b.TextContent.Contains("Discard", StringComparison.Ordinal)).Click();
+        cut.Find("#draft-discard-confirm").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("could not be discarded", cut.Find("dialog [role='alert']").TextContent, StringComparison.Ordinal));
+        Assert.Empty(Services.GetRequiredService<TripPlanner.Web.Features.Feedback.IFeedbackService>().Notices);
     }
 
     [Fact]
@@ -463,11 +509,11 @@ public class InboxReviewPageTests : BunitContext
         cut.Find("#draft-title").Change("Corrected title");
 
         cut.Find("#draft-delete").Click();
-        Assert.NotNull(cut.Find("[role='dialog'][aria-labelledby='draft-delete-title']"));
+        Assert.NotNull(cut.Find("dialog[role='alertdialog'][data-testid='draft-delete-confirm']"));
         Assert.Empty(client.Discarded);
         cut.Find(".modal-footer .btn-outline-secondary").Click();
 
-        Assert.Empty(cut.FindAll(".modal"));
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.Empty(client.Discarded);
         Assert.Equal("Corrected title", cut.Find("#draft-title").GetAttribute("value"));
     }
@@ -517,7 +563,7 @@ public class InboxReviewPageTests : BunitContext
         cut.WaitForAssertion(() =>
         {
             Assert.Contains(throws ? "The service is unavailable." : "The draft could not be deleted.",
-                cut.Find(".modal [role='alert']").TextContent, StringComparison.Ordinal);
+                cut.Find("dialog [role='alert']").TextContent, StringComparison.Ordinal);
             Assert.False(cut.Find("#draft-delete-confirm").HasAttribute("disabled"));
         });
         Assert.Equal(originalUri, Services.GetRequiredService<NavigationManager>().Uri);
@@ -540,7 +586,7 @@ public class InboxReviewPageTests : BunitContext
         cut.Find("#draft-delete").Click();
 
         var deletion = cut.Find("#draft-delete-confirm").ClickAsync(new());
-        cut.WaitForAssertion(() => Assert.All(cut.FindAll(".entry-form-actions button, .modal button"),
+        cut.WaitForAssertion(() => Assert.All(cut.FindAll(".entry-form-actions button, dialog button"),
             button => Assert.True(button.HasAttribute("disabled"))));
         Assert.Equal("Deleting...", cut.Find("#draft-delete-confirm").TextContent.Trim());
         Assert.False(await cut.FindComponent<EntryNavigationGuard>().Instance.CanNavigateAwayAsync());

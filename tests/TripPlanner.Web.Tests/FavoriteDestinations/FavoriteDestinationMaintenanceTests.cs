@@ -65,8 +65,10 @@ public sealed class FavoriteDestinationMaintenanceTests : BunitContext
     {
         var favorite = Favorite("Old name", "Old address", "Old city", "Old country", new string('n', 800));
         var api = new MaintenanceFavoriteDestinationApiClient([favorite]);
+        JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IFavoriteDestinationApiClient>(api);
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         var cut = Render<FavoriteEntryPage>(parameters => parameters.Add(page => page.FavoriteId, favorite.FavoriteDestinationId));
         cut.WaitForAssertion(() => Assert.Equal("Old name", cut.Find("#favorite-name").GetAttribute("value")));
         Assert.Equal(new string('n', 800), cut.Find("#favorite-notes").GetAttribute("value"));
@@ -79,10 +81,10 @@ public sealed class FavoriteDestinationMaintenanceTests : BunitContext
         cut.Find("#favorite-form").Submit();
         cut.WaitForAssertion(() => Assert.Equal("Updated notes", api.Favorites.Single().Notes));
         Assert.Equal("Updated name", api.Favorites.Single().Name);
-        Assert.Empty(cut.FindAll(".modal"));
+        Assert.Empty(cut.FindAll("dialog"));
 
         cut.Find("#favorite-delete").Click();
-        Assert.NotNull(cut.Find("#favorite-delete-title"));
+        Assert.NotNull(cut.Find("dialog[data-testid='favorite-delete-confirm']"));
         Assert.Equal(0, api.DeleteCallCount);
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Delete favorite").Click();
 
@@ -113,7 +115,7 @@ public sealed class FavoriteDestinationMaintenanceTests : BunitContext
         cut.WaitForAssertion(() => Assert.Contains("2 favorites removed", cut.Markup));
         Assert.Equal(new[] { first.FavoriteDestinationId, second.FavoriteDestinationId }.Order(), api.LastBulkDeleteIds!.Order());
         Assert.Equal("Kept place", Assert.Single(api.Favorites).Name);
-        Assert.Empty(cut.FindAll(".modal"));
+        Assert.Empty(cut.FindAll("dialog"));
         Assert.True(cut.Find("#favorite-delete-selected").HasAttribute("disabled"));
     }
 
@@ -262,6 +264,7 @@ public sealed class FavoriteDestinationMaintenanceTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IFavoriteDestinationApiClient>(api);
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         return Render<FavoritesPage>(parameters => parameters
             .Add(page => page.SaveMessageDuration, saveMessageDuration ?? TimeSpan.FromSeconds(5)));
     }

@@ -11,6 +11,11 @@ namespace TripPlanner.Web.Tests.TripItems;
 // User Story 2 (P2): the globe opens the entered location in the user's preferred map provider.
 public class TrackedItemFormMapProviderTests : BunitContext
 {
+    public TrackedItemFormMapProviderTests()
+    {
+        Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+    }
+
     private IRenderedComponent<TrackedItemForm> RenderCreate(string provider)
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
