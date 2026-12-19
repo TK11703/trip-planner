@@ -19,6 +19,7 @@ public class TripDetailsPrintButtonTests : BunitContext
     public TripDetailsPrintButtonTests()
     {
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+        Services.AddSingleton<TripPlanner.Web.Features.Profile.IProfileApiClient>(new TripPlanner.Web.Tests.Profile.RecordingProfileApiClient(TripPlanner.Web.Tests.Profile.ProfileTestData.CompleteProfile()));
     }
 
     private IRenderedComponent<TripDetails> Render(bool isOwner, Guid tripId)

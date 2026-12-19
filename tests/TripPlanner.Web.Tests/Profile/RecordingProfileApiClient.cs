@@ -15,10 +15,14 @@ internal sealed class RecordingProfileApiClient : IProfileApiClient
     }
 
     public int SaveCallCount { get; private set; }
+    public int GetCallCount { get; private set; }
     public UpdateUserProfileRequest? LastRequest { get; private set; }
 
     public Task<UserProfileResponse?> GetAsync(CancellationToken ct = default)
-        => Task.FromResult<UserProfileResponse?>(_profile);
+    {
+        GetCallCount++;
+        return Task.FromResult<UserProfileResponse?>(_profile);
+    }
 
     public Task<UserProfileResponse> SaveAsync(UpdateUserProfileRequest request, CancellationToken ct = default)
     {

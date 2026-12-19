@@ -1,0 +1,71 @@
+.tp-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.tp-editor ::deep .entry-navigation-guard {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.tp-editor-header {
+    flex: 0 0 auto;
+}
+
+.tp-editor-header h2:focus {
+    outline: none;
+}
+
+.tp-editor-header h2:focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: var(--tp-focus-offset);
+}
+
+/* The forms were built for a bordered card; inside the sheet the sheet itself is the card. */
+.tp-editor-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.tp-editor-body ::deep > form {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.tp-editor-body ::deep > form > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.tp-editor-body ::deep .entry-form-footer {
+    flex: 0 0 auto;
+    border-radius: 0;
+}
+
+/* The mode buttons do not fit side by side at the sheet width, so they wrap as they do on narrow pages. */
+.tp-editor-body ::deep .leg-travel-modes {
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.tp-editor-body ::deep .leg-travel-modes > .btn {
+    margin-left: 0;
+    border-radius: var(--bs-border-radius) !important; /* beats Bootstrap's btn-group corner rules */
+}
+
+@media (forced-colors: active) {
+    .tp-editor-header {
+        border-bottom: 1px solid CanvasText;
+    }
+}

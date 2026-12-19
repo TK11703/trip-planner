@@ -1,0 +1,106 @@
+@using TripPlanner.Contracts.Profile
+@using TripPlanner.Contracts.Trips
+@using TripPlanner.Web.Features.EntryPages
+
+<AppDialog IsOpen="true" Presentation="AppDialog.DialogPresentation.Panel" TitleId="@_titleId" TestId="trip-editor-panel"
+           OnRequestClose="RequestCloseAsync">
+    <div class="tp-editor">
+        <EntryNavigationGuard @ref="_guard" IsDirty="_isDirty" IsDirtyChanged="SetDirty" IsSubmitting="_isSubmitting">
+            <div class="modal-header tp-editor-header">
+                <h2 id="@_titleId" class="modal-title h5" tabindex="-1" autofocus>@Title</h2>
+                <button type="button" class="btn-close" aria-label="Close" title="Close without saving" disabled="@_isSubmitting" @onclick="RequestCloseAsync"></button>
+            </div>
+            <div class="tp-editor-body entry-form-card">
+                @if (Target.Kind == PanelKind.Item)
+                {
+                    <TrackedItemForm @key="_formKey" TripId="@Trip.TripId" TripCurrencyCode="@Trip.CurrencyCode" Item="_item" Legs="Trip.Legs" Personalization="Personalization"
+                                     InitialTripLegId="Target.LegId" InitialStartsAt="Target.StartLocal" CanEditContent="true"
+                                     OnSaved="SavedAsync" OnCancel="RequestCloseAsync" OnSubmittingChanged="SetSubmitting" />
+                }
+                else
+                {
+                    <TripLegForm @key="_formKey" TripId="@Trip.TripId" TripCurrencyCode="@Trip.CurrencyCode" Leg="_leg"
+                                 ItemCount="@(_leg is null ? null : Trip.TrackedItems.Count(item => item.TripLegId == _leg.TripLegId))"
+                                 TripStartDate="Trip.StartDate" TripEndDate="Trip.EndDate" CanEditContent="true"
+                                 OnSaved="SavedAsync" OnCancel="RequestCloseAsync" OnSubmittingChanged="SetSubmitting" />
+                }
+            </div>
+        </EntryNavigationGuard>
+    </div>
+</AppDialog>
+
+@code {
+    private readonly string _titleId = $"editor-title-{Guid.NewGuid():N}";
+    private bool _isDirty;
+    private bool _isSubmitting;
+    private bool _saved;
+    private EntryNavigationGuard? _guard;
+    private string _formKey = string.Empty;
+    private TrackedItemDto? _item;
+    private TripLegDto? _leg;
+
+    [Parameter, EditorRequired] public TripDetail Trip { get; set; } = default!;
+    [Parameter, EditorRequired] public PanelTarget Target { get; set; } = default!;
+    [Parameter] public PersonalizationPreferences? Personalization { get; set; }
+
+    /// <summary>Raised after a save or delete; the host refreshes its data and closes the panel.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    /// <summary>Raised for Close, Cancel, Escape, and the backdrop; the host navigates away, which asks first when the form is dirty.</summary>
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    private string Title => (Target.Kind, Target.IsNew) switch
+    {
+        (PanelKind.Item, true) => "New item",
+        (PanelKind.Item, false) => "Edit item",
+        (_, true) => "New leg",
+        _ => "Edit leg"
+    };
+
+    protected override void OnParametersSet()
+    {
+        var key = EntryPageUrls.PanelValue(Target);
+        if (key == _formKey) return;
+
+        _formKey = key;
+        _isDirty = false;
+        _isSubmitting = false;
+        _item = Target.Kind == PanelKind.Item && Target.Id is { } itemId ? Trip.TrackedItems.FirstOrDefault(item => item.TrackedItemId == itemId) : null;
+        _leg = Target.Kind == PanelKind.Leg && Target.Id is { } legId ? Trip.Legs.FirstOrDefault(leg => leg.TripLegId == legId) : null;
+    }
+
+    private Task SetDirty(bool value) { _isDirty = value; return Task.CompletedTask; }
+
+    private Task SetSubmitting(bool value) { _isSubmitting = value; return Task.CompletedTask; }
+
+    private async Task RequestCloseAsync()
+    {
+        if (_isSubmitting) return;
+
+        if (_guard is not null)
+        {
+            if (!await _guard.CanNavigateAwayAsync()) return;
+
+            // The question has been answered, so the host's navigation must not ask it again.
+            await _guard.MarkCleanAsync();
+        }
+
+        await OnClosed.InvokeAsync();
+    }
+
+    private void SavedAsync()
+    {
+        _isDirty = false;
+        _isSubmitting = false;
+        _saved = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_saved) return;
+
+        // The guard has now seen the clean state, so the host's navigation after a save does not ask.
+        _saved = false;
+        await OnSaved.InvokeAsync();
+    }
+}

@@ -2,7 +2,9 @@
 @attribute [Authorize]
 @rendermode InteractiveServer
 @inherits ApiComponentBase
+@implements IAsyncDisposable
 @inject ITripApiClient TripApi
+@inject IProfileApiClient ProfileApi
 @inject IFeedbackService Feedback
 @inject NavigationManager Nav
 @inject IJSRuntime JS
@@ -91,8 +93,8 @@ else
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         @if (CanEditContent && itinerary.HasContent)
                         {
-                            <a id="tp-table-add-leg" class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add leg</a>
-                            <a id="tp-table-add-item" class="btn btn-sm btn-outline-primary" aria-label="Add item" title="Add a new itinerary item" href="@EntryPageUrls.ItemCreate(TripId, startLocal: _planningView == TripPlanningView.Timeline ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue) : null, returnUrl: CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add item</a>
+                            <a id="tp-table-add-leg" class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add leg</a>
+                            <a id="tp-table-add-item" class="btn btn-sm btn-outline-primary" aria-label="Add item" title="Add a new itinerary item" href="@EntryPageUrls.ItemCreate(TripId, startLocal: _planningView == TripPlanningView.Timeline ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue) : null, returnUrl: CurrentTripReturn)" data-tp-edit="item:new" data-tp-start="@SlotStartText"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add item</a>
                         }
                         @if (_planningView == TripPlanningView.Timeline)
                         {
@@ -175,7 +177,7 @@ else
                         <h2 id="trip-legs-heading" class="h6 mb-0">Travel Legs</h2>
                         @if (CanEditContent)
                         {
-                            <a class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
+                            <a class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
                         }
                     </div>
                     <div class="card-body">
@@ -202,7 +204,7 @@ else
                                                 <h3 class="h6 mb-0">
                                                     @if (CanEditContent)
                                                     {
-                                                        <a title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, CurrentTripReturn)">@leg.Title</a>
+                                                        <a title="Edit travel leg: @leg.Title" aria-label="Edit leg @leg.Title" href="@EntryPageUrls.LegEdit(TripId, leg.TripLegId, CurrentTripReturn)" data-tp-edit="leg:@leg.TripLegId">@leg.Title</a>
                                                     }
                                                     else
                                                     {
@@ -290,6 +292,11 @@ else
         </section>
     }
 
+    @if (_panel is { } panelTarget)
+    {
+        <TripEditorPanel Trip="_trip" Target="panelTarget" Personalization="_personalization" OnSaved="PanelSavedAsync" OnClosed="ClosePanel" />
+    }
+
     <ConfirmDialog IsOpen="_showDeleteModal" Title="Delete trip" ConfirmText="Delete trip" BusyText="Deleting…" IsBusy="_isDeleting" ErrorMessage="@_deleteError"
                    TestId="trip-delete-confirm" ConfirmId="trip-delete-confirm" CancelId="trip-delete-cancel" OnConfirm="HandleTripDeleteAsync" OnCancel="CloseDeleteModal">
         <Message>
@@ -303,6 +310,9 @@ else
     [SupplyParameterFromQuery(Name = "view")] public string? View { get; set; }
     [SupplyParameterFromQuery(Name = "date")] public DateOnly? InitialDate { get; set; }
     [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+    [SupplyParameterFromQuery(Name = "edit")] public string? Edit { get; set; }
+    [SupplyParameterFromQuery(Name = "legId")] public string? EditLegId { get; set; }
+    [SupplyParameterFromQuery(Name = "startLocal")] public string? EditStartLocal { get; set; }
     private bool _showDetails;
     private bool _showMap;
     private bool _mapActivated;
@@ -319,6 +329,20 @@ else
     private bool _showDeleteModal;
     private bool _isDeleting;
     private string? _deleteError;
+    private PanelTarget? _panel;
+    private PersonalizationPreferences? _personalization;
+    private bool _personalizationLoaded;
+    private bool _openedByPush;
+    private bool _widthChecked;
+    private readonly string _editorId = Guid.NewGuid().ToString("N");
+    private DotNetObjectReference<TripDetails>? _selfRef;
+    private bool _editorEnabled;
+    private string? _focusAfterRender;
+    private bool _disposed;
+
+    private string? SlotStartText => _planningView == TripPlanningView.Timeline
+        ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue).ToString("yyyy-MM-dd'T'HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)
+        : null;
 
     private enum TripPlanningView
     {
@@ -361,7 +385,7 @@ else
             await ReloadAsync();
         }
         if (_showMap) _mapActivated = true;
-
+        await ResolvePanelAsync();
     }
 
     private async Task ReloadAsync()
@@ -441,9 +465,156 @@ else
 
     private void HandleTimelineLoaded() => StateHasChanged();
 
+    private string ViewName => _planningView == TripPlanningView.Timeline ? "timeline" : "table";
+    private string TabName => _showMap ? "map" : _showDetails ? "details" : "overview";
+    private DateOnly? VisibleDate => _timeline?.CurrentDate ?? InitialDate;
+
+    private async Task ResolvePanelAsync()
+    {
+        _panel = null;
+        if (_trip is null || !CanEditContent || !EntryPageUrls.TryParsePanel(Edit, EditLegId, EditStartLocal, out var target) || target is null)
+        {
+            _openedByPush = false;
+            return;
+        }
+
+        if (target is { Kind: PanelKind.Item, Id: { } itemId } && _trip.TrackedItems.All(item => item.TrackedItemId != itemId)) return;
+        if (target is { Kind: PanelKind.Leg, Id: { } legId } && _trip.Legs.All(leg => leg.TripLegId != legId)) return;
+        if (target is { Kind: PanelKind.Item, IsNew: true, LegId: { } newLegId } && !_trip.Legs.Any(leg => leg.TripLegId == newLegId && leg.CanContainItems))
+        {
+            target = target with { LegId = null };
+        }
+
+        if (target.Kind == PanelKind.Item && !_personalizationLoaded)
+        {
+            await CallApiAsync(
+                async () =>
+                {
+                    var profile = await ProfileApi.GetAsync();
+                    _personalization = profile?.PersonalizationPreferences;
+                    _personalizationLoaded = profile is not null;
+                },
+                _ => { });
+        }
+
+        _panel = target;
+    }
+
+    /// <summary>Called by <c>tripEditor.js</c> for a plain click on a control with <c>data-tp-edit</c> at 992px and wider.</summary>
+    [JSInvokable]
+    public Task OpenEditor(string target, string? legId, string? startLocal)
+        => InvokeAsync(() =>
+        {
+            if (_disposed || !CanEditContent || !EntryPageUrls.TryParsePanel(target, legId, startLocal, out var parsed) || parsed is null) return;
+            _openedByPush = true;
+            Nav.NavigateTo(EntryPageUrls.TripPanel(TripId, parsed, ViewName, VisibleDate, TabName));
+        });
+
+    private async Task ClosePanel()
+    {
+        // Opening pushed a history entry, so stepping back closes the panel without leaving a duplicate behind.
+        if (_openedByPush)
+        {
+            await JS.InvokeVoidAsync("history.back");
+            return;
+        }
+
+        Nav.NavigateTo(EntryPageUrls.TripDetails(TripId, ViewName, VisibleDate, tab: TabName), replace: true);
+    }
+
+    /// <summary>Called by <c>tripEditor.js</c> when the viewport drops below 992px.</summary>
+    [JSInvokable]
+    public Task ViewportNarrowed() => InvokeAsync(RedirectPanelToFullPage);
+
+    private void RedirectPanelToFullPage()
+    {
+        if (_disposed || _panel is not { } target) return;
+
+        var returnUrl = CurrentTripReturn;
+        var url = (target.Kind, target.IsNew) switch
+        {
+            (PanelKind.Item, false) => EntryPageUrls.ItemEdit(TripId, target.Id!.Value, returnUrl),
+            (PanelKind.Item, true) => EntryPageUrls.ItemCreate(TripId, target.LegId, target.StartLocal, returnUrl),
+            (_, false) => EntryPageUrls.LegEdit(TripId, target.Id!.Value, returnUrl),
+            _ => EntryPageUrls.LegCreate(TripId, returnUrl)
+        };
+        Nav.NavigateTo(url, replace: true);
+    }
+
+    private async Task PanelSavedAsync()
+    {
+        _focusAfterRender = _panel switch
+        {
+            { Kind: PanelKind.Item, Id: { } id } => $"item-{id:D}",
+            { Kind: PanelKind.Leg, Id: { } id } => $"leg-{id:D}",
+            _ => null
+        };
+        await ReloadAsync();
+        _openedByPush = false;
+        Nav.NavigateTo(EntryPageUrls.TripDetails(TripId, ViewName, VisibleDate, tab: TabName), replace: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed) return;
+
+        try
+        {
+            if (!_editorEnabled && _trip is not null && CanEditContent)
+            {
+                _selfRef = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("tripPlannerEditor.init", _editorId, _selfRef);
+                _editorEnabled = true;
+            }
+
+            if (_focusAfterRender is { } focusId && _panel is null)
+            {
+                _focusAfterRender = null;
+                await JS.InvokeVoidAsync("tripFocus.focusById", focusId);
+            }
+
+            // A shared panel link opened on a phone belongs on the full-page form.
+            if (_editorEnabled && _panel is not null && !_widthChecked)
+            {
+                _widthChecked = true;
+                if (!await JS.InvokeAsync<bool>("tripPlannerEditor.isWide")) RedirectPanelToFullPage();
+            }
+            else if (_panel is null)
+            {
+                _widthChecked = false;
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // A closed circuit or an unloaded page must not surface as an application error.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        try
+        {
+            if (_editorEnabled)
+            {
+                await JS.InvokeVoidAsync("tripPlannerEditor.dispose", _editorId);
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Nothing left to release.
+        }
+        finally
+        {
+            _selfRef?.Dispose();
+        }
+    }
+
     private void HandleActiveDateChanged(DateOnly activeDate)
     {
-        var target = EntryPageUrls.TripDetails(TripId, "timeline", activeDate);
+        var target = _panel is { } openPanel
+            ? EntryPageUrls.TripPanel(TripId, openPanel, "timeline", activeDate)
+            : EntryPageUrls.TripDetails(TripId, "timeline", activeDate);
         var current = new Uri(Nav.Uri).PathAndQuery;
         if (!string.Equals(current, target, StringComparison.Ordinal)) Nav.NavigateTo(target, replace: true);
         StateHasChanged();

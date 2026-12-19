@@ -21,6 +21,8 @@ export function open(id, dialog, dotNet) {
         // preventing the default stops the native cancel from raising a second request.
         if (event.key === "Escape" && !event.isComposing) {
             event.preventDefault();
+            // A dialog opened from inside another dialog must not also close its parent.
+            event.stopPropagation();
             dotNet.invokeMethodAsync("NotifyCancel");
         }
     };

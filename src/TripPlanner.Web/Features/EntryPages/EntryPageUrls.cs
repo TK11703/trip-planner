@@ -34,6 +34,60 @@ public static partial class EntryPageUrls
     public static string ItemEdit(Guid tripId, Guid itemId, string? returnUrl = null)
         => AddReturnUrl($"/trips/{tripId:D}/items/{itemId:D}/edit", NormalizeReturnUrl(returnUrl, $"/trips/{tripId:D}#item-{itemId:D}"));
 
+    /// <summary>The trip page with the editor panel open, keeping the tab, view, and date.</summary>
+    public static string TripPanel(Guid tripId, PanelTarget target, string? view = null, DateOnly? date = null, string? tab = null)
+    {
+        var url = TripDetails(tripId, view, date, tab: tab);
+        var query = new List<string> { $"edit={PanelValue(target)}" };
+        if (target.Kind == PanelKind.Item && target.IsNew)
+        {
+            if (target.LegId is { } leg) query.Add($"legId={leg.ToString("D", CultureInfo.InvariantCulture)}");
+            if (target.StartLocal is { } start) query.Add($"startLocal={start.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)}");
+        }
+        return $"{url}{(url.Contains('?') ? '&' : '?')}{string.Join('&', query)}";
+    }
+
+    public static string PanelValue(PanelTarget target)
+        => $"{(target.Kind == PanelKind.Item ? "item" : "leg")}:{(target.Id is { } id ? id.ToString("D", CultureInfo.InvariantCulture) : "new")}";
+
+    /// <summary>Reads the <c>edit</c>, <c>legId</c>, and <c>startLocal</c> query values; anything malformed is ignored.</summary>
+    public static bool TryParsePanel(string? edit, string? legId, string? startLocal, out PanelTarget? target)
+    {
+        target = null;
+        if (string.IsNullOrEmpty(edit) || edit.Length > 64) return false;
+
+        var split = edit.IndexOf(':');
+        if (split < 0) return false;
+        var kind = edit[..split] switch { "item" => PanelKind.Item, "leg" => PanelKind.Leg, _ => (PanelKind?)null };
+        if (kind is null) return false;
+
+        var subject = edit[(split + 1)..];
+        if (subject == "new")
+        {
+            Guid? leg = null;
+            DateTime? start = null;
+            if (kind == PanelKind.Item)
+            {
+                if (!string.IsNullOrEmpty(legId))
+                {
+                    if (!Guid.TryParseExact(legId, "D", out var parsedLeg)) return false;
+                    leg = parsedLeg;
+                }
+                if (!string.IsNullOrEmpty(startLocal))
+                {
+                    if (!DateTime.TryParseExact(startLocal, "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedStart)) return false;
+                    start = parsedStart;
+                }
+            }
+            target = new PanelTarget(kind.Value, null, leg, start);
+            return true;
+        }
+
+        if (!Guid.TryParseExact(subject, "D", out var id)) return false;
+        target = new PanelTarget(kind.Value, id);
+        return true;
+    }
+
     public static string FavoriteCreate(string? returnUrl = null)
         => AddReturnUrl("/favorites/new", NormalizeReturnUrl(returnUrl, "/favorites"));
 

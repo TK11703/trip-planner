@@ -355,6 +355,66 @@ public class TripTimelineTests : BunitContext
         Assert.NotEmpty(cut.FindAll(".ttl-lane.ttl-lane-clickable"));
     }
 
+    [Fact]
+    public void EditControls_KeepTheirLinks_AndCarryEditorPanelTargets()
+    {
+        var item = Item(Guid.NewGuid(), "Dinner", new DateTime(2026, 9, 1, 19, 0, 0));
+        var leg = Leg("Paris", new DateTime(2026, 9, 1, 8, 0, 0), new DateTime(2026, 9, 2, 8, 0, 0), item);
+        var response = Response(leg);
+        Services.AddSingleton<ITripApiClient>(new StubTripApiClient(response));
+
+        var cut = Render<TripTimeline>(p => p.Add(x => x.TripId, response.TripId));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("a.ttl-item")));
+        var chip = cut.Find("a.ttl-item");
+        Assert.Equal($"item:{item.TrackedItemId}", chip.GetAttribute("data-tp-edit"));
+        Assert.Contains($"/items/{item.TrackedItemId}/edit", chip.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Equal($"leg:{leg.TripLegId}", cut.Find(".ttl-leg-label a.fw-semibold").GetAttribute("data-tp-edit"));
+        var addItem = cut.Find(".ttl-leg-label .ttl-leg-add");
+        Assert.Equal("item:new", addItem.GetAttribute("data-tp-edit"));
+        Assert.Equal(leg.TripLegId.ToString(), addItem.GetAttribute("data-tp-leg"));
+        Assert.Matches(@"^2026-09-01T\d\d:\d\d:00$", addItem.GetAttribute("data-tp-start"));
+        Assert.Equal("leg:new", cut.Find(".ttl-leg-add-footer").GetAttribute("data-tp-edit"));
+    }
+
+    [Fact]
+    public void LegLane_DescribesItsSlotsForTheEditorScript_OnlyWhenNothingElseHandlesTheClick()
+    {
+        var response = Response(Leg("Paris", new DateTime(2026, 9, 1, 8, 0, 0), new DateTime(2026, 9, 2, 8, 0, 0)));
+        Services.AddSingleton<ITripApiClient>(new StubTripApiClient(response));
+
+        var cut = Render<TripTimeline>(p => p.Add(x => x.TripId, response.TripId));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".ttl-lane")));
+        var lane = cut.Find(".ttl-lane");
+        Assert.Equal("item:new", lane.GetAttribute("data-tp-edit"));
+        Assert.Equal(response.Legs[0].TripLegId.ToString(), lane.GetAttribute("data-tp-leg"));
+        Assert.Equal("2026-09-01T00:00:00", lane.GetAttribute("data-tp-origin"));
+        Assert.Equal("26", lane.GetAttribute("data-tp-slot-px"));
+        Assert.Equal("30", lane.GetAttribute("data-tp-slot-minutes"));
+
+        var delegated = Render<TripTimeline>(p => p
+            .Add(x => x.TripId, response.TripId)
+            .Add(x => x.OnLegSlotSelected, _ => { }));
+        delegated.WaitForAssertion(() => Assert.NotEmpty(delegated.FindAll(".ttl-lane")));
+        Assert.Null(delegated.Find(".ttl-lane").GetAttribute("data-tp-edit"));
+    }
+
+    [Fact]
+    public void ReadOnlyTimeline_CarriesNoEditorTargets()
+    {
+        var response = Response(Leg("Paris", new DateTime(2026, 9, 1, 8, 0, 0), new DateTime(2026, 9, 2, 8, 0, 0),
+            Item(Guid.NewGuid(), "Dinner", new DateTime(2026, 9, 1, 19, 0, 0))));
+        Services.AddSingleton<ITripApiClient>(new StubTripApiClient(response));
+
+        var cut = Render<TripTimeline>(p => p
+            .Add(x => x.TripId, response.TripId)
+            .Add(x => x.CanEdit, false));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".ttl-lane")));
+        Assert.Empty(cut.FindAll("[data-tp-edit]"));
+    }
+
     /// <summary>Clicking a restricted leg's lane cannot start an item the API would refuse.</summary>
     [Fact]
     public void ClickingARestrictedLegsLane_SelectsNothing()
