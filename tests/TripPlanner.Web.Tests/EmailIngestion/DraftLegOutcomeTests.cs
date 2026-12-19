@@ -28,6 +28,7 @@ public class DraftLegOutcomeTests : BunitContext
     {
         Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+        Services.AddScoped<TripPlanner.Web.Features.EmailIngestion.IDraftConfirmationService, TripPlanner.Web.Features.EmailIngestion.DraftConfirmationService>();
     }
 
     private static readonly Guid TripId = Guid.NewGuid();
@@ -122,10 +123,10 @@ public class DraftLegOutcomeTests : BunitContext
             Assert.Contains("Will be added to", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("West Coast", cut.Markup, StringComparison.Ordinal);
             Assert.DoesNotContain("Assign this item", cut.Markup, StringComparison.Ordinal);
-            Assert.False(cut.FindAll("button").Single(button => button.TextContent.Trim() == "Confirm").HasAttribute("disabled"));
+            Assert.False(cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith("Add to itinerary", StringComparison.Ordinal)).HasAttribute("disabled"));
         });
 
-        cut.FindAll("button").Single(button => button.TextContent.Trim() == "Confirm").Click();
+        cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith("Add to itinerary", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() => Assert.Single(ingestion.Updated));
         Assert.Equal(TripId, ingestion.Updated[0].Request.TripId);
@@ -148,9 +149,8 @@ public class DraftLegOutcomeTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("Assign this trip leg to a trip", cut.Markup, StringComparison.Ordinal);
-            Assert.Contains("Use Edit", cut.Markup, StringComparison.Ordinal);
-            Assert.True(cut.FindAll("button").Single(button => button.TextContent.Trim() == "Confirm").HasAttribute("disabled"));
+            Assert.Contains("Choose a trip", cut.Find("[data-testid='draft-group-choice']").TextContent, StringComparison.Ordinal);
+            Assert.True(cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith("Add to itinerary", StringComparison.Ordinal)).HasAttribute("disabled"));
         });
     }
 
@@ -293,7 +293,7 @@ public class DraftLegOutcomeTests : BunitContext
     public void QueueConfirmationRequiresTravelDetailsOnlyForTravel(string kind, bool canConfirm)
     {
         var (cut, _) = RenderQueue(LegDraft(mode: null, origin: null, destination: null) with { LegKind = kind });
-        var confirm = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Confirm");
+        var confirm = cut.FindAll("button").Single(button => button.TextContent.Trim().StartsWith("Add to itinerary", StringComparison.Ordinal));
 
         Assert.Equal(!canConfirm, confirm.HasAttribute("disabled"));
     }
@@ -528,7 +528,7 @@ public class DraftLegOutcomeTests : BunitContext
 
         var (cut, ingestion) = RenderQueue(draft);
 
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == "Confirm").Click();
+        cut.FindAll("button").Single(b => b.TextContent.Trim().StartsWith("Add to itinerary", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() =>
         {

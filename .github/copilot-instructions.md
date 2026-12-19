@@ -83,7 +83,7 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/043-in-place-editing/plan.md
+at specs/044-inbox-review-efficiency/plan.md
 The UI redesign is split into features 035-039 (tokens and theme engine, app shell,
 core components, trip surfaces, accessibility gates); each branch is stacked on the previous one.
 Follow-up design features 041-045 (identity and palette, feedback patterns, in-place editing,

@@ -1,0 +1,139 @@
+@using System.Globalization
+@using TripPlanner.Contracts.EmailIngestion
+@using TripPlanner.Web.Features.EmailIngestion
+@using TripPlanner.Web.Features.Trips
+
+@{
+    var title = Draft.Title ?? Draft.ItemType ?? "Untitled item";
+    var statusId = $"draft-status-{Draft.ParsedItemDraftId}";
+}
+
+<li id="draft-@Draft.ParsedItemDraftId" class="card draft-review-card mb-3" data-readiness="@Readiness.Group.ToString().ToLowerInvariant()">
+    <div class="card-body">
+        <div class="draft-review-body">
+            <div class="draft-review-details">
+                <h3 class="h6 mb-1">@title</h3>
+                <div>
+                    @if (Draft.ProposedOutcome == DraftOutcome.Leg)
+                    {
+                        <span class="badge tp-badge-primary me-1" data-testid="draft-outcome-badge">Trip leg</span>
+                        @if (IsTravelLeg && !string.IsNullOrWhiteSpace(Draft.TransportationMode))
+                        {
+                            <span class="badge tp-badge-neutral me-1">@TransportationModes.Label(Draft.TransportationMode)</span>
+                        }
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Draft.ItemType))
+                    {
+                        <span class="badge tp-badge-neutral me-1">@Draft.ItemType</span>
+                    }
+                </div>
+                @if (Draft.ProposedOutcome == DraftOutcome.Leg && IsTravelLeg
+                     && !string.IsNullOrWhiteSpace(Draft.Origin) && !string.IsNullOrWhiteSpace(Draft.Destination))
+                {
+                    <div class="small text-secondary mt-1">@Draft.Origin → @Draft.Destination</div>
+                }
+                else if (!string.IsNullOrWhiteSpace(Draft.Location))
+                {
+                    <div class="small text-secondary mt-1"><ActionIcon Name="map-pin" CssClass="me-1 align-text-bottom" />@Draft.Location</div>
+                }
+                @if (Draft.StartLocal is DateTime start)
+                {
+                    <div class="small text-secondary mt-1">
+                        <ActionIcon Name="clock" CssClass="me-1 align-text-bottom" />@FormatWhen(start, Draft.StartTimeZoneId)
+                        @if (Draft.EndLocal is DateTime end)
+                        {
+                            <text> – @FormatWhen(end, Draft.EndTimeZoneId ?? Draft.StartTimeZoneId)</text>
+                        }
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Draft.ConfirmationCode))
+                {
+                    <div class="small text-secondary mt-1">Confirmation: @Draft.ConfirmationCode</div>
+                }
+                <div class="small text-secondary mt-1">Confidence: @Draft.Confidence.ToString("P0")</div>
+
+                @* A refusal names the input that caused it, so the traveler can correct it here rather than guessing. *@
+                @if (!string.IsNullOrWhiteSpace(Error))
+                {
+                    <div class="alert alert-danger mt-2 py-1 px-2 small" role="alert" data-draft-error="@Draft.ParsedItemDraftId">@Error</div>
+                }
+
+                @* The suggestion is advisory; nothing reaches the timeline until the traveler confirms. *@
+                @if (Draft.ProposedOutcome == DraftOutcome.Item && Draft.Placement is { Status: DraftPlacementStatus.Ambiguous } ambiguous)
+                {
+                    <div class="mt-2" data-placement="ambiguous">
+                        <label class="form-label small mb-1" for="@($"placement-{Draft.ParsedItemDraftId}")">Trip leg</label>
+                        <select id="@($"placement-{Draft.ParsedItemDraftId}")" class="form-select form-select-sm"
+                                value="@(ChosenLegId?.ToString() ?? string.Empty)" disabled="@Busy"
+                                @onchange="e => OnLegChosen(e)">
+                            <option value="">Choose a trip leg</option>
+                            @foreach (var candidate in ambiguous.Candidates)
+                            {
+                                <option value="@candidate.TripLegId">@candidate.TripName — @candidate.LegTitle (@FormatLegWindow(candidate))</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <p id="@statusId" class="draft-review-status small mt-2 mb-0" role="status" data-placement="@PlacementKey" data-tone="@Readiness.StatusIcon">
+                    <ActionIcon Name="@Readiness.StatusIcon" CssClass="me-1 align-text-bottom" />@Readiness.Status
+                </p>
+            </div>
+            <div class="draft-review-actions">
+                <button type="button" class="btn btn-sm btn-primary" title="Confirm this parsed item and add it to its trip"
+                        aria-describedby="@statusId" disabled="@(Busy || !Readiness.CanConfirm)" @onclick="OnConfirm">
+                    <ActionIcon Name="success" CssClass="me-1 align-text-bottom" />Add to itinerary<span class="visually-hidden"> (@title)</span>
+                </button>
+                <a class="btn btn-sm btn-outline-secondary" title="Edit this parsed item before confirming" href="@EditHref">
+                    <ActionIcon Name="edit" CssClass="me-1 align-text-bottom" />Edit<span class="visually-hidden"> (@title)</span>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Discard this parsed item without adding it to a trip"
+                        disabled="@Busy" @onclick="OnDiscard">
+                    <ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />Discard<span class="visually-hidden"> (@title)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public ParsedItemDraftDto Draft { get; set; } = default!;
+    [Parameter, EditorRequired] public DraftReadiness Readiness { get; set; } = default!;
+    [Parameter] public Guid? ChosenLegId { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter, EditorRequired] public string EditHref { get; set; } = string.Empty;
+    [Parameter] public EventCallback<Guid?> OnChooseLeg { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+
+    private bool IsTravelLeg => DraftReadiness.IsTravelLeg(Draft);
+
+    // Kept from the earlier card so tests and styles can still tell the placement cases apart.
+    private string? PlacementKey => Draft.ProposedOutcome == DraftOutcome.Leg
+        ? Draft.TripId is null ? Draft.Placement?.SuggestedTripId is not null ? "trip-matched" : "trip-ambiguous" : null
+        : Draft.Placement?.Status switch
+        {
+            DraftPlacementStatus.Matched => "matched",
+            DraftPlacementStatus.Ambiguous => "ambiguous-status",
+            DraftPlacementStatus.InsufficientData => "insufficient-data",
+            DraftPlacementStatus.NoLegCovers => "no-leg-covers",
+            DraftPlacementStatus.OutsideTripDates => "outside-trip-dates",
+            _ => null
+        };
+
+    private Task OnLegChosen(ChangeEventArgs e)
+        => OnChooseLeg.InvokeAsync(Guid.TryParse(e.Value?.ToString(), out var legId) ? legId : null);
+
+    private static string FormatWhen(DateTime local, string? timeZoneId)
+    {
+        var zone = TripPrintFormatting.GetShortZoneName(timeZoneId, local);
+        var stamp = local.ToString("MMM d, yyyy, h:mm tt", CultureInfo.CurrentCulture);
+        return string.IsNullOrEmpty(zone) ? stamp : $"{stamp} {zone}";
+    }
+
+    private static string FormatLegWindow(PlacementCandidate candidate)
+        => candidate.LegEnd is { } end
+            ? $"{candidate.LegStart:MMM d} – {end:MMM d, yyyy}"
+            : $"{candidate.LegStart:MMM d, yyyy} onward";
+}

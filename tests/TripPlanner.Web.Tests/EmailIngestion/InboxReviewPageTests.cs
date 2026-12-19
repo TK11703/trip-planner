@@ -30,6 +30,7 @@ public class InboxReviewPageTests : BunitContext
     {
         Services.AddSingleton<IProfileApiClient>(new RecordingProfileApiClient(ProfileTestData.CompleteProfile()));
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
+        Services.AddScoped<TripPlanner.Web.Features.EmailIngestion.IDraftConfirmationService, TripPlanner.Web.Features.EmailIngestion.DraftConfirmationService>();
     }
 
     private static ParsedItemDraftDto Draft(Guid? tripId = null, Guid? legId = null, DateTime? start = null, DraftPlacement? placement = null) =>
@@ -94,22 +95,20 @@ public class InboxReviewPageTests : BunitContext
             Assert.Equal("Refresh", cut.Find(".card-header button.btn-sm").TextContent);
             Assert.Equal("/inbox/history", cut.Find(".card-header a.btn-sm").GetAttribute("href"));
             Assert.Equal("History", cut.Find(".card-header a svg + span:not(.visually-hidden)").TextContent);
-            Assert.NotNull(cut.Find($".inbox-drafts-page > .card.tp-table-card > .card-body.p-3 > ul > li#draft-{draft.ParsedItemDraftId}"));
+            Assert.NotNull(cut.Find($".inbox-drafts-page > .card.tp-table-card > .card-body.p-3 > section[data-testid='draft-group-ready'] > ul > li#draft-{draft.ParsedItemDraftId}"));
             Assert.Equal(["Refresh pending inbox items", "View received emails and their processing status",
                 "Confirm this parsed item and add it to its trip", "Edit this parsed item before confirming",
                 "Discard this parsed item without adding it to a trip"],
                 cut.FindAll(".btn").Select(control => control.GetAttribute("title")));
-            Assert.All(cut.FindAll(".btn"), control =>
-            {
-                Assert.NotNull(control.QuerySelector("svg[aria-hidden='true']"));
-                var label = control.QuerySelector("span");
-                Assert.NotNull(label);
-                Assert.False(string.IsNullOrWhiteSpace(label.TextContent));
-                Assert.Equal(label.TextContent.Trim(), control.TextContent.Trim());
-            });
+            Assert.All(cut.FindAll(".btn"), control => Assert.NotNull(control.QuerySelector("svg[aria-hidden='true']")));
+
+            // Every action is a labeled button whose accessible name carries the draft title.
+            var actions = cut.FindAll(".draft-review-actions .btn");
+            Assert.Equal(["Add to itinerary", "Edit", "Discard"], actions.Select(a => a.FirstChild!.NextSibling!.TextContent.Trim()).ToArray());
+            Assert.All(actions, action => Assert.Contains(" (Flight ABC123)", action.TextContent, StringComparison.Ordinal));
             Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("ABC123", cut.Markup, StringComparison.Ordinal);
-            Assert.Contains("Confirm", cut.Markup, StringComparison.Ordinal);
+            Assert.Contains("Add to itinerary", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("Discard", cut.Markup, StringComparison.Ordinal);
         });
     }
@@ -123,8 +122,8 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("Assign this item to a trip before confirming.", cut.Markup, StringComparison.Ordinal);
-            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+            Assert.Contains("Add a start date and time zone", cut.Find("[data-testid='draft-group-details']").TextContent, StringComparison.Ordinal);
+            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
             Assert.True(confirm.HasAttribute("disabled"));
         });
     }
@@ -253,8 +252,8 @@ public class InboxReviewPageTests : BunitContext
         {
             Assert.Contains("West Coast, August", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("San Francisco", cut.Markup, StringComparison.Ordinal);
-            Assert.Contains("Aug 12", cut.Markup, StringComparison.Ordinal);
-            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+            Assert.Equal("Goes on West Coast, August, San Francisco", Squash(cut.Find("[data-placement='matched']").TextContent));
+            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
             Assert.False(confirm.HasAttribute("disabled"));
         });
     }
@@ -273,7 +272,7 @@ public class InboxReviewPageTests : BunitContext
 
         Assert.Empty(client.Updated);
 
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal)).Click();
+        cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -298,9 +297,9 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("More than one trip leg covers these dates", cut.Markup, StringComparison.Ordinal);
+            Assert.Equal("Choose where this belongs", Squash(cut.Find("[data-placement='ambiguous-status']").TextContent));
             Assert.Contains("Napa", cut.Markup, StringComparison.Ordinal);
-            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
             Assert.True(confirm.HasAttribute("disabled"));
         });
     }
@@ -320,7 +319,7 @@ public class InboxReviewPageTests : BunitContext
 
         cut.Find("select").Change(second.TripLegId.ToString());
 
-        var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+        var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
         Assert.False(confirm.HasAttribute("disabled"));
 
         confirm.Click();
@@ -342,8 +341,8 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("we can't tell", cut.Markup, StringComparison.Ordinal);
-            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+            Assert.Contains("Add a start date and time zone", cut.Markup, StringComparison.Ordinal);
+            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
             Assert.True(confirm.HasAttribute("disabled"));
         });
     }
@@ -364,12 +363,10 @@ public class InboxReviewPageTests : BunitContext
         cut.WaitForAssertion(() =>
         {
             var gap = Squash(cut.Find("[data-placement='no-leg-covers']").TextContent);
-            Assert.Contains("Aug 17, 2026", gap, StringComparison.Ordinal);
-            Assert.Contains("no leg of that trip covers it", gap, StringComparison.Ordinal);
+            Assert.Equal("No leg covers these dates. Add a leg, or choose a trip.", gap);
 
             var outside = Squash(cut.Find("[data-placement='outside-trip-dates']").TextContent);
-            Assert.Contains("Apr 2, 2027", outside, StringComparison.Ordinal);
-            Assert.Contains("outside every trip you can edit", outside, StringComparison.Ordinal);
+            Assert.Equal("Dates fall outside your trips", outside);
         });
     }
 
@@ -388,7 +385,7 @@ public class InboxReviewPageTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal));
+            var confirm = cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal));
             Assert.False(confirm.HasAttribute("disabled"));
         });
     }
@@ -856,7 +853,7 @@ public class InboxReviewPageTests : BunitContext
         var cut = Render<InboxDrafts>();
         cut.WaitForAssertion(() => Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal));
 
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Confirm", StringComparison.Ordinal)).Click();
+        cut.FindAll("button").Single(b => b.TextContent.Contains("Add to itinerary", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() =>
         {
