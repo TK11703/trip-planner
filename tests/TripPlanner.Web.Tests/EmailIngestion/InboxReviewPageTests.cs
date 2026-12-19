@@ -105,7 +105,7 @@ public class InboxReviewPageTests : BunitContext
             // Every action is a labeled button whose accessible name carries the draft title.
             var actions = cut.FindAll(".draft-review-actions .btn");
             Assert.Equal(["Add to itinerary", "Edit", "Discard"], actions.Select(a => a.FirstChild!.NextSibling!.TextContent.Trim()).ToArray());
-            Assert.All(actions, action => Assert.Contains(": Flight ABC123", action.TextContent, StringComparison.Ordinal));
+            Assert.All(actions, action => Assert.Contains(" (Flight ABC123)", action.TextContent, StringComparison.Ordinal));
             Assert.Contains("Flight ABC123", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("ABC123", cut.Markup, StringComparison.Ordinal);
             Assert.Contains("Add to itinerary", cut.Markup, StringComparison.Ordinal);

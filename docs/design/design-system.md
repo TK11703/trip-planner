@@ -59,6 +59,14 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 - The sheet names itself with its heading (focused on open), traps focus, closes on Escape, and returns focus to the opener, or to the edited element after a save. Closing a dirty form asks through the same leave dialog as the full pages.
 - A panel open below 992px (resize, or a shared link on a phone) redirects to the matching full-page form.
 
+## Review cards and bulk actions
+
+- A list of items to review is grouped by readiness (`Ready to add`, `Needs a choice`, `Needs details`) with a count badge in each heading, and every card carries one status sentence with an icon: `success` for ready, `info` when the traveler must choose, `warning` when details are missing. The sentence names the next step; color is never the only signal.
+- Card actions are labeled buttons. The visible label is the verb ("Add to itinerary", "Edit", "Discard") and a visually hidden `(title)` suffix puts the item in the accessible name while keeping the visible label inside it. A disabled primary action points at the status sentence with `aria-describedby`.
+- Under 576px the card stacks and the actions go full width at the 44px target minimum.
+- A bulk action appears only at two or more eligible items, opens a Neutral `ConfirmDialog` that lists each item and its destination, and runs one request at a time with a polite progress line. Failures stay on their cards with the reason, the result is a success notice plus a warning notice when any failed, and nothing is sent once the page is disposed.
+- Dates use `MMM d, yyyy, h:mm tt` followed by the short zone name.
+
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).

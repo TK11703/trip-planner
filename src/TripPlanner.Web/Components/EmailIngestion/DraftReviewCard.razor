@@ -82,14 +82,14 @@
             <div class="draft-review-actions">
                 <button type="button" class="btn btn-sm btn-primary" title="Confirm this parsed item and add it to its trip"
                         aria-describedby="@statusId" disabled="@(Busy || !Readiness.CanConfirm)" @onclick="OnConfirm">
-                    <ActionIcon Name="success" CssClass="me-1 align-text-bottom" />Add to itinerary<span class="visually-hidden">: @title</span>
+                    <ActionIcon Name="success" CssClass="me-1 align-text-bottom" />Add to itinerary<span class="visually-hidden"> (@title)</span>
                 </button>
                 <a class="btn btn-sm btn-outline-secondary" title="Edit this parsed item before confirming" href="@EditHref">
-                    <ActionIcon Name="edit" CssClass="me-1 align-text-bottom" />Edit<span class="visually-hidden">: @title</span>
+                    <ActionIcon Name="edit" CssClass="me-1 align-text-bottom" />Edit<span class="visually-hidden"> (@title)</span>
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-danger" title="Discard this parsed item without adding it to a trip"
                         disabled="@Busy" @onclick="OnDiscard">
-                    <ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />Discard<span class="visually-hidden">: @title</span>
+                    <ActionIcon Name="delete" CssClass="me-1 align-text-bottom" />Discard<span class="visually-hidden"> (@title)</span>
                 </button>
             </div>
         </div>
