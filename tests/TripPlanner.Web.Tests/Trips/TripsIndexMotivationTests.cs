@@ -38,15 +38,13 @@ public class TripsIndexMotivationTests : BunitContext
             Assert.NotNull(cut.Find(".entry-page-icon svg[aria-hidden='true']"));
             Assert.Contains("Browse trips you own and trips shared with you.", cut.Markup);
             Assert.Empty(cut.FindAll(".trips-filter-card a[href^='/trips/new']"));
-            Assert.Contains("Owned", cut.Find("#trip-scope").TextContent);
-            Assert.Contains("Shared", cut.Find("#trip-scope").TextContent);
+            Assert.Equal(["My trips", "Shared with me"], cut.FindAll("[data-testid='trip-scope-switch'] a").Select(item => item.TextContent.Trim()));
             Assert.All(cut.FindAll(".trips-filter-card label"), label => Assert.Contains("visually-hidden", label.ClassList));
             Assert.Equal("Search trip name or description", cut.Find("#trip-search").GetAttribute("placeholder"));
             Assert.Equal(["From date", "To date"], cut.FindAll(".trips-filter-placeholder").Select(item => item.TextContent));
             Assert.All(cut.FindAll(".trips-filter-card input, .trips-filter-card select"), field =>
                 Assert.False(string.IsNullOrWhiteSpace(field.GetAttribute("title"))));
             Assert.All(cut.FindAll(".trips-filter-card input"), field => Assert.Contains("form-control-sm", field.ClassList));
-            Assert.Contains("form-select-sm", cut.Find("#trip-scope").ClassList);
             var apply = cut.Find("button[aria-label='Apply trip filters']");
             var clear = cut.Find("button[aria-label='Clear filters']");
             Assert.Equal("submit", apply.GetAttribute("type"));

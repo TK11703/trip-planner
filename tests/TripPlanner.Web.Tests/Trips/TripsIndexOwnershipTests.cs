@@ -115,13 +115,12 @@ public sealed class TripsIndexOwnershipTests : BunitContext
         var api = new StubTripApiClient();
         Services.AddSingleton<ITripApiClient>(api);
         var navigation = Services.GetRequiredService<NavigationManager>();
-        navigation.NavigateTo("/trips?page=3&pageSize=24");
+        navigation.NavigateTo("/trips?scope=shared&page=3&pageSize=24");
 
         var cut = Render<TripsIndex>();
         cut.Find("#trip-search").Change("Kyoto & Osaka");
         cut.Find("#trip-date-from").Change("2026-04-01");
         cut.Find("#trip-date-to").Change("2026-04-30");
-        cut.Find("#trip-scope").Change("shared");
 
         cut.Find("form.trips-filter-card").Submit();
 
@@ -154,9 +153,9 @@ public sealed class TripsIndexOwnershipTests : BunitContext
     }
 
     [Theory]
-    [InlineData("/trips")]
-    [InlineData("/trips?q=Kyoto&from=2026-04-01&to=2026-04-30&scope=shared&page=2&pageSize=24")]
-    public void ClearingFiltersResetsAppliedAndUnsubmittedValues(string initialUrl)
+    [InlineData("/trips", "http://localhost/trips", TripListScope.Owned)]
+    [InlineData("/trips?q=Kyoto&from=2026-04-01&to=2026-04-30&scope=shared&page=2&pageSize=24", "http://localhost/trips?scope=shared", TripListScope.Shared)]
+    public void ClearingFiltersResetsAppliedAndUnsubmittedValuesButKeepsTheScope(string initialUrl, string expectedUrl, TripListScope expectedScope)
     {
         var api = new StubTripApiClient();
         Services.AddSingleton<ITripApiClient>(api);
@@ -166,20 +165,18 @@ public sealed class TripsIndexOwnershipTests : BunitContext
         cut.Find("#trip-search").Change("Osaka");
         cut.Find("#trip-date-from").Change("2027-09-13");
         cut.Find("#trip-date-to").Change("2027-09-20");
-        cut.Find("#trip-scope").Change("shared");
 
         cut.Find("button[aria-label='Clear filters']").Click();
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Equal("http://localhost/trips", navigation.Uri);
+            Assert.Equal(expectedUrl, navigation.Uri);
             Assert.Equal(string.Empty, ((IHtmlInputElement)cut.Find("#trip-search")).Value);
             Assert.Equal(string.Empty, ((IHtmlInputElement)cut.Find("#trip-date-from")).Value);
             Assert.Equal(string.Empty, ((IHtmlInputElement)cut.Find("#trip-date-to")).Value);
-            Assert.Equal("owned", ((IHtmlSelectElement)cut.Find("#trip-scope")).Value);
             Assert.Null(cut.Find("#trip-date-to").GetAttribute("min"));
             Assert.Equal(2, cut.FindAll(".trips-filter-placeholder").Count);
-            Assert.Equal(TripListScope.Owned, api.RequestedScope);
+            Assert.Equal(expectedScope, api.RequestedScope);
             Assert.Null(api.RequestedSearch);
             Assert.Null(api.RequestedDateFrom);
             Assert.Null(api.RequestedDateTo);
@@ -205,19 +202,6 @@ public sealed class TripsIndexOwnershipTests : BunitContext
         Assert.Null(api.RequestedSearch);
         Assert.Null(api.RequestedDateFrom);
         Assert.Null(api.RequestedDateTo);
-    }
-
-    [Fact]
-    public void ClearFiltersIsAvailableForAnUnsubmittedSharedSelection()
-    {
-        Services.AddSingleton<ITripApiClient>(new StubTripApiClient());
-        Services.GetRequiredService<NavigationManager>().NavigateTo("/trips");
-        var cut = Render<TripsIndex>();
-
-        cut.Find("#trip-scope").Change("shared");
-        cut.Find("button[aria-label='Clear filters']").Click();
-
-        Assert.Equal("owned", ((IHtmlSelectElement)cut.Find("#trip-scope")).Value);
     }
 
     [Fact]

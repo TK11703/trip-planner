@@ -11,6 +11,11 @@
 
 <EntryPageHeading Title="Trips" Context="Browse trips you own and trips shared with you." Icon="trip" Breadcrumbs="Breadcrumbs" />
 
+<nav class="btn-group trips-scope-switch mb-3" aria-label="Trip scope" data-testid="trip-scope-switch">
+    <a class="btn @(_scope == TripListScope.Owned ? "btn-primary" : "btn-outline-primary")" aria-current="@(_scope == TripListScope.Owned ? "page" : null)" title="Trips you own" href="@ScopeHref(TripListScope.Owned)">My trips</a>
+    <a class="btn @(_scope == TripListScope.Shared ? "btn-primary" : "btn-outline-primary")" aria-current="@(_scope == TripListScope.Shared ? "page" : null)" title="Trips other travelers shared with you" href="@ScopeHref(TripListScope.Shared)">Shared with me</a>
+</nav>
+
 <form class="card trips-filter-card mb-4" @onsubmit="ApplyFiltersAsync" @onsubmit:preventDefault>
     <div class="card-body">
         <div class="row g-2 align-items-center">
@@ -41,13 +46,6 @@
                         <span class="trips-filter-placeholder" aria-hidden="true">To date</span>
                     }
                 </div>
-            </div>
-            <div class="col col-lg-2">
-                <label class="visually-hidden" for="trip-scope">Trip access</label>
-                <select id="trip-scope" class="form-select form-select-sm text-body-secondary" title="Choose trips you own or trips shared with you" @bind="_scopeValue">
-                    <option value="owned">Owned trips</option>
-                    <option value="shared">Shared trips</option>
-                </select>
             </div>
             <div class="col-auto d-flex gap-2">
                 <button class="btn btn-primary btn-sm trips-filter-action" type="submit" title="Apply trip filters" aria-label="Apply trip filters">
@@ -80,6 +78,13 @@ else if (_filterError is not null)
 else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Owned)
 {
     <NoTripsEmptyState ReturnUrl="@OriginHref" />
+}
+else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Shared)
+{
+    <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+        <ActionIcon Name="info" CssClass="flex-shrink-0" />
+        <span>No trips have been shared with you yet.</span>
+    </div>
 }
 else if (_response.TotalCount == 0)
 {
@@ -130,7 +135,6 @@ else
     private string _search = string.Empty;
     private string _dateFrom = string.Empty;
     private string _dateTo = string.Empty;
-    private string _scopeValue = "owned";
     private string? _filterError;
     private TripListScope _scope = TripListScope.Owned;
     private DateOnly? ParsedDateFrom => ParseDate(_dateFrom);
@@ -138,6 +142,7 @@ else
     private bool HasFilters => !string.IsNullOrWhiteSpace(_search) || !string.IsNullOrEmpty(_dateFrom) || !string.IsNullOrEmpty(_dateTo);
     private string OriginHref => EntryPageUrls.TripsList(Page, _response.PageSize, _search, ParsedDateFrom, ParsedDateTo, _scope);
     private string TripsHref(int page) => EntryPageUrls.TripsList(page, _response.PageSize, _search, ParsedDateFrom, ParsedDateTo, _scope);
+    private string ScopeHref(TripListScope scope) => EntryPageUrls.TripsList(1, PageSize, _search, ParsedDateFrom, ParsedDateTo, scope);
     private bool _isLoading = true;
     private string? _error;
     private TripListResponse _response = new(Array.Empty<TripSummary>(), 1, DefaultPageSize, 0);
@@ -150,8 +155,7 @@ else
         _search = RequestedSearch ?? string.Empty;
         _dateFrom = RequestedDateFrom ?? string.Empty;
         _dateTo = RequestedDateTo ?? string.Empty;
-        _scopeValue = RequestedScope == "shared" ? "shared" : "owned";
-        _scope = _scopeValue == "shared" ? TripListScope.Shared : TripListScope.Owned;
+        _scope = RequestedScope == "shared" ? TripListScope.Shared : TripListScope.Owned;
         _filterError = ValidateFilters(out _, out _);
         if (_filterError is not null)
         {
@@ -171,7 +175,6 @@ else
             return Task.CompletedTask;
         }
 
-        _scope = _scopeValue == "shared" ? TripListScope.Shared : TripListScope.Owned;
         Navigation.NavigateTo(EntryPageUrls.TripsList(1, PageSize, _search, dateFrom, dateTo, _scope));
         return Task.CompletedTask;
     }
@@ -181,11 +184,9 @@ else
         _search = string.Empty;
         _dateFrom = string.Empty;
         _dateTo = string.Empty;
-        _scopeValue = "owned";
-        _scope = TripListScope.Owned;
         _filterError = null;
         _error = null;
-        var destination = EntryPageUrls.TripsList(scope: TripListScope.Owned);
+        var destination = EntryPageUrls.TripsList(scope: _scope);
         if (Navigation.Uri == Navigation.ToAbsoluteUri(destination).AbsoluteUri)
         {
             await LoadPageAsync(1);

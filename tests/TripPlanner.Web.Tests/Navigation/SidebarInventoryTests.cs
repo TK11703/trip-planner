@@ -52,7 +52,7 @@ public sealed class SidebarInventoryTests : BunitContext
     {
         var notifications = new RecordingNotifications(125);
         ConfigureSignedInNavigation(notifications);
-        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/shared?page=2");
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/trips?scope=shared&page=2");
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
 
@@ -60,7 +60,7 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Contains("New Trip", cut.Markup);
         Assert.Contains("/trips/new?returnUrl=%2Ftrips", cut.Markup);
         Assert.Contains("href=\"/trips\"", cut.Markup);
-        Assert.Contains("href=\"/shared\"", cut.Markup);
+        Assert.DoesNotContain("href=\"/shared\"", cut.Markup);
         Assert.Contains("href=\"/favorites\"", cut.Markup);
         Assert.Contains("href=\"/profile\"", cut.Markup);
         Assert.Contains("href=\"/inbox/drafts\"", cut.Markup);
@@ -68,19 +68,19 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Contains("href=\"MicrosoftIdentity/Account/SignOut\"", cut.Markup);
         Assert.Empty(cut.FindAll("[aria-label='Theme preference']"));
         Assert.Single(cut.FindAll(".sidebar-nav a[href='/inbox/drafts']"));
-        Assert.Equal(["Explore", "Help", "Account"],
+        Assert.Equal(["Plan", "Review", "Help", "Account"],
             cut.FindAll(".sidebar-group-title").Select(heading => heading.TextContent));
-        var account = cut.FindAll(".sidebar-group").Single(group =>
-            group.QuerySelector(".sidebar-group-title")?.TextContent == "Account");
-        Assert.Equal(["Profile Settings", "Inbox", "Notifications", "Sign out"],
-            account.QuerySelectorAll(".sidebar-link-label").Select(label => label.TextContent));
+        Assert.Equal(["New Trip", "Trips", "Favorites", "Currency converter"], GroupLabels(cut, "Plan"));
+        Assert.Equal(["Inbox", "Notifications"], GroupLabels(cut, "Review"));
+        Assert.Equal(["FAQ", "About"], GroupLabels(cut, "Help"));
+        Assert.Equal(["Profile Settings", "Sign out"], GroupLabels(cut, "Account"));
         Assert.NotNull(cut.Find(".sidebar-brand + .sidebar-profile .account-avatar svg"));
         Assert.Equal("traveler@example.test", cut.Find(".sidebar-profile .account-name").TextContent);
         Assert.NotNull(cut.Find(".sidebar-profile a[href='/profile'][aria-label='Profile settings'] svg"));
         Assert.Equal(2, cut.FindAll("a[href='/profile']").Count);
         Assert.Single(cut.FindAll(".sidebar-nav a[href='/profile']"));
-        Assert.Equal("page", cut.Find("a[href='/shared']").GetAttribute("aria-current"));
-        Assert.Null(cut.Find("a[href='/trips']").GetAttribute("aria-current"));
+        Assert.Equal("page", cut.Find(".sidebar-nav a[href='/trips']").GetAttribute("aria-current"));
+        Assert.Empty(cut.FindAll("a[href='/shared']"));
         Assert.False(string.IsNullOrWhiteSpace(cut.Find(".account-name").TextContent));
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(cut.FindAll("header"));
@@ -146,7 +146,7 @@ public sealed class SidebarInventoryTests : BunitContext
             ("/favorites", "/favorites"),
             ("/about", "/about"),
             ("/favorites/new?returnUrl=%2Ffavorites", "/favorites"),
-            ("/shared?page=2", "/shared"),
+            ("/trips?scope=shared&page=2", "/trips"),
             ("/inbox/drafts", "/inbox/drafts"),
             ("/profile", "/profile"),
             ("/trips/new?returnUrl=%2Ftrips", "/trips")
@@ -180,7 +180,7 @@ public sealed class SidebarInventoryTests : BunitContext
             ("/favorites", "/favorites"),
             ("/about", "/about"),
             ("/favorites/new", "/favorites"),
-            ("/shared", "/shared")
+            ("/trips", "/trips")
         })
         {
             await cut.InvokeAsync(() => menu.OnBrowserLocationChanged(destination));
@@ -242,9 +242,16 @@ public sealed class SidebarInventoryTests : BunitContext
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
 
-        cut.WaitForAssertion(() => Assert.Contains("href=\"/shared\"", cut.Markup));
+        cut.WaitForAssertion(() => Assert.Contains("href=\"/favorites\"", cut.Markup));
         Assert.DoesNotContain("notification-badge", cut.Markup);
     }
+
+    private static string[] GroupLabels(IRenderedComponent<CascadingAuthenticationState> cut, string group)
+        => cut.FindAll(".sidebar-group")
+            .Single(candidate => candidate.QuerySelector(".sidebar-group-title")?.TextContent == group)
+            .QuerySelectorAll(".sidebar-link-label")
+            .Select(label => label.TextContent)
+            .ToArray();
 
     private void ConfigureSignedInNavigation(RecordingNotifications notifications)
     {

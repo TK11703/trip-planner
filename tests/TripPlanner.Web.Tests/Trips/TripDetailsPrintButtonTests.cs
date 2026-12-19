@@ -38,7 +38,7 @@ public class TripDetailsPrintButtonTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            var printLink = cut.Find("a[aria-label='Print trip']");
+            var printLink = cut.Find("[data-testid='trip-more-menu'] a[href$='/print']");
             Assert.Equal($"/trips/{tripId}/print", printLink.GetAttribute("href"));
         });
     }
@@ -51,7 +51,7 @@ public class TripDetailsPrintButtonTests : BunitContext
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Empty(cut.FindAll("a[aria-label='Print trip']"));
+            Assert.Empty(cut.FindAll("[data-testid='trip-more-menu'] a[href$='/print']"));
         });
     }
 

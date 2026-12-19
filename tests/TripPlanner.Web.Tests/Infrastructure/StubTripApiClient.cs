@@ -91,7 +91,12 @@ public sealed class StubTripApiClient : ITripApiClient
     public Task DeleteLegAsync(Guid tripId, Guid tripLegId, CancellationToken ct = default) => LegMutation?.Invoke() ?? throw new NotSupportedException();
     public Task<TripLegDefaultsResponse?> GetLegDefaultsAsync(Guid tripId, CancellationToken ct = default) => Task.FromResult<TripLegDefaultsResponse?>(null);
     public Task CreateItemAsync(Guid tripId, CreateTrackedItemRequest request, CancellationToken ct = default) => throw new NotSupportedException();
-    public Task UpdateItemAsync(Guid tripId, Guid trackedItemId, UpdateTrackedItemRequest request, CancellationToken ct = default) => ItemMutation?.Invoke() ?? throw new NotSupportedException();
+    public List<(Guid TripId, Guid TrackedItemId, UpdateTrackedItemRequest Request)> ItemUpdates { get; } = [];
+    public Task UpdateItemAsync(Guid tripId, Guid trackedItemId, UpdateTrackedItemRequest request, CancellationToken ct = default)
+    {
+        ItemUpdates.Add((tripId, trackedItemId, request));
+        return ItemMutation?.Invoke() ?? throw new NotSupportedException();
+    }
     public Task DeleteItemAsync(Guid tripId, Guid trackedItemId, CancellationToken ct = default) => ItemMutation?.Invoke() ?? throw new NotSupportedException();
     public Task<TripTimelineResponse?> GetTimelineAsync(Guid tripId, CancellationToken ct = default) => Task.FromResult<TripTimelineResponse?>(null);
     public Task<IReadOnlyList<TripShareMember>> GetSharesAsync(Guid tripId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TripShareMember>>(Array.Empty<TripShareMember>());

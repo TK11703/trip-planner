@@ -63,3 +63,22 @@
         font-size: 1rem;
     }
 }
+
+.trips-scope-switch .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+    .trips-scope-switch {
+        display: flex;
+        width: 100%;
+    }
+
+    .trips-scope-switch .btn {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}

@@ -56,13 +56,29 @@
             <AuthorizeView>
                 <Authorized>
                 <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Explore</h2>
+                    <h2 class="sidebar-group-title">Plan</h2>
                     <ul class="sidebar-links">
                         <li><a class="sidebar-link sidebar-primary-link" href="@EntryPageUrls.TripCreate("/trips")" aria-label="New Trip" title="New Trip"><ActionIcon Name="add" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">New Trip</span></a></li>
                         <li><a class="@LinkClass("/trips", RouteFamily.Trips)" href="/trips" aria-current="@AriaCurrent(RouteFamily.Trips)" aria-label="Trips" title="Trips"><ActionIcon Name="trip" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Trips</span></a></li>
-                        <li><a class="@LinkClass("/shared", RouteFamily.Shared)" href="/shared" aria-current="@AriaCurrent(RouteFamily.Shared)" aria-label="Shared" title="Shared"><ActionIcon Name="share" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Shared</span></a></li>
                         <li><a class="@LinkClass("/favorites", RouteFamily.Favorites)" href="/favorites" aria-current="@AriaCurrent(RouteFamily.Favorites)" aria-label="Favorites" title="Favorites"><ActionIcon Name="favorite" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Favorites</span></a></li>
                         <li><a class="@LinkClass("/currency-converter", RouteFamily.CurrencyConverter)" href="/currency-converter" aria-current="@AriaCurrent(RouteFamily.CurrencyConverter)" aria-label="Currency converter" title="Currency converter"><ActionIcon Name="refresh" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Currency converter</span></a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-group">
+                    <h2 class="sidebar-group-title">Review</h2>
+                    <ul class="sidebar-links">
+                        <li><a class="@LinkClass("/inbox/drafts", RouteFamily.Inbox)" href="/inbox/drafts" aria-current="@AriaCurrent(RouteFamily.Inbox)" aria-label="Inbox" title="Inbox"><ActionIcon Name="inbox" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Inbox</span></a></li>
+                        <li>
+                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)" aria-label="@(IsIconOnlyRail ? NotificationLabel : null)" title="Notifications">
+                                <ActionIcon Name="notification" CssClass="sidebar-link-icon" />
+                                <span class="sidebar-link-label">Notifications</span>
+                                @if (_unreadCount > 0)
+                                {
+                                    <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
+                                    <span class="visually-hidden">@DisplayCount total</span>
+                                }
+                            </a>
+                        </li>
                     </ul>
                 </div>
                 <div class="sidebar-group">
@@ -76,18 +92,6 @@
                     <h2 class="sidebar-group-title">Account</h2>
                     <ul class="sidebar-links">
                         <li><a class="@LinkClass("/profile", RouteFamily.Profile)" href="/profile" aria-current="@AriaCurrent(RouteFamily.Profile)" aria-label="Profile Settings" title="Profile Settings"><ActionIcon Name="settings" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Profile Settings</span></a></li>
-                        <li><a class="@LinkClass("/inbox/drafts", RouteFamily.Inbox)" href="/inbox/drafts" aria-current="@AriaCurrent(RouteFamily.Inbox)" aria-label="Inbox" title="Inbox"><ActionIcon Name="inbox" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Inbox</span></a></li>
-                        <li>
-                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)" aria-label="@(IsIconOnlyRail ? NotificationLabel : null)" title="Notifications">
-                                <ActionIcon Name="notification" CssClass="sidebar-link-icon" />
-                                <span class="sidebar-link-label">Notifications</span>
-                                @if (_unreadCount > 0)
-                                {
-                                    <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
-                                    <span class="visually-hidden">@DisplayCount total</span>
-                                }
-                            </a>
-                        </li>
                         <li><a class="sidebar-link" href="MicrosoftIdentity/Account/SignOut" aria-label="Sign out" title="Sign out"><ActionIcon Name="sign-out" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Sign out</span></a></li>
                     </ul>
                 </div>
@@ -309,8 +313,7 @@
         {
             RouteFamily.Home => path == "/",
             RouteFamily.Trips => path == "/trips" || path.StartsWith("/trips/", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Shared => path.Equals("/shared", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Favorites => path.Equals("/favorites", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/favorites/", StringComparison.OrdinalIgnoreCase),
+                        RouteFamily.Favorites => path.Equals("/favorites", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/favorites/", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Profile => path.Equals("/profile", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Inbox => path.Equals("/inbox", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/inbox/", StringComparison.OrdinalIgnoreCase),
             RouteFamily.Notifications => path.Equals("/notifications", StringComparison.OrdinalIgnoreCase),
@@ -350,5 +353,5 @@
         }
     }
 
-    private enum RouteFamily { Home, Trips, Shared, Favorites, Profile, Inbox, Notifications, CurrencyConverter, Faq, About }
+    private enum RouteFamily { Home, Trips, Favorites, Profile, Inbox, Notifications, CurrencyConverter, Faq, About }
 }

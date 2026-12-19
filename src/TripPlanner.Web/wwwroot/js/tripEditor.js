@@ -34,6 +34,12 @@
         const start = opener.dataset.tpSlotPx ? slotStart(opener, event.clientX) : (opener.dataset.tpStart || null);
         event.preventDefault();
         event.stopImmediatePropagation();
+        // The click never reaches Bootstrap, so a menu item has to close its own dropdown.
+        const menu = opener.closest('.dropdown-menu');
+        const toggle = menu?.parentElement?.querySelector('[data-bs-toggle="dropdown"]');
+        if (toggle && window.bootstrap?.Dropdown) {
+            window.bootstrap.Dropdown.getInstance(toggle)?.hide();
+        }
         current.dotNet.invokeMethodAsync('OpenEditor', opener.dataset.tpEdit, opener.dataset.tpLeg || null, start);
     }, true);
 

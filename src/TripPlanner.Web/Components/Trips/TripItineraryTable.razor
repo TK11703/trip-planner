@@ -137,6 +137,8 @@ else
     [Parameter] public EventCallback<Guid> OnEditItem { get; set; }
     [Parameter] public EventCallback OnAddLeg { get; set; }
     [Parameter] public EventCallback<Guid?> OnAddItem { get; set; }
+    /// <summary>Renders the leg-assignment control under an unassigned item in the grouped table.</summary>
+    [Parameter] public RenderFragment<ItineraryItemRow>? UnassignedActions { get; set; }
 
     private const int ColumnCount = 6;
     private readonly HashSet<Guid> _collapsedLegs = [];
@@ -283,6 +285,10 @@ else
                         <span>@item.Title</span>
                     }
                 </span>
+                @if (needsLeg && CanEdit && UnassignedActions is not null)
+                {
+                    <div class="tp-itinerary-assign mt-1">@UnassignedActions(item)</div>
+                }
             </td>
             <td role="cell" data-label="Location">@item.Location</td>
             <td role="cell" data-label="Start">@item.StartText</td>

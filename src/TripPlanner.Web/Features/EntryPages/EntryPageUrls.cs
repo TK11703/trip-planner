@@ -130,7 +130,7 @@ public static partial class EntryPageUrls
     }
 
     public static string SharedList(int page = 1, int pageSize = 12)
-        => page <= 1 && pageSize == 12 ? "/shared" : $"/shared?page={Math.Clamp(page, 1, 100000)}&pageSize={Math.Clamp(pageSize, 1, 100)}";
+        => TripsList(page, pageSize, scope: TripListScope.Shared);
 
     public static string TripDetails(Guid tripId, string? view = null, DateOnly? date = null, string? fragment = null, string? tab = null)
     {
