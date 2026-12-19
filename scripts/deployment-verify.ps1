@@ -55,6 +55,15 @@ param(
     [ValidateRange(1, 10)]
     [int] $ActivationAttempts = 3,
 
+    # The web /health reports Degraded while the API replica is still waking (scale to zero,
+    # then serialized migrations), and that wake-up is triggered by the probe itself. The
+    # readiness check therefore polls instead of judging the first answer.
+    [ValidateRange(0, 900)]
+    [int] $ReadinessWaitSeconds = 240,
+
+    [ValidateRange(1, 60)]
+    [int] $ReadinessIntervalSeconds = 10,
+
     [switch] $Offline
 )
 
@@ -299,16 +308,28 @@ function Test-Readiness {
     # /health aggregates the API reachability, authentication configuration, and
     # data-protection key ring; the API's own /health covers PostgreSQL and migrations.
     $uri = "$($WebUrl.TrimEnd('/'))/health"
-    $response = Invoke-VerificationRequest -Uri $uri
-    # Anchored to the JSON field: a bare 'Healthy' substring also matches 'Unhealthy'.
-    if ($response.Succeeded -and $response.StatusCode -eq 200 -and $response.Content -match '"status"\s*:\s*"Healthy"') {
+    $deadline = [DateTime]::UtcNow.AddSeconds($ReadinessWaitSeconds)
+    $waited = 0
+    while ($true) {
+        $response = Invoke-VerificationRequest -Uri $uri
+        # Anchored to the JSON field: a bare 'Healthy' substring also matches 'Unhealthy'.
+        $healthy = $response.Succeeded -and $response.StatusCode -eq 200 -and $response.Content -match '"status"\s*:\s*"Healthy"'
+        if ($healthy -or [DateTime]::UtcNow.AddSeconds($ReadinessIntervalSeconds) -gt $deadline) { break }
+
+        Write-Verbose "Web readiness is not Healthy yet (status $($response.StatusCode)); waiting for the API to finish activating."
+        Start-Sleep -Seconds $ReadinessIntervalSeconds
+        $waited += $ReadinessIntervalSeconds
+    }
+
+    if ($healthy) {
+        $summary = if ($waited -gt 0) { "All web dependencies report healthy (after waiting about ${waited}s for the API to activate)." } else { 'All web dependencies report healthy.' }
         Add-Result -Id 'readiness-web' -Category 'readiness' -Status 'pass' `
-            -Summary 'All web dependencies report healthy.' `
+            -Summary $summary `
             -DurationMilliseconds $response.Elapsed -EvidenceReference "GET $uri"
     }
     else {
         Add-Result -Id 'readiness-web' -Category 'readiness' -Status 'fail' `
-            -Summary "Readiness returned status $($response.StatusCode). At least one dependency is unhealthy." `
+            -Summary "Readiness returned status $($response.StatusCode) and was still not Healthy after ${waited}s. At least one dependency is unhealthy." `
             -DurationMilliseconds $response.Elapsed -EvidenceReference "GET $uri"
     }
 }
