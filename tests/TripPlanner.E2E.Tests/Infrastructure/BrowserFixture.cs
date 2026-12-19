@@ -52,6 +52,24 @@ public sealed class BrowserFixture : IAsyncLifetime
         return (context, await context.NewPageAsync());
     }
 
+    /// <summary>A page that starts signed in from the supplied storage-state file.</summary>
+    public async Task<(IBrowserContext Context, IPage Page)> NewSignedInPageAsync(ViewportScenario viewport)
+    {
+        if (_browser is null || E2EEnvironment.StorageState is not { } storageState)
+        {
+            throw new InvalidOperationException(E2EEnvironment.SignedInSkipReason);
+        }
+
+        var context = await _browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            ViewportSize = new ViewportSize { Width = viewport.Width, Height = viewport.Height },
+            IgnoreHTTPSErrors = true,
+            StorageStatePath = storageState
+        });
+
+        return (context, await context.NewPageAsync());
+    }
+
     public async Task DisposeAsync()
     {
         if (_browser is not null)

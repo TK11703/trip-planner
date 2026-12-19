@@ -49,4 +49,9 @@
 
 ## Open items
 
-None.
+- **Layout fixes in the panel (T003)**: the forms fit a 36rem sheet with three scoped rules: the sheet replaces the card border and shadow, only the form's own `.card-body` scrolls (a nested scroller clipped the timezone dropdown), and the travel-mode buttons wrap as they do below 992px. The favorites and timezone pickers drop down correctly inside the scrolling body.
+- **Click handling (D2)**: `tripEditor.js` is a classic script like `navigationGuard.js`, and its click listener runs in the capture phase because Blazor's link handler is registered first and would otherwise navigate before the script sees the click.
+- **Timeline slots**: a lane with no slot delegate carries `data-tp-origin`, `data-tp-slot-px`, and `data-tp-slot-minutes`; the script maps the click to a half-hour slot in the page, so no round trip is needed. On narrow screens a lane click does nothing, as before.
+- **Unknown targets**: an `edit` value that names a record the trip does not have is ignored rather than shown as an alert; an invalid `legId` for a new item is dropped.
+- **Closing**: the panel asks the leave question itself and marks the form clean before the host navigates, so the lock does not ask twice. Cancel steps back in history when opening pushed an entry, and replaces the URL when the panel came from a deep link.
+- **Not done**: authenticated E2E runs. `InPlaceEditFlowTests` skip without `TRIPPLANNER_E2E_STORAGESTATE` and `TRIPPLANNER_E2E_TRIP_ID`; the same flows were checked by hand in the integrated browser.

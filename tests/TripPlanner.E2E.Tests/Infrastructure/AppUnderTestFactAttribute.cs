@@ -33,3 +33,27 @@ public sealed class AppUnderTestTheoryAttribute : TheoryAttribute
         }
     }
 }
+
+/// <summary>A fact that also needs a signed-in storage state and a seeded trip; it skips, not fails, without them.</summary>
+public sealed class SignedInAppUnderTestFactAttribute : FactAttribute
+{
+    public SignedInAppUnderTestFactAttribute()
+    {
+        if (!E2EEnvironment.HasSignedInSession)
+        {
+            Skip = E2EEnvironment.SignedInSkipReason;
+        }
+    }
+}
+
+/// <inheritdoc cref="SignedInAppUnderTestFactAttribute"/>
+public sealed class SignedInAppUnderTestTheoryAttribute : TheoryAttribute
+{
+    public SignedInAppUnderTestTheoryAttribute()
+    {
+        if (!E2EEnvironment.HasSignedInSession)
+        {
+            Skip = E2EEnvironment.SignedInSkipReason;
+        }
+    }
+}
