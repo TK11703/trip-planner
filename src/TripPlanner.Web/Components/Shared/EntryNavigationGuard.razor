@@ -1,4 +1,5 @@
-@implements IDisposable
+@implements IAsyncDisposable
+@inject IJSRuntime JS
 
 <NavigationLock OnBeforeInternalNavigation="BeforeInternalNavigation" ConfirmExternalNavigation="ConfirmExternalNavigation" />
 <CascadingValue Value="this" IsFixed="true">
@@ -22,6 +23,11 @@
     private bool _previousParameterDirty;
     private bool _asking;
     private TaskCompletionSource<bool>? _decision;
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private DotNetObjectReference<EntryNavigationGuard>? _self;
+    private bool _scriptEnabled;
+    private bool _scriptActive;
+    private bool _disposed;
 
     [Parameter] public bool IsDirty { get; set; }
     [Parameter] public EventCallback<bool> IsDirtyChanged { get; set; }
@@ -83,6 +89,38 @@
     private Task OnInput(ChangeEventArgs _) => MarkDirtyAsync();
     private Task OnChange(ChangeEventArgs _) => MarkDirtyAsync();
 
+    protected override Task OnAfterRenderAsync(bool firstRender) => SyncScriptAsync();
+
+    /// <summary>Called by the page script for link clicks and Back/Forward, which bypass NavigationLock.</summary>
+    [JSInvokable]
+    public Task<bool> RequestLeave() => CanNavigateAwayAsync();
+
+    private async Task SyncScriptAsync()
+    {
+        var wanted = ConfirmExternalNavigation;
+        if (_disposed || wanted == _scriptActive || (!_scriptEnabled && !wanted))
+        {
+            return;
+        }
+
+        try
+        {
+            if (!_scriptEnabled)
+            {
+                _self = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("tripPlannerNavigationGuard.enable", _id, _self);
+                _scriptEnabled = true;
+            }
+
+            await JS.InvokeVoidAsync("tripPlannerNavigationGuard.setActive", _id, wanted);
+            _scriptActive = wanted;
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // A closed circuit or an unloaded page must not surface as an application error.
+        }
+    }
+
     private async Task SetDirtyAsync(bool value)
     {
         _localDirty = value;
@@ -90,6 +128,8 @@
         {
             await IsDirtyChanged.InvokeAsync(value);
         }
+
+        await SyncScriptAsync();
     }
 
     private async Task BeforeInternalNavigation(LocationChangingContext context)
@@ -100,5 +140,24 @@
         }
     }
 
-    public void Dispose() => _decision?.TrySetResult(false);
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _decision?.TrySetResult(false);
+        try
+        {
+            if (_scriptEnabled)
+            {
+                await JS.InvokeVoidAsync("tripPlannerNavigationGuard.disable", _id);
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Nothing left to release.
+        }
+        finally
+        {
+            _self?.Dispose();
+        }
+    }
 }

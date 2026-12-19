@@ -87,4 +87,4 @@ Phases 1, 2, and US1: every save is confirmed. Add US2 and US3 for the dialogs, 
 - T015: `TripLegForm` states the item count through the new `ItemCount` parameter; `AppDialog` gained `OnOpened` so the map modal initializes after it is visible.
 - T022: `NoBrowserDialogsTests` scans scripts and components; only the `beforeunload` prompt remains.
 - Not done: T011, T014, T023 (E2E `FeedbackFlowTests`, keyboard flow, and axe scan additions) and the E2E and screenshot parts of T025. Live checks were done in the integrated browser instead (notice survives navigation, dialog focus, Escape, backdrop, Tab trap, 360px).
-- Follow-up: the leave guard is not consulted for link clicks or browser Back (see `research.md` open items).
+- The leave guard now also covers link clicks and Back/Forward through `navigationGuard.js` (see `research.md` open items).

@@ -448,7 +448,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
     [Fact]
     public async Task Guard_CustomDirtyNotificationAndSubmittingStateProtectNavigation()
     {
-        JSInterop.Mode = JSRuntimeMode.Strict;
+        JSInterop.Mode = JSRuntimeMode.Loose;
         var dirty = false;
         var cut = Render<EntryNavigationGuard>(parameters => parameters
             .Add(component => component.IsDirtyChanged, value => dirty = value)
@@ -487,6 +487,38 @@ public sealed class EntryPageLifecycleTests : BunitContext
         Assert.True(await cut.Instance.CanNavigateAwayAsync());
         Assert.Empty(cut.FindAll("dialog"));
         Assert.DoesNotContain(JSInterop.Invocations, invocation => invocation.Identifier == "confirm");
+    }
+
+    [Fact]
+    public async Task Guard_ArmsThePageScriptOnlyWhileTheFormHasUnsavedChanges()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<EntryNavigationGuard>();
+
+        Assert.Empty(JSInterop.Invocations);
+
+        await cut.InvokeAsync(cut.Instance.MarkDirtyAsync);
+        Assert.Equal(["tripPlannerNavigationGuard.enable", "tripPlannerNavigationGuard.setActive"], JSInterop.Invocations.Select(invocation => invocation.Identifier));
+        Assert.Equal(true, JSInterop.Invocations["tripPlannerNavigationGuard.setActive"].Single().Arguments[1]);
+
+        await cut.InvokeAsync(cut.Instance.MarkCleanAsync);
+        Assert.Equal([true, false], JSInterop.Invocations["tripPlannerNavigationGuard.setActive"].Select(invocation => invocation.Arguments[1]));
+
+        await cut.InvokeAsync(cut.Instance.MarkCleanAsync);
+        Assert.Equal(2, JSInterop.Invocations["tripPlannerNavigationGuard.setActive"].Count);
+    }
+
+    [Fact]
+    public async Task Guard_PageScriptRequestsLeaveThroughTheSameDialog()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Render<EntryNavigationGuard>();
+        await cut.InvokeAsync(cut.Instance.MarkDirtyAsync);
+
+        var leaving = cut.InvokeAsync(cut.Instance.RequestLeave);
+        cut.Find("#unsaved-changes-discard").Click();
+
+        Assert.True(await leaving);
     }
 
     [Fact]
