@@ -1,0 +1,43 @@
+.draft-review-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.draft-review-details {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.draft-review-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .5rem;
+    flex: 0 0 auto;
+}
+
+.draft-review-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tp-target-min);
+    white-space: nowrap;
+}
+
+.draft-review-status[data-tone="success"] {
+    color: var(--tp-success);
+}
+
+@media (max-width: 575.98px) {
+    .draft-review-body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .draft-review-actions {
+        width: 100%;
+    }
+}

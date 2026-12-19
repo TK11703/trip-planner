@@ -92,6 +92,8 @@ public static class WebApplicationBuilderExtensions
         })
         .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
 
+        builder.Services.AddScoped<IDraftConfirmationService, DraftConfirmationService>();
+
         builder.Services.AddHttpClient<IInboxHistoryApiClient, InboxHistoryApiClient>(client =>
         {
             client.BaseAddress = new Uri("https+http://api");

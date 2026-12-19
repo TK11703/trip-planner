@@ -19,6 +19,12 @@ internal sealed class StubEmailIngestionApiClient(IReadOnlyList<ParsedItemDraftD
 
     public List<(Guid DraftId, UpdateParsedItemDraftRequest Request)> Updated { get; } = [];
 
+    /// <summary>Every draft confirmed, in order.</summary>
+    public List<Guid> Confirmed { get; } = [];
+
+    /// <summary>When set, each confirm waits for it first, so a test can hold a run partway.</summary>
+    public Func<Guid, Task>? ConfirmGate { get; set; }
+
     /// <summary>Set to make the next save or confirm fail the way the API would.</summary>
     public ApiError? NextError { get; set; }
 
@@ -71,12 +77,15 @@ internal sealed class StubEmailIngestionApiClient(IReadOnlyList<ParsedItemDraftD
         return Task.FromResult(new DraftMutationResult<ParsedItemDraftDto>(updated, null));
     }
 
-    public Task<DraftMutationResult<ConfirmParsedItemDraftResponse>> ConfirmDraftAsync(Guid draftId, CancellationToken ct = default)
+    public async Task<DraftMutationResult<ConfirmParsedItemDraftResponse>> ConfirmDraftAsync(Guid draftId, CancellationToken ct = default)
     {
+        if (ConfirmGate is { } gate) await gate(draftId);
+        Confirmed.Add(draftId);
+
         if (NextError is { } error)
         {
             NextError = null;
-            return Task.FromResult(new DraftMutationResult<ConfirmParsedItemDraftResponse>(null, error));
+            return new DraftMutationResult<ConfirmParsedItemDraftResponse>(null, error);
         }
 
         _drafts.RemoveAll(d => d.ParsedItemDraftId == draftId);
@@ -85,7 +94,7 @@ internal sealed class StubEmailIngestionApiClient(IReadOnlyList<ParsedItemDraftD
             ? new ConfirmParsedItemDraftResponse(DraftOutcome.Leg, Guid.NewGuid(), null, null, Guid.NewGuid())
             : new ConfirmParsedItemDraftResponse(DraftOutcome.Item, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), null);
 
-        return Task.FromResult(new DraftMutationResult<ConfirmParsedItemDraftResponse>(response, null));
+        return new DraftMutationResult<ConfirmParsedItemDraftResponse>(response, null);
     }
 
     public async Task<bool> DiscardDraftAsync(Guid draftId, CancellationToken ct = default)
