@@ -410,6 +410,7 @@
     display: inline-grid;
     place-items: center;
     font-size: 1.15rem;
+    color: var(--tp-primary);
     background: color-mix(in srgb, var(--tp-primary) 16%, var(--tp-surface-raised));
     border: 1px solid color-mix(in srgb, var(--tp-primary) 40%, var(--tp-border));
 }
@@ -464,6 +465,10 @@
 .state-message-warning { border-left-color: var(--tp-warning); }
 .state-message-error { border-left-color: var(--tp-danger); }
 .state-message-icon { font-size: 1.35rem; line-height: 1; color: var(--tp-secondary); }
+.state-message-info .state-message-icon { color: var(--tp-info); }
+.state-message-success .state-message-icon { color: var(--tp-success); }
+.state-message-warning .state-message-icon { color: var(--tp-warning); }
+.state-message-error .state-message-icon { color: var(--tp-danger); }
 
 .empty-trip {
     border: 1px dashed color-mix(in srgb, var(--tp-primary) 50%, var(--tp-border));

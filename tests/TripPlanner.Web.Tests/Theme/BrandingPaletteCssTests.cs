@@ -9,21 +9,25 @@ public class BrandingPaletteCssTests
     private static readonly string ComponentsCss = WebAssets.Css("components.css");
 
     [Fact]
-    public void LightTheme_UsesRefinedTealPalette()
+    public void LightTheme_UsesCoastlinePalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#0E6E80", tokens["tp-primary"].Day);
-        Assert.Equal("#F5F8F9", tokens["tp-page"].Day);
-        Assert.Equal("#4651C4", tokens["tp-secondary"].Day);
+        Assert.Equal("#0B5CAD", tokens["tp-primary"].Day);
+        Assert.Equal("#F8F6F1", tokens["tp-page"].Day);
+        Assert.Equal("#17726C", tokens["tp-secondary"].Day);
+        Assert.Equal("#E4572E", tokens["tp-accent"].Day);
+        Assert.Equal("#5B2FC2", tokens["tp-focus"].Day);
     }
 
     [Fact]
-    public void DarkTheme_UsesNightPalette()
+    public void DarkTheme_UsesCoastlinePalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#3FCFAE", tokens["tp-primary"].Night);
-        Assert.Equal("#0B1117", tokens["tp-page"].Night);
-        Assert.Equal("#A0A8FF", tokens["tp-secondary"].Night);
+        Assert.Equal("#6AB0FF", tokens["tp-primary"].Night);
+        Assert.Equal("#0B1520", tokens["tp-page"].Night);
+        Assert.Equal("#5CD1C7", tokens["tp-secondary"].Night);
+        Assert.Equal("#FF8A66", tokens["tp-accent"].Night);
+        Assert.Equal("#C9A8FF", tokens["tp-focus"].Night);
     }
 
     [Fact]
@@ -34,6 +38,10 @@ public class BrandingPaletteCssTests
         Assert.DoesNotContain("#7dc79b", all, StringComparison.OrdinalIgnoreCase); // old dark explorer green
         Assert.DoesNotContain("#1f7a8c", all, StringComparison.OrdinalIgnoreCase); // pre-refinement teal
         Assert.DoesNotContain("#4fe0b5", all, StringComparison.OrdinalIgnoreCase); // pre-refinement mint
+        Assert.DoesNotContain("#0E6E80", all, StringComparison.OrdinalIgnoreCase); // Atlas Day teal
+        Assert.DoesNotContain("#3FCFAE", all, StringComparison.OrdinalIgnoreCase); // Atlas Night mint
+        Assert.DoesNotContain("#4651C4", all, StringComparison.OrdinalIgnoreCase); // Atlas Day indigo
+        Assert.DoesNotContain("#A0A8FF", all, StringComparison.OrdinalIgnoreCase); // Atlas Night indigo
         Assert.DoesNotContain("explorer-compass", all);
         Assert.DoesNotContain("hero-adventure", all);
     }

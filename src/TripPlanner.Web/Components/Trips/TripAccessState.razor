@@ -1,24 +1,24 @@
 @if (State == TripAccessStateKind.SignInRequired)
 {
-    <StateMessage Title="Sign in required" Message="Sign in to your account before loading personal trip data." Tone="info" Icon="🔐">
+    <StateMessage Title="Sign in required" Message="Sign in to your account before loading personal trip data." Tone="info" Icon="lock">
         <a class="btn btn-primary btn-sm" href="MicrosoftIdentity/Account/SignIn">Sign in</a>
     </StateMessage>
 }
 else if (State == TripAccessStateKind.NotFoundOrDenied)
 {
-    <StateMessage Title="This trip isn't available" Message="If you expected to see a trip here, double check the link or return to your recent trips." Tone="warning" Icon="⚠">
+    <StateMessage Title="This trip isn't available" Message="If you expected to see a trip here, double check the link or return to your recent trips." Tone="warning" Icon="warning">
         <a class="btn btn-outline-primary btn-sm" href="/">Recent trips</a>
     </StateMessage>
 }
 else if (State == TripAccessStateKind.ReauthRequired)
 {
-    <StateMessage Title="Your session has expired" Message="Sign in again to view your private trip details." Tone="info" Icon="↻">
+    <StateMessage Title="Your session has expired" Message="Sign in again to view your private trip details." Tone="info" Icon="refresh">
         <a class="btn btn-primary btn-sm" href="MicrosoftIdentity/Account/SignIn">Sign in again</a>
     </StateMessage>
 }
 else if (State == TripAccessStateKind.Loading)
 {
-    <StateMessage Title="Loading trip…" Message="We are checking your private trip details." Tone="info" Icon="⌛" />
+    <StateMessage Title="Loading trip…" Message="We are checking your private trip details." Tone="info" Icon="clock" />
 }
 
 @code {

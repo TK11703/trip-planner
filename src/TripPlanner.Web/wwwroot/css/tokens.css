@@ -1,7 +1,7 @@
 /*
  * Trip Planner design tokens. The ONLY stylesheet that may contain raw color literals.
- * Palettes (Atlas Day / Atlas Night) are documented in
- * specs/035-design-tokens-theme-engine/contracts/color-palettes.md and must match this file.
+ * Palettes (Coastline Day / Coastline Night) are documented in
+ * specs/041-brand-identity-palette/contracts/color-palettes.md and must match this file.
  * Every color role is light-dark(<day>, <night>); color-scheme is driven by data-theme-mode on <html>.
  */
 
@@ -9,40 +9,41 @@
     color-scheme: light dark;
 
     /* Surfaces */
-    --tp-page: light-dark(#F5F8F9, #0B1117);
-    --tp-surface: light-dark(#EBF0F2, #101921);
-    --tp-surface-raised: light-dark(#FFFFFF, #16212B);
-    --tp-surface-overlay: light-dark(#FFFFFF, #1D2B37);
+    --tp-page: light-dark(#F8F6F1, #0B1520);
+    --tp-surface: light-dark(#EFEBE3, #0F1C2A);
+    --tp-surface-raised: light-dark(#FFFFFF, #152638);
+    --tp-surface-overlay: light-dark(#FFFFFF, #1C3148);
 
     /* Text */
-    --tp-text: light-dark(#14212A, #E9F1F3);
-    --tp-muted: light-dark(#475A66, #A9BBC4);
-    --tp-subtle: light-dark(#586B76, #8FA3AD);
+    --tp-text: light-dark(#10202E, #EAF1F8);
+    --tp-muted: light-dark(#46586A, #A8B9CB);
+    --tp-subtle: light-dark(#566878, #8FA6BD);
 
     /* Borders */
-    --tp-border: light-dark(#D3DDE2, #283945);
-    --tp-border-strong: light-dark(#71868F, #6F8795);
+    --tp-border: light-dark(#DCD6C9, #26394F);
+    --tp-border-strong: light-dark(#77808A, #6A829B);
 
-    /* Primary (teal brand) */
-    --tp-primary: light-dark(#0E6E80, #3FCFAE);
-    --tp-primary-hover: light-dark(#0A5766, #6CE0C5);
-    --tp-primary-soft: light-dark(#DDF0F4, #12302B);
-    --tp-on-primary: light-dark(#FFFFFF, #06201B);
-    --tp-link: light-dark(#0B5C6C, #6CE0C5);
+    /* Primary (sea blue brand) */
+    --tp-primary: light-dark(#0B5CAD, #6AB0FF);
+    --tp-primary-hover: light-dark(#084A8C, #94C8FF);
+    --tp-primary-soft: light-dark(#DDEAF8, #14304F);
+    --tp-on-primary: light-dark(#FFFFFF, #06192B);
+    --tp-link: light-dark(#0A4F96, #94C8FF);
 
-    /* Secondary, accent */
-    --tp-secondary: light-dark(#4651C4, #A0A8FF);
-    --tp-secondary-soft: light-dark(#E7E9FA, #222850);
-    --tp-on-secondary: light-dark(#FFFFFF, #0B1117);
-    --tp-accent: light-dark(#F2A900, #F4B740);
-    --tp-on-accent: light-dark(#14212A, #06201B);
-    --tp-accent-text: light-dark(#8A5600, #F4B740);
+    /* Secondary (sea green), accent (coral: decorative only, never state) */
+    --tp-secondary: light-dark(#17726C, #5CD1C7);
+    --tp-secondary-soft: light-dark(#DDF0EE, #12363A);
+    --tp-on-secondary: light-dark(#FFFFFF, #06192B);
+    --tp-accent: light-dark(#E4572E, #FF8A66);
+    --tp-on-accent: light-dark(#08141E, #06192B);
+    --tp-accent-text: light-dark(#A3361A, #FF8A66);
 
     /* Status */
     --tp-success: light-dark(#1B7A4B, #5BD79F);
     --tp-on-success: light-dark(#FFFFFF, #06201B);
     --tp-success-soft: light-dark(#DFF3E8, #123425);
     --tp-warning: light-dark(#84530A, #F4B740);
+    --tp-on-warning: light-dark(#FFFFFF, #06192B);
     --tp-warning-soft: light-dark(#FDF0D5, #38300F);
     --tp-danger: light-dark(#B42318, #FF8F80);
     --tp-danger-soft: light-dark(#FBE4E1, #3C1D1B);
@@ -51,7 +52,7 @@
     --tp-info-soft: light-dark(#DDEEF8, #12303F);
 
     /* Focus */
-    --tp-focus: light-dark(#2457D6, #8CB4FF);
+    --tp-focus: light-dark(#5B2FC2, #C9A8FF);
     --tp-focus-width: 2px;
     --tp-focus-offset: 2px;
 
@@ -59,11 +60,11 @@
     --tp-hover: light-dark(
         color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised)),
         color-mix(in srgb, var(--tp-primary) 10%, var(--tp-surface-raised)));
-    --tp-scrim: light-dark(#0B111799, #000000B8);
+    --tp-scrim: light-dark(#08141E99, #000000B8);
     --tp-disabled-text: color-mix(in srgb, var(--tp-text) 45%, var(--tp-surface-raised));
-    --tp-shadow-1: 0 1px 2px light-dark(#14212A14, #00000066), 0 2px 8px light-dark(#14212A0F, #00000000);
-    --tp-shadow-overlay: 0 12px 32px light-dark(#14212A2E, #000000A6);
-    --tp-shadow-color: light-dark(#14212A26, #000000A6);
+    --tp-shadow-1: 0 1px 2px light-dark(#10202E14, #00000066), 0 2px 8px light-dark(#10202E0F, #00000000);
+    --tp-shadow-overlay: 0 12px 32px light-dark(#10202E2E, #000000A6);
+    --tp-shadow-color: light-dark(#10202E26, #000000A6);
 
     /* Timeline bands */
     --tp-timeline-band: light-dark(
@@ -110,12 +111,12 @@
     --tp-item-navy-chip: light-dark(color-mix(in srgb, var(--tp-item-navy) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-navy) 22%, var(--tp-surface-raised)));
 
     /* Image overlays (photo hero): fixed, not theme-aware */
-    --tp-hero-bg: #0A1017;
-    --tp-hero-scrim-strong: #06101AE0;
-    --tp-hero-scrim-mid: #06101AB8;
-    --tp-hero-scrim-soft: #06101A59;
-    --tp-hero-scrim-mobile-strong: #06101AD1;
-    --tp-hero-scrim-mobile-soft: #06101AB3;
+    --tp-hero-bg: #08141E;
+    --tp-hero-scrim-strong: #08141EE0;
+    --tp-hero-scrim-mid: #08141EB8;
+    --tp-hero-scrim-soft: #08141E59;
+    --tp-hero-scrim-mobile-strong: #08141ED1;
+    --tp-hero-scrim-mobile-soft: #08141EB3;
     --tp-on-image: #FFFFFF;
     --tp-on-image-muted: #FFFFFFE0;
     --tp-on-image-border: #FFFFFF99;
@@ -195,30 +196,32 @@
 
 /* RGB companions: Bootstrap composes rgba(var(--bs-*-rgb), a). Must equal the hex roles above. */
 [data-bs-theme="light"] {
-    --tp-primary-rgb: 14, 110, 128;
-    --tp-primary-hover-rgb: 10, 87, 102;
-    --tp-link-rgb: 11, 92, 108;
-    --tp-secondary-rgb: 70, 81, 196;
+    --tp-primary-rgb: 11, 92, 173;
+    --tp-primary-hover-rgb: 8, 74, 140;
+    --tp-link-rgb: 10, 79, 150;
+    --tp-secondary-rgb: 23, 114, 108;
     --tp-success-rgb: 27, 122, 75;
-    --tp-accent-rgb: 242, 169, 0;
+    --tp-warning-rgb: 132, 83, 10;
+    --tp-accent-rgb: 228, 87, 46;
     --tp-danger-rgb: 180, 35, 24;
     --tp-info-rgb: 29, 106, 154;
-    --tp-text-rgb: 20, 33, 42;
-    --tp-page-rgb: 245, 248, 249;
+    --tp-text-rgb: 16, 32, 46;
+    --tp-page-rgb: 248, 246, 241;
     --tp-map-tile-filter: none;
 }
 
 [data-bs-theme="dark"] {
-    --tp-primary-rgb: 63, 207, 174;
-    --tp-primary-hover-rgb: 108, 224, 197;
-    --tp-link-rgb: 108, 224, 197;
-    --tp-secondary-rgb: 160, 168, 255;
+    --tp-primary-rgb: 106, 176, 255;
+    --tp-primary-hover-rgb: 148, 200, 255;
+    --tp-link-rgb: 148, 200, 255;
+    --tp-secondary-rgb: 92, 209, 199;
     --tp-success-rgb: 91, 215, 159;
-    --tp-accent-rgb: 244, 183, 64;
+    --tp-warning-rgb: 244, 183, 64;
+    --tp-accent-rgb: 255, 138, 102;
     --tp-danger-rgb: 255, 143, 128;
     --tp-info-rgb: 124, 200, 242;
-    --tp-text-rgb: 233, 241, 243;
-    --tp-page-rgb: 11, 17, 23;
+    --tp-text-rgb: 234, 241, 248;
+    --tp-page-rgb: 11, 21, 32;
     --tp-map-tile-filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
 }
 

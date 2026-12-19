@@ -8,11 +8,12 @@ namespace TripPlanner.Web.Tests.Brand;
 public class BrandingRefreshContractTests : BunitContext
 {
     [Fact]
-    public void BrandMark_RendersWireFrameGlobe_NotLegacyStar()
+    public void BrandMark_RendersRouteAndPin_NotLegacyStarOrGlobe()
     {
         var cut = Render<BrandMark>();
 
-        Assert.Contains("brand-globe", cut.Markup);
+        Assert.Contains("brand-route", cut.Markup);
+        Assert.DoesNotContain("brand-globe", cut.Markup);
         Assert.Contains("Trip Planner", cut.Markup);
         Assert.DoesNotContain("✦", cut.Markup);
     }

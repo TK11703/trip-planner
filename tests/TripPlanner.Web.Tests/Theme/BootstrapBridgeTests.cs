@@ -19,6 +19,8 @@ public class BootstrapBridgeTests
     [InlineData("--bs-primary-rgb", "--tp-primary-rgb")]
     [InlineData("--bs-success", "--tp-success")]
     [InlineData("--bs-danger", "--tp-danger")]
+    [InlineData("--bs-warning", "--tp-warning")]
+    [InlineData("--bs-warning-rgb", "--tp-warning-rgb")]
     [InlineData("--bs-info", "--tp-info")]
     [InlineData("--bs-primary-bg-subtle", "--tp-primary-soft")]
     [InlineData("--bs-success-bg-subtle", "--tp-success-soft")]
@@ -42,6 +44,13 @@ public class BootstrapBridgeTests
         Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b|rgba?\(", Bridge);
     }
 
+    [Fact]
+    public void HeroHeadings_UseTheOnImageColor_NotTheThemeTextColor()
+    {
+        // Bootstrap headings read --bs-heading-color (the theme text color), which is dark in Day and unreadable on the photo.
+        Assert.Matches(@"\.hero-welcome\s*\{[^}]*--bs-heading-color:\s*var\(--tp-on-image\)", Bridge);
+    }
+
     [Theory]
     [InlineData("light")]
     [InlineData("dark")]
@@ -59,6 +68,7 @@ public class BootstrapBridgeTests
             ["tp-link-rgb"] = Hex("tp-link"),
             ["tp-secondary-rgb"] = Hex("tp-secondary"),
             ["tp-success-rgb"] = Hex("tp-success"),
+            ["tp-warning-rgb"] = Hex("tp-warning"),
             ["tp-accent-rgb"] = Hex("tp-accent"),
             ["tp-danger-rgb"] = Hex("tp-danger"),
             ["tp-info-rgb"] = Hex("tp-info"),

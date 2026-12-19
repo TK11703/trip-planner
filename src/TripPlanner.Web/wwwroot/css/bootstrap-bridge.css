@@ -35,8 +35,8 @@
     --bs-primary-rgb: var(--tp-primary-rgb);
     --bs-success: var(--tp-success);
     --bs-success-rgb: var(--tp-success-rgb);
-    --bs-warning: var(--tp-accent);
-    --bs-warning-rgb: var(--tp-accent-rgb);
+    --bs-warning: var(--tp-warning);
+    --bs-warning-rgb: var(--tp-warning-rgb);
     --bs-danger: var(--tp-danger);
     --bs-danger-rgb: var(--tp-danger-rgb);
     --bs-info: var(--tp-info);
@@ -218,19 +218,19 @@
 }
 
 .btn-warning {
-    --bs-btn-color: var(--tp-on-accent);
-    --bs-btn-bg: var(--tp-accent);
-    --bs-btn-border-color: var(--tp-accent);
-    --bs-btn-hover-color: var(--tp-on-accent);
-    --bs-btn-hover-bg: color-mix(in srgb, var(--tp-accent) 85%, var(--tp-text));
-    --bs-btn-hover-border-color: color-mix(in srgb, var(--tp-accent) 85%, var(--tp-text));
-    --bs-btn-active-color: var(--tp-on-accent);
-    --bs-btn-active-bg: color-mix(in srgb, var(--tp-accent) 85%, var(--tp-text));
-    --bs-btn-active-border-color: color-mix(in srgb, var(--tp-accent) 85%, var(--tp-text));
-    --bs-btn-disabled-color: var(--tp-on-accent);
-    --bs-btn-disabled-bg: var(--tp-accent);
-    --bs-btn-disabled-border-color: var(--tp-accent);
-    --bs-btn-focus-shadow-rgb: var(--tp-accent-rgb);
+    --bs-btn-color: var(--tp-on-warning);
+    --bs-btn-bg: var(--tp-warning);
+    --bs-btn-border-color: var(--tp-warning);
+    --bs-btn-hover-color: var(--tp-on-warning);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--tp-warning) 85%, var(--tp-text));
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--tp-warning) 85%, var(--tp-text));
+    --bs-btn-active-color: var(--tp-on-warning);
+    --bs-btn-active-bg: color-mix(in srgb, var(--tp-warning) 85%, var(--tp-text));
+    --bs-btn-active-border-color: color-mix(in srgb, var(--tp-warning) 85%, var(--tp-text));
+    --bs-btn-disabled-color: var(--tp-on-warning);
+    --bs-btn-disabled-bg: var(--tp-warning);
+    --bs-btn-disabled-border-color: var(--tp-warning);
+    --bs-btn-focus-shadow-rgb: var(--tp-warning-rgb);
 }
 
 .btn-danger {
@@ -284,4 +284,9 @@
 
 .dropdown-menu {
     --bs-dropdown-border-radius: var(--tp-radius-md);
+}
+
+/* Headings on the photo hero must follow the on-image color, not the theme text color. */
+.hero-welcome {
+    --bs-heading-color: var(--tp-on-image);
 }

@@ -1,5 +1,7 @@
 # Contract: Color Palettes (Atlas Day / Atlas Night)
 
+> **Superseded by [`041-brand-identity-palette/contracts/color-palettes.md`](../../041-brand-identity-palette/contracts/color-palettes.md) (Coastline Day / Coastline Night).** Kept as the record of the original Atlas palette; tests and `tokens.css` follow the 041 contract.
+
 **Feature**: `035-design-tokens-theme-engine` | **Canonical source of truth for color decisions.** `src/TripPlanner.Web/wwwroot/css/tokens.css` MUST mirror this file; a test (T031/T032) fails when they disagree.
 
 Ratios are WCAG 2.2 relative-luminance contrast computed from the hex values below. Thresholds: 4.5:1 text, 3:1 non-text UI and focus. Re-tune by editing a value here and in `tokens.css`, then re-run the contrast test.
