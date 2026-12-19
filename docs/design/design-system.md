@@ -67,6 +67,14 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 - A bulk action appears only at two or more eligible items, opens a Neutral `ConfirmDialog` that lists each item and its destination, and runs one request at a time with a polite progress line. Failures stay on their cards with the reason, the result is a success notice plus a warning notice when any failed, and nothing is sent once the page is disposed.
 - Dates use `MMM d, yyyy, h:mm tt` followed by the short zone name.
 
+## Page actions and navigation
+
+- Page-level actions are labeled buttons, never a row of unlabeled icons. A page has one primary action (filled), at most one menu for creating things (`Add`), and a `More` menu for infrequent or destructive actions. Delete sits last in `More` after a divider and always opens the Danger `ConfirmDialog`. Role decides what renders: no control is shown that the server would refuse.
+- Menus use Bootstrap dropdowns with a visible text label and a caret, so they open and close by keyboard without custom script. Items that open the editor panel keep their `href` and `data-tp-edit`; `tripEditor.js` closes the owning dropdown because it stops the click before Bootstrap sees it.
+- Under 576px the action row wraps, controls share the width, and every control and menu item is at least 44px high.
+- A list that has two views of the same data (My trips, Shared with me) uses a two-link segmented switch in a labeled `nav` with `aria-current="page"` on the current link, the choice in the URL, and filters kept on switch. Do not add a separate page or navigation item for one of the views; keep the old address as a redirect.
+- The sidebar groups are named for the traveler's task: Plan, Review, Help, Account. A route family marks one item current for every address under it, including query-string variants.
+- Work that only needs one choice happens where it is shown: an unassigned item offers a leg selector and an `Assign` button in place, lists only the legs that can hold it, and names the reason and an `Add a leg` link when none can.
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).

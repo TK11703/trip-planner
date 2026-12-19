@@ -21,10 +21,13 @@
     .trip-leg-entry { padding-inline-start: calc(var(--trip-leg-icon-size) + .75rem); }
     .trip-leg-list a { min-height: 44px; }
     .trip-leg-mode ::deep svg { width: 1.25rem; height: 1.25rem; }
-    .trip-detail-tabs .nav-link { flex: 1; text-align: center; }
+    .trip-detail-tabs .nav-link { flex: 1; text-align: center; padding-inline: .5rem; }
 }
 .trip-header-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
-.trip-header-actions .btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.9375rem; height: 1.9375rem; }
-@media (max-width: 767.98px) {
-    .trip-header-actions .btn { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+.trip-header-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2.75rem; padding-inline: 1rem; }
+@media (max-width: 575.98px) {
+    .trip-header-actions { justify-content: stretch; }
+    .trip-header-actions > .btn, .trip-header-actions > .dropdown { flex: 1 1 auto; }
+    .trip-header-actions > .dropdown > .btn { width: 100%; }
+    .trip-header-actions .dropdown-item { min-height: 2.75rem; display: flex; align-items: center; }
 }

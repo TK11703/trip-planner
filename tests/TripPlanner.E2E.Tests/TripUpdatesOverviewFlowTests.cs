@@ -194,7 +194,7 @@ public sealed class TripUpdatesOverviewFlowTests
         await page.Keyboard.PressAsync("Tab");
         Assert.NotEqual("BODY", await page.EvaluateAsync<string>("() => document.activeElement?.tagName ?? 'BODY'"));
 
-        var details = page.GetByRole(AriaRole.Link, new() { Name = "Details" });
+        var details = page.GetByRole(AriaRole.Link, new() { Name = "Itinerary" });
         Assert.True(await details.IsVisibleAsync());
         await details.ClickAsync();
         await page.WaitForURLAsync(url => url.Contains("tab=details", StringComparison.OrdinalIgnoreCase));

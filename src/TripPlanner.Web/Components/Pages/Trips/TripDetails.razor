@@ -39,13 +39,26 @@ else
                     <div class="trip-header-actions entry-page-actions">
                         @if (CanEditContent)
                         {
-                            <a class="btn btn-sm btn-primary" aria-label="Edit trip" title="Edit trip" href="@EntryPageUrls.TripEdit(TripId, CurrentTripReturn)"><ActionIcon Name="edit" /></a>
+                            <a class="btn btn-primary" title="Edit this trip's name, dates, and details" href="@EntryPageUrls.TripEdit(TripId, CurrentTripReturn)"><ActionIcon Name="edit" CssClass="flex-shrink-0" />Edit trip</a>
+                            <div class="dropdown" data-testid="trip-add-menu">
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Add a leg or an item to this trip"><ActionIcon Name="add" CssClass="flex-shrink-0" />Add</button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new">Leg</a></li>
+                                    <li><a class="dropdown-item" href="@EntryPageUrls.ItemCreate(TripId, startLocal: _planningView == TripPlanningView.Timeline ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue) : null, returnUrl: CurrentTripReturn)" data-tp-edit="item:new" data-tp-start="@SlotStartText">Item</a></li>
+                                </ul>
+                            </div>
                         }
                         @if (_trip.IsOwner)
                         {
-                            <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Delete trip" title="Delete trip" @onclick="OpenDeleteModal"><ActionIcon Name="delete" /></button>
-                            <a class="btn btn-sm btn-outline-secondary" aria-label="Print trip" title="Print trip" href="@($"/trips/{TripId}/print")"><ActionIcon Name="print" /></a>
-                            <a class="btn btn-sm btn-outline-primary" aria-label="Share trip" title="Share trip" href="@EntryPageUrls.TripSharing(TripId, CurrentTripReturn)"><ActionIcon Name="share" /></a>
+                            <div class="dropdown" data-testid="trip-more-menu">
+                                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Share, print, or delete this trip">More</button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="@EntryPageUrls.TripSharing(TripId, CurrentTripReturn)">Share trip</a></li>
+                                    <li><a class="dropdown-item" href="@($"/trips/{TripId}/print")">Print trip</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><button type="button" class="dropdown-item text-danger" @onclick="OpenDeleteModal">Delete trip</button></li>
+                                </ul>
+                            </div>
                         }
                     </div>
                 </div>
@@ -55,7 +68,7 @@ else
 
     <nav class="nav nav-tabs trip-detail-tabs mb-4" aria-label="Trip sections">
         <a class="nav-link @(!_showDetails && !_showMap ? "active" : null)" aria-current="@(!_showDetails && !_showMap ? "page" : null)" href="@TripTabHref("overview")">Overview</a>
-        <a class="nav-link @(_showDetails ? "active" : null)" aria-current="@(_showDetails ? "page" : null)" href="@TripTabHref("details")">Details</a>
+        <a class="nav-link @(_showDetails ? "active" : null)" aria-current="@(_showDetails ? "page" : null)" href="@TripTabHref("details")">Itinerary</a>
         <a class="nav-link @(_showMap ? "active" : null)" aria-current="@(_showMap ? "page" : null)" href="@TripTabHref("map")">Map</a>
     </nav>
     @if (!_trip.IsOwner)
@@ -73,11 +86,21 @@ else
                 <div class="alert alert-warning d-flex align-items-start gap-3 mb-3" role="alert">
                     <ActionIcon Name="warning" CssClass="flex-shrink-0 fs-4" />
                     <div>
-                        <h2 class="alert-heading h5 mb-1">Immediate Action Needed!</h2>
-                        @(itinerary.UnassignedItems.Count == 1
-                            ? "1 item is not related to a trip leg."
-                            : $"{itinerary.UnassignedItems.Count} items are not related to a trip leg.")
-                        Select one below to assign it to a leg.
+                        <h2 class="alert-heading h5 mb-1">@(itinerary.UnassignedItems.Count == 1 ? "1 item needs a leg" : $"{itinerary.UnassignedItems.Count} items need a leg")</h2>
+                        <p class="mb-2">@(CanEditContent ? "Choose the leg each one belongs to." : "These items are not on a trip leg yet.")</p>
+                        <ul class="list-unstyled mb-0" data-testid="unassigned-list">
+                            @foreach (var unassigned in UnassignedItems(itinerary))
+                            {
+                                <li class="py-1" data-testid="unassigned-item">
+                                    <span class="fw-semibold">@unassigned.Title</span>
+                                    <span class="text-secondary small ms-1">@unassigned.StartLocal.ToString("MMM d, h:mm tt")</span>
+                                    @if (CanEditContent)
+                                    {
+                                        <div class="mt-1">@RenderAssignment(unassigned, "alert")</div>
+                                    }
+                                </li>
+                            }
+                        </ul>
                     </div>
                 </div>
             }
@@ -91,11 +114,6 @@ else
                         </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
-                        @if (CanEditContent && itinerary.HasContent)
-                        {
-                            <a id="tp-table-add-leg" class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add leg</a>
-                            <a id="tp-table-add-item" class="btn btn-sm btn-outline-primary" aria-label="Add item" title="Add a new itinerary item" href="@EntryPageUrls.ItemCreate(TripId, startLocal: _planningView == TripPlanningView.Timeline ? (_timeline?.CurrentDate ?? InitialDate)?.ToDateTime(TimeOnly.MinValue) : null, returnUrl: CurrentTripReturn)" data-tp-edit="item:new" data-tp-start="@SlotStartText"><ActionIcon Name="add" CssClass="me-1 align-text-bottom" />Add item</a>
-                        }
                         @if (_planningView == TripPlanningView.Timeline)
                         {
                             var navDates = _timeline?.TripDates ?? (IReadOnlyList<DateOnly>)Array.Empty<DateOnly>();
@@ -159,7 +177,7 @@ else
                     }
                     else
                     {
-                        <TripItineraryTable Model="@itinerary" TripId="@TripId" ReturnUrl="@CurrentTripReturn" CanEdit="@CanEditContent" GroupByLeg="true" />
+                        <TripItineraryTable Model="@itinerary" TripId="@TripId" ReturnUrl="@CurrentTripReturn" CanEdit="@CanEditContent" GroupByLeg="true" UnassignedActions="@(row => RenderAssignment(row.TrackedItemId, "table"))" />
                     }
                 </div>
             </div>
@@ -175,15 +193,15 @@ else
                 <section class="card trip-legs-card" aria-labelledby="trip-legs-heading">
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <h2 id="trip-legs-heading" class="h6 mb-0">Travel Legs</h2>
-                        @if (CanEditContent)
-                        {
-                            <a class="btn btn-sm btn-outline-primary" aria-label="Add leg" title="Add a new travel leg" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
-                        }
                     </div>
                     <div class="card-body">
                     @if (itinerary.Legs.Count == 0)
                     {
-                        <p class="text-secondary mb-0">No trip legs yet. Add a leg to start building your itinerary.</p>
+                        <p class="text-secondary @(CanEditContent ? "mb-2" : "mb-0")">No trip legs yet. Add a leg to start building your itinerary.</p>
+                        @if (CanEditContent)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" href="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)" data-tp-edit="leg:new"><ActionIcon Name="add" CssClass="me-1" />Add leg</a>
+                        }
                     }
                     else
                     {
@@ -409,6 +427,61 @@ else
             await _timeline.RefreshAsync();
         }
         StateHasChanged();
+    }
+
+    private readonly Dictionary<Guid, string> _assignErrors = [];
+    private Guid? _assigningId;
+
+    private IEnumerable<TrackedItemDto> UnassignedItems(ItineraryTableModel itinerary)
+    {
+        var byId = _trip!.TrackedItems.ToDictionary(item => item.TrackedItemId);
+        return itinerary.UnassignedItems
+            .Select(row => byId.GetValueOrDefault(row.TrackedItemId))
+            .OfType<TrackedItemDto>();
+    }
+
+    private RenderFragment RenderAssignment(Guid trackedItemId, string idSuffix)
+        => _trip?.TrackedItems.FirstOrDefault(item => item.TrackedItemId == trackedItemId) is { } item
+            ? RenderAssignment(item, idSuffix)
+            : __builder => { };
+
+    private RenderFragment RenderAssignment(TrackedItemDto item, string idSuffix) => __builder =>
+    {
+        <UnassignedItemAssign Item="item" Legs="_trip!.Legs" IdSuffix="@idSuffix"
+                              AddLegHref="@EntryPageUrls.LegCreate(TripId, CurrentTripReturn)"
+                              Busy="@(_assigningId is not null)"
+                              Error="@(_assignErrors.GetValueOrDefault(item.TrackedItemId))"
+                              OnAssign="AssignItemAsync" />
+    };
+
+    private async Task AssignItemAsync((TrackedItemDto Item, TripLegDto Leg) selection)
+    {
+        if (_assigningId is not null) return;
+        var (item, leg) = selection;
+        _assigningId = item.TrackedItemId;
+        _assignErrors.Remove(item.TrackedItemId);
+        var assigned = false;
+        await CallApiAsync(
+            async () =>
+            {
+                await TripApi.UpdateItemAsync(TripId, item.TrackedItemId, TrackedItemUpdateMapper.ToUpdateRequest(item, leg.TripLegId));
+                assigned = true;
+            },
+            message => _assignErrors[item.TrackedItemId] = string.IsNullOrWhiteSpace(message)
+                ? "We couldn't assign this item. Please try again."
+                : message);
+        try
+        {
+            if (assigned)
+            {
+                await ReloadAsync();
+                Feedback.Show(FeedbackKind.Success, $"Item assigned to {leg.Title}");
+            }
+        }
+        finally
+        {
+            _assigningId = null;
+        }
     }
 
     private void OpenDeleteModal()

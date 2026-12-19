@@ -7,9 +7,9 @@ public sealed class EntryPageUrlsSharedTests
     [Fact]
     public void SharedListBuildsCanonicalBoundedPageUrls()
     {
-        Assert.Equal("/shared", EntryPageUrls.SharedList());
-        Assert.Equal("/shared?page=2&pageSize=24", EntryPageUrls.SharedList(2, 24));
-        Assert.Equal("/shared?page=100000&pageSize=100", EntryPageUrls.SharedList(int.MaxValue, 500));
+        Assert.Equal("/trips?scope=shared", EntryPageUrls.SharedList());
+        Assert.Equal("/trips?page=2&pageSize=24&scope=shared", EntryPageUrls.SharedList(2, 24));
+        Assert.Equal("/trips?page=100000&pageSize=100&scope=shared", EntryPageUrls.SharedList(int.MaxValue, 500));
     }
 
     [Theory]

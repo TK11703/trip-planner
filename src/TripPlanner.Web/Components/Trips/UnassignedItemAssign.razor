@@ -1,0 +1,57 @@
+@using TripPlanner.Contracts.Trips
+@using TripPlanner.Web.Features.EntryPages
+@using TripPlanner.Web.Features.Trips
+
+@if (_eligible.Count == 0)
+{
+    <span class="small text-secondary" data-testid="unassigned-no-leg">No leg covers this date.</span>
+    <a class="small ms-1" href="@AddLegHref" data-tp-edit="leg:new">Add a leg</a>
+}
+else
+{
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <label class="visually-hidden" for="@SelectId">Leg for @Item.Title</label>
+        <select id="@SelectId" class="form-select form-select-sm w-auto mw-100" data-testid="unassigned-leg-select" disabled="@Busy" @onchange="OnChosen">
+            <option value="" selected="@(_chosen is null)">Choose a leg</option>
+            @foreach (var leg in _eligible)
+            {
+                <option value="@leg.TripLegId" selected="@(_chosen == leg.TripLegId)">@leg.Title</option>
+            }
+        </select>
+        <button type="button" class="btn btn-sm btn-primary" data-testid="unassigned-assign" disabled="@(_chosen is null || Busy)" aria-label="Assign @Item.Title to the chosen leg" @onclick="AssignAsync">@(Busy ? "Assigning..." : "Assign")</button>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(Error))
+{
+    <div class="alert alert-danger py-1 px-2 small mt-1 mb-0" role="alert" data-testid="unassigned-error">@Error</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public TrackedItemDto Item { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<TripLegDto> Legs { get; set; } = default!;
+    [Parameter, EditorRequired] public string IdSuffix { get; set; } = string.Empty;
+    [Parameter] public string? AddLegHref { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<(TrackedItemDto Item, TripLegDto Leg)> OnAssign { get; set; }
+
+    private IReadOnlyList<TripLegDto> _eligible = Array.Empty<TripLegDto>();
+    private Guid? _chosen;
+
+    private string SelectId => $"assign-leg-{IdSuffix}-{Item.TrackedItemId}";
+
+    protected override void OnParametersSet()
+    {
+        _eligible = TrackedItemUpdateMapper.EligibleLegs(Item, Legs);
+        if (_chosen is { } id && _eligible.All(leg => leg.TripLegId != id)) _chosen = null;
+    }
+
+    private void OnChosen(ChangeEventArgs args)
+        => _chosen = Guid.TryParse(args.Value?.ToString(), out var id) ? id : null;
+
+    private Task AssignAsync()
+    {
+        var leg = _eligible.FirstOrDefault(candidate => candidate.TripLegId == _chosen);
+        return leg is null ? Task.CompletedTask : OnAssign.InvokeAsync((Item, leg));
+    }
+}
