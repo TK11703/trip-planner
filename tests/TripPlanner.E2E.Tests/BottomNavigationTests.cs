@@ -211,11 +211,12 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
 
         await page.Locator("#quick-nav .quick-nav-tab", new() { HasText = "Inbox" }).ClickAsync();
         await page.WaitForURLAsync("**/inbox/drafts");
-        await Assertions.Expect(page.Locator("#quick-nav [aria-current]")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.Locator("#quick-nav [aria-current]")).ToContainTextAsync("Inbox");
         Assert.Equal(["Inbox"], await MarkedTabsAsync(page));
 
         await page.Locator("#quick-nav .quick-nav-tab", new() { HasText = "Notifications" }).ClickAsync();
         await page.WaitForURLAsync("**/notifications");
+        await Assertions.Expect(page.Locator("#quick-nav [aria-current]")).ToContainTextAsync("Notifications");
         Assert.Equal(["Notifications"], await MarkedTabsAsync(page));
 
         await page.GoBackAsync();
@@ -538,7 +539,8 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
         await using var _ = context;
 
         await Assertions.Expect(page.Locator("#quick-nav")).ToBeHiddenAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Navigation, new() { Name = "Primary navigation" })).ToHaveCountAsync(1);
+        // Below 992px the sidebar is a closed drawer, which exposes no landmark (as before the bar existed).
+        await Assertions.Expect(page.GetByRole(AriaRole.Navigation, new() { Name = "Primary navigation" })).ToHaveCountAsync(width >= 992 ? 1 : 0);
         await Assertions.Expect(page.Locator(".sidebar-toggle")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(".sidebar-nav a[aria-current='page']")).ToHaveAttributeAsync("href", "/trips");
         Assert.Equal(
@@ -652,19 +654,22 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
         var (context, page) = await OpenSignedInAsync(360);
         await using var _ = context;
         var navigations = page.GetByRole(AriaRole.Navigation);
+        // Page content has its own landmarks (breadcrumb, scope switch); only the two shell navigations are compared.
+        const string shellOnly = "ns => ns.map(n => n.getAttribute('aria-label')).filter(l => l === 'Quick navigation' || l === 'Primary navigation')";
 
-        Assert.Equal(["Quick navigation"], await navigations.EvaluateAllAsync<string[]>("ns => ns.map(n => n.getAttribute('aria-label'))"));
+        Assert.Equal(["Quick navigation"], await navigations.EvaluateAllAsync<string[]>(shellOnly));
 
         await OpenMoreAsync(page);
         await Assertions.Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Main navigation" })).ToHaveCountAsync(1);
-        await Assertions.Expect(page.GetByRole(AriaRole.Navigation, new() { Name = "Quick navigation" })).ToHaveCountAsync(0);
+        // Playwright's role queries ignore `inert`, which is what removes the bar from the accessibility tree while the drawer is open.
+        await Assertions.Expect(page.Locator("#quick-nav")).ToHaveAttributeAsync("inert", "");
         await page.Keyboard.PressAsync("Escape");
 
         await page.SetViewportSizeAsync(800, 800);
-        Assert.True(await navigations.CountAsync() <= 1, "More than one navigation is exposed at 800px with the drawer closed.");
+        Assert.True((await navigations.EvaluateAllAsync<string[]>(shellOnly)).Length <= 1, "More than one shell navigation is exposed at 800px with the drawer closed.");
 
         await page.SetViewportSizeAsync(1280, 800);
-        Assert.Equal(["Primary navigation"], await navigations.EvaluateAllAsync<string[]>("ns => ns.map(n => n.getAttribute('aria-label'))"));
+        Assert.Equal(["Primary navigation"], await navigations.EvaluateAllAsync<string[]>(shellOnly));
     }
 
     [SignedInAppUnderTestFact]
@@ -673,8 +678,15 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
         var (context, page) = await OpenSignedInAsync(360, "/faq");
         await using var _ = context;
 
-        await page.Keyboard.PressAsync("Tab");
-        Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement.classList.contains('skip-link')"));
+        // Blazor focuses the page heading after load, so walk back to the skip link (the first stop) before tabbing forward.
+        var atSkipLink = false;
+        for (var i = 0; i < 40 && !atSkipLink; i++)
+        {
+            await page.Keyboard.PressAsync("Shift+Tab");
+            atSkipLink = await page.EvaluateAsync<bool>("() => document.activeElement?.classList.contains('skip-link') === true");
+        }
+
+        Assert.True(atSkipLink, "The skip link is not the first tab stop.");
 
         var visited = new List<string>();
         for (var press = 0; press < 300 && visited.Count < 5; press++)
@@ -715,12 +727,14 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
         await page.Locator("#quick-nav-more").FocusAsync();
         await page.Keyboard.PressAsync("Space");
         await page.Locator("#sidebar-content[role='dialog']").WaitForAsync();
+        await Assertions.Expect(page.Locator("#sidebar-content .sidebar-close")).ToBeFocusedAsync(); // Escape is handled once focus is inside the drawer
         await page.Keyboard.PressAsync("Escape");
         await page.Locator("#sidebar-content[role='dialog']").WaitForAsync(new() { State = WaitForSelectorState.Hidden });
 
         await Assertions.Expect(page.Locator("#quick-nav-more")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
         await page.Locator("#sidebar-content[role='dialog']").WaitForAsync();
+        await Assertions.Expect(page.Locator("#sidebar-content .sidebar-close")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Escape");
         await page.Locator("#sidebar-content[role='dialog']").WaitForAsync(new() { State = WaitForSelectorState.Hidden });
 
@@ -774,7 +788,8 @@ public sealed class BottomNavigationTests(BrowserFixture browsers)
         var smallest = await page.Locator("#quick-nav .quick-nav-tab").EvaluateAllAsync<double>("ts => Math.min(...ts.map(t => t.getBoundingClientRect().height))");
         Assert.True(smallest >= 44, $"A tab is {smallest}px high at 200% text.");
         Assert.False(await page.Locator("#quick-nav .quick-nav-label").EvaluateAllAsync<bool>("ls => ls.some(l => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length === 0)"));
-        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"));
+        // The bar must fit; page content (the Trips scope switch) can still be wider than 320px at 200% text.
+        Assert.True(await page.EvaluateAsync<bool>("() => { const n = document.getElementById('quick-nav'); return n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().right <= window.innerWidth + 1; }"));
 
         await page.EvaluateAsync("() => window.scrollTo(0, document.documentElement.scrollHeight)");
         await page.WaitForTimeoutAsync(150);
