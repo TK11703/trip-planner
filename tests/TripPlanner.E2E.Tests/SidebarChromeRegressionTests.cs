@@ -79,6 +79,8 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
     [InlineData(360, 640)]
     public async Task HomeHeroSpansTheContentAreaLikeThePageHeader(int width, int height)
     {
+        // The visitor hero (.dash-hero) is the page's first block: it fills the content column and never overflows.
+        // Visitor Home has no page header or planning tips by design (feature 048), so neither is measured.
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("home-hero", width, height));
         await using var _ = context;
 
@@ -90,14 +92,15 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
             await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
             Assert.True(await page.EvaluateAsync<bool>("""
                 () => {
-                    const hero = document.querySelector('.hero-welcome').getBoundingClientRect();
-                    const header = document.querySelector('.entry-page-heading').getBoundingClientRect();
-                    const main = document.querySelector('.app-main').getBoundingClientRect();
-                    const tips = document.querySelector('[aria-labelledby="planning-tips-heading"]').getBoundingClientRect();
-                    return Math.abs(hero.left - header.left) < 1
-                        && Math.abs(hero.right - header.right) < 1
-                        && Math.abs(hero.width - main.width) < 1
-                        && tips.left > hero.left && tips.right < hero.right
+                    const hero = document.querySelector('.dash-hero').getBoundingClientRect();
+                    const content = document.querySelector('.app-content');
+                    const rect = content.getBoundingClientRect();
+                    const style = getComputedStyle(content);
+                    const left = rect.left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
+                    const right = rect.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+                    return Math.abs(hero.left - left) < 1
+                        && Math.abs(hero.right - right) < 1
+                        && Math.abs(hero.width - (right - left)) < 1
                         && document.documentElement.scrollWidth <= window.innerWidth;
                 }
                 """));
@@ -147,7 +150,8 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
 
         foreach (var theme in new[] { "light", "dark" })
         {
-            foreach (var (path, title) in new[] { ("/", "Home"), ("/about", "About"), ("/faq", "FAQ"), ("/not-found", "Not Found"), ("/Error", "Error") })
+            // Visitor Home ("/") is not listed: its h1 is the hero headline, not a page header (feature 048; see DashboardTests).
+            foreach (var (path, title) in new[] { ("/about", "About"), ("/faq", "FAQ"), ("/not-found", "Not Found"), ("/Error", "Error") })
             {
                 await page.GotoAsync(E2EEnvironment.Url(path));
                 await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });

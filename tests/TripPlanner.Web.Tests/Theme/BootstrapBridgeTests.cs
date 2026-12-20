@@ -45,10 +45,12 @@ public class BootstrapBridgeTests
     }
 
     [Fact]
-    public void HeroHeadings_UseTheOnImageColor_NotTheThemeTextColor()
+    public void HeroHeadings_UseTheThemeTextColor()
     {
-        // Bootstrap headings read --bs-heading-color (the theme text color), which is dark in Day and unreadable on the photo.
-        Assert.Matches(@"\.hero-welcome\s*\{[^}]*--bs-heading-color:\s*var\(--tp-on-image\)", Bridge);
+        // The photo hero is gone (048): no bridge rule recolors headings for it, and the visitor hero never uses the on-image tokens.
+        Assert.DoesNotContain(".hero-welcome", Bridge);
+        Assert.DoesNotContain("--tp-on-image", Bridge);
+        Assert.DoesNotContain("--tp-on-image", WebAssets.Css("dashboard.css"));
     }
 
     [Theory]

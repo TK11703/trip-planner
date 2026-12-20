@@ -1,0 +1,69 @@
+@if (RowCount == 0)
+{
+    @if (HasTrips)
+    {
+        <section class="dash-attention" data-rows="0" aria-labelledby="dash-attention-heading">
+            <h2 id="dash-attention-heading" class="dash-attention-title visually-hidden">Needs attention</h2>
+            <p class="dash-caughtup"><span aria-hidden="true"><ActionIcon Name="success" /></span> All caught up</p>
+        </section>
+    }
+}
+else
+{
+    <section class="dash-attention" data-rows="@RowCount" aria-labelledby="dash-attention-heading">
+        <h2 id="dash-attention-heading" class="dash-attention-title">Needs attention</h2>
+        @if (RowCount > 1)
+        {
+            <button type="button" class="dash-attention-toggle" aria-expanded="@(Expanded ? "true" : "false")" aria-controls="dash-attention-rows" @onclick="Toggle">
+                <span>@DraftsText · @ItemsText</span>
+                <span aria-hidden="true"><ActionIcon Name="@(Expanded ? "chevron-up" : "chevron-down")" /></span>
+            </button>
+        }
+        <ul id="dash-attention-rows" class="dash-attention-rows" hidden="@(RowCount > 1 && !Expanded)">
+            @if (Attention.DraftCount > 0)
+            {
+                <li>
+                    <a class="dash-attention-row" href="@DashboardFormatting.DraftsPath">
+                        <span class="dash-attention-icon" aria-hidden="true"><ActionIcon Name="draft" /></span>
+                        <span class="dash-attention-text">@DraftsText</span>
+                    </a>
+                </li>
+            }
+            @if (Attention.UnassignedItemCount > 0)
+            {
+                <li>
+                    <a class="dash-attention-row" href="@ItemsHref">
+                        <span class="dash-attention-icon" aria-hidden="true"><ActionIcon Name="leg" /></span>
+                        <span class="dash-attention-text">@ItemsText</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public DashboardAttention Attention { get; set; } = default!;
+
+    /// <summary>Whether the traveler has any trip at all; "All caught up" needs one.</summary>
+    [Parameter] public bool HasTrips { get; set; }
+
+    /// <summary>The state the toggle starts in (collapsed below 768px, expanded from there up). The traveler's own toggle wins after that.</summary>
+    [Parameter] public bool InitiallyExpanded { get; set; } = true;
+
+    private bool? _userExpanded;
+
+    private bool Expanded => _userExpanded ?? InitiallyExpanded;
+
+    private int RowCount => (Attention.DraftCount > 0 ? 1 : 0) + (Attention.UnassignedItemCount > 0 ? 1 : 0);
+
+    private string DraftsText => DashboardFormatting.DraftsText(Attention.DraftCount);
+
+    private string ItemsText => DashboardFormatting.ItemsText(Attention.UnassignedItemCount, Attention.UnassignedTripCount);
+
+    private string ItemsHref => Attention.FirstUnassignedTripId is { } id
+        ? DashboardFormatting.UnassignedItemsUrl(id)
+        : DashboardFormatting.AllTripsPath;
+
+    private void Toggle() => _userExpanded = !Expanded;
+}

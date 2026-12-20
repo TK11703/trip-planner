@@ -38,6 +38,8 @@ using TripPlanner.Api.Features.FavoriteDestinations;
 using TripPlanner.Api.Features.TripMaps;
 using TripPlanner.Database.TripUpdates;
 using TripPlanner.Api.Features.TripUpdates;
+using TripPlanner.Api.Features.Dashboard;
+using TripPlanner.Database.Dashboard;
 
 namespace TripPlanner.Api.Extensions;
 
@@ -75,6 +77,8 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IFavoriteDestinationRepository, FavoriteDestinationRepository>();
         builder.Services.AddScoped<IFavoriteDestinationImportRepository, FavoriteDestinationImportRepository>();
         builder.Services.AddScoped<ITimelineRepository, TimelineRepository>();
+        builder.Services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
+        builder.Services.AddScoped<IDashboardSummaryService, DashboardSummaryService>();
         builder.Services.AddScoped<ITripSharingRepository, TripSharingRepository>();
         builder.Services.AddScoped<ITripUpdateRepository, TripUpdateRepository>();
         builder.Services.AddScoped<TripUpdateService>();

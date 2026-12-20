@@ -1,0 +1,533 @@
+/* Home dashboard and visitor hero (feature 048). Every color, space, radius, shadow and duration comes from tokens.css.
+   Bottom space for the 047 bottom bar is inherited from .app-content; nothing here is fixed or sticky. */
+
+.dash {
+    --dash-now-min: calc(var(--tp-space-8) * 3);
+    --dash-strip-min: calc(var(--tp-target-min) + var(--tp-space-4));
+    --dash-trips-min: calc(var(--tp-space-8) * 3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-5);
+    min-inline-size: 0;
+}
+
+/* ===== Surfaces ===== */
+.dash-now,
+.dash-hero,
+.dash-attention,
+.dash-error {
+    background-color: var(--tp-surface-raised);
+    border: var(--tp-border-width) solid var(--tp-border);
+    border-radius: var(--tp-radius-lg);
+    box-shadow: var(--tp-shadow-1);
+    color: var(--tp-text);
+    min-inline-size: 0;
+    padding: var(--tp-space-4);
+}
+
+/* The contour: thin primary-tinted rings from the top corner, behind the content and decorative only. */
+.dash-now,
+.dash-hero {
+    background-image: repeating-radial-gradient(
+        circle at 100% 0,
+        transparent 0 var(--tp-space-4),
+        color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface-raised)) var(--tp-space-4) calc(var(--tp-space-4) + var(--tp-border-width)));
+}
+
+/* ===== Display type ===== */
+.dash-now-eyebrow,
+.dash-now-name,
+.dash-hero-title,
+.dash-attention-title,
+.dash-trips-title {
+    font-family: var(--tp-font-display);
+    font-weight: var(--tp-weight-semibold);
+    line-height: var(--tp-leading-tight);
+    margin: 0;
+}
+
+/* ===== Now card ===== */
+.dash-now {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-3);
+    min-block-size: var(--dash-now-min);
+}
+
+.dash-now-eyebrow {
+    color: var(--tp-muted);
+    font-size: var(--tp-text-lg);
+}
+
+.dash-now-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: var(--tp-text-2xl);
+}
+
+.dash-now-name a {
+    color: var(--tp-text);
+    text-decoration: none;
+}
+
+.dash-now-name a:hover {
+    color: var(--tp-link);
+    text-decoration: underline;
+}
+
+.dash-status {
+    font-size: var(--tp-text-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--tp-weight-semibold);
+    margin: 0;
+}
+
+/* The track is the 3:1 element; the marigold fill is decorative because the status text carries the information. */
+.dash-progress {
+    background: var(--tp-surface);
+    block-size: var(--tp-space-3);
+    border: var(--tp-border-width) solid var(--tp-border-strong);
+    border-radius: var(--tp-radius-pill);
+    overflow: hidden;
+}
+
+.dash-progress-fill {
+    background: var(--tp-accent);
+    block-size: 100%;
+    display: block;
+    inline-size: var(--dash-progress, 0%);
+}
+
+.dash-nextup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash-nextup-item {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--tp-space-3);
+}
+
+.dash-nextup-icon {
+    color: var(--tp-primary);
+    flex: 0 0 auto;
+    font-size: var(--tp-text-lg);
+    line-height: var(--tp-leading-tight);
+    padding-block-start: var(--tp-space-1);
+}
+
+.dash-nextup-body {
+    min-inline-size: 0;
+}
+
+.dash-nextup-title,
+.dash-nextup-meta,
+.dash-empty,
+.dash-empty-lead {
+    margin: 0;
+}
+
+.dash-nextup-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-weight: var(--tp-weight-medium);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.dash-nextup-meta {
+    color: var(--tp-muted);
+    font-size: var(--tp-text-sm);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.dash-nextup-type {
+    margin-inline-end: var(--tp-space-2);
+}
+
+.dash-empty,
+.dash-empty-lead {
+    color: var(--tp-muted);
+}
+
+.dash-now-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tp-space-2);
+    margin-block-start: auto;
+}
+
+/* ===== Targets ===== */
+.dash-attention-row,
+.dash-attention-toggle,
+.dash-now-actions .btn,
+.dash-retry,
+.dash-hero .btn,
+.dash-all-trips,
+.dash-plan {
+    min-block-size: var(--tp-target-min);
+    min-inline-size: var(--tp-target-min);
+}
+
+.dash-now-actions .btn,
+.dash-retry,
+.dash-hero .btn,
+.dash-plan {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+}
+
+/* ===== Needs attention ===== */
+.dash-attention {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-2);
+    min-block-size: var(--dash-strip-min);
+    padding: var(--tp-space-2) var(--tp-space-3);
+}
+
+.dash-attention-title {
+    font-size: var(--tp-text-lg);
+}
+
+.dash-attention-toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tp-radius-md);
+    color: var(--tp-text);
+    display: flex;
+    font: inherit;
+    gap: var(--tp-space-3);
+    inline-size: 100%;
+    justify-content: space-between;
+    padding: var(--tp-space-2) var(--tp-space-1);
+    text-align: start;
+}
+
+.dash-attention-toggle:hover {
+    background: var(--tp-hover);
+}
+
+.dash-attention-rows {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash-attention-rows[hidden] {
+    display: none;
+}
+
+.dash-attention-row {
+    align-items: center;
+    border-radius: var(--tp-radius-md);
+    color: var(--tp-link);
+    display: flex;
+    gap: var(--tp-space-3);
+    padding: var(--tp-space-2) var(--tp-space-1);
+    text-decoration: none;
+}
+
+.dash-attention-row:hover {
+    background: var(--tp-hover);
+    text-decoration: underline;
+}
+
+.dash-attention-icon {
+    color: var(--tp-primary);
+    flex: 0 0 auto;
+}
+
+.dash-attention-text {
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-caughtup {
+    align-items: center;
+    color: var(--tp-muted);
+    display: flex;
+    gap: var(--tp-space-2);
+    margin: 0;
+    min-block-size: var(--tp-target-min);
+}
+
+/* ===== Your trips ===== */
+.dash-trips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-3);
+    min-inline-size: 0;
+}
+
+.dash-trips-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tp-space-3);
+    justify-content: space-between;
+}
+
+.dash-trips-title {
+    font-size: var(--tp-text-xl);
+}
+
+.dash-all-trips {
+    align-items: center;
+    color: var(--tp-link);
+    display: inline-flex;
+    font-weight: var(--tp-weight-medium);
+}
+
+.dash-rail {
+    margin-inline: calc(-1 * var(--tp-space-2));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: var(--tp-space-2);
+    scroll-padding-inline: var(--tp-space-2);
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--tp-border-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.dash-rail-list {
+    display: flex;
+    gap: var(--tp-space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash-rail-item {
+    display: flex;
+    flex: 0 0 80%;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+}
+
+.dash-rail-item > * {
+    inline-size: 100%;
+}
+
+/* FR-018: a long trip name wraps to two lines in the rail; the Trips list keeps its single-line ellipsis. */
+.dash-rail-item .trip-card-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* At large text the cards get narrow; the badge row must shrink and wrap instead of pushing the page sideways. */
+.dash-rail-item .trip-card .card-body div {
+    min-inline-size: 0;
+}
+
+.dash-rail-item .trip-card .badge {
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+}
+
+/* The rail itself is a keyboard stop; its ring sits inside the box so overflow cannot clip it. */
+.dash-rail:focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: calc(-1 * var(--tp-focus-width));
+}
+
+@media (min-width: 768px) {
+    .dash-rail {
+        overflow: visible;
+        scroll-snap-type: none;
+    }
+
+    .dash-rail-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-rail-item {
+        flex: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .dash-rail-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* ===== Loading and failing ===== */
+.dash-skel {
+    background: var(--tp-surface);
+    border: var(--tp-border-width) solid var(--tp-border);
+    border-radius: var(--tp-radius-lg);
+}
+
+.dash-skel-now {
+    min-block-size: var(--dash-now-min);
+}
+
+.dash-skel-strip {
+    min-block-size: var(--dash-strip-min);
+}
+
+.dash-skel-trips {
+    min-block-size: var(--dash-trips-min);
+}
+
+.dash-skel-bar {
+    background: var(--tp-border);
+    border-radius: var(--tp-radius-md);
+    display: block;
+    margin: var(--tp-space-4);
+    min-block-size: var(--tp-space-4);
+    max-inline-size: 60%;
+}
+
+.dash-failed {
+    align-items: flex-start;
+}
+
+.dash-error {
+    align-items: flex-start;
+    background-color: var(--tp-danger-soft);
+    border-color: var(--tp-danger);
+    display: flex;
+    gap: var(--tp-space-3);
+    inline-size: 100%;
+}
+
+.dash-error-icon {
+    color: var(--tp-danger);
+    flex: 0 0 auto;
+    font-size: var(--tp-text-xl);
+    line-height: var(--tp-leading-tight);
+}
+
+.dash-error-text {
+    margin: 0;
+}
+
+/* ===== Visitor hero ===== */
+.dash-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-4);
+    /* A visitor page has no page-header band: below 992px the hero starts under the fixed hamburger, and it
+       keeps the value cards a card gap away. */
+    margin-block: calc(var(--app-header-height, 4rem) + var(--tp-space-4)) var(--tp-space-4);
+    padding: var(--tp-space-5);
+}
+
+@media (min-width: 992px) {
+    .dash-hero {
+        margin-block-start: var(--tp-space-5);
+    }
+}
+
+.dash-hero-title {
+    font-size: var(--tp-text-4xl);
+    max-inline-size: 22ch;
+}
+
+.dash-hero-lead {
+    color: var(--tp-muted);
+    font-size: var(--tp-text-lg);
+    margin: 0;
+    max-inline-size: 60ch;
+}
+
+.dash-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tp-space-3);
+}
+
+/* ===== Focus: every stop shows the 046 ring ===== */
+.dash-now-name a:focus-visible,
+.dash-attention-row:focus-visible,
+.dash-attention-toggle:focus-visible,
+.dash-all-trips:focus-visible,
+.dash-retry:focus-visible,
+.dash-rail-item a:focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: var(--tp-focus-offset);
+}
+
+/* ===== Conditions ===== */
+@media (forced-colors: active) {
+    .dash-now,
+    .dash-hero,
+    .dash-attention,
+    .dash-error,
+    .dash-skel {
+        border: 1px solid CanvasText;
+    }
+
+    .dash-now,
+    .dash-hero {
+        background-image: none;
+    }
+
+    .dash-progress {
+        border-color: CanvasText;
+    }
+
+    .dash-progress-fill {
+        background: Highlight;
+    }
+
+    .dash-now-name a,
+    .dash-attention-row,
+    .dash-all-trips {
+        color: LinkText;
+    }
+
+    .dash-now-name a:focus-visible,
+    .dash-attention-row:focus-visible,
+    .dash-attention-toggle:focus-visible,
+    .dash-all-trips:focus-visible,
+    .dash-retry:focus-visible,
+    .dash-rail:focus-visible,
+    .dash-rail-item a:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-rail {
+        scroll-behavior: auto;
+    }
+
+    .dash-attention-toggle,
+    .dash-attention-row,
+    .dash-now-name a {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dash-attention-toggle,
+    .dash-attention-row,
+    .dash-now-name a {
+        transition: background-color var(--tp-duration-fast) var(--tp-ease), color var(--tp-duration-fast) var(--tp-ease);
+    }
+}

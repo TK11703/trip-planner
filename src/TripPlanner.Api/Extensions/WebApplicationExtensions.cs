@@ -1,4 +1,5 @@
 using TripPlanner.Api.Features.Trips;
+using TripPlanner.Api.Features.Dashboard;
 using TripPlanner.Api.Features.TripItems;
 using TripPlanner.Api.Features.TripMaps;
 using TripPlanner.Api.Features.TripSharing;
@@ -45,6 +46,7 @@ public static partial class WebApplicationExtensions
         app.UseRateLimiter();
 
         app.MapTripEndpoints();
+        app.MapDashboardEndpoints();
         app.MapCurrencyConversionEndpoints();
         app.MapTripUpdateEndpoints();
         app.MapTripItemEndpoints();

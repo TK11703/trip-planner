@@ -1,0 +1,142 @@
+@inherits ApiComponentBase
+@implements IAsyncDisposable
+@inject IDashboardApiClient DashboardApi
+@inject IJSRuntime JS
+
+@if (_state == ViewState.Loading)
+{
+    <DashboardSkeleton />
+}
+else if (_state == ViewState.Failed)
+{
+    <DashboardError Retrying="_retrying" OnRetry="RetryAsync" />
+}
+else if (_summary is { } summary)
+{
+    <div class="dash dash-loaded">
+        @if (summary.NowTrip is { } now)
+        {
+            <NextTripCard Trip="now" />
+        }
+        else
+        {
+            <NowEmptyCard Kind="@(summary.TotalTripCount == 0 ? NowEmptyKind.NoTrips : NowEmptyKind.NoUpcoming)" />
+        }
+        <NeedsAttentionStrip Attention="summary.Attention" HasTrips="@(summary.TotalTripCount > 0)" InitiallyExpanded="_wide" />
+        @if (summary.OtherTrips.Count > 0)
+        {
+            <TripsRail Trips="summary.OtherTrips" />
+        }
+    </div>
+}
+
+@code {
+    private enum ViewState { Loading, Loaded, Failed }
+
+    private readonly CancellationTokenSource _cancellation = new();
+    private ViewState _state = ViewState.Loading;
+    private DashboardSummaryResponse? _summary;
+    private IJSObjectReference? _module;
+    private bool _retrying;
+    private bool _focusHeadingPending;
+    private bool _wide = true;
+    private bool _disposed;
+
+    // The page prerenders, so OnInitializedAsync would run twice and send two requests. OnAfterRender never runs
+    // during prerender: exactly one request, and the prerendered skeleton gives a stable first paint.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadAsync();
+            return;
+        }
+
+        if (_focusHeadingPending && !_disposed)
+        {
+            _focusHeadingPending = false;
+            await FocusHeadingAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        DashboardSummaryResponse? loaded = null;
+        var failed = false;
+        await CallApiAsync(
+            async () => loaded = await DashboardApi.GetSummaryAsync(null, _cancellation.Token),
+            _ => failed = true);
+        if (_disposed) return;
+
+        var wasRetry = _retrying;
+        _retrying = false;
+        if (loaded is not null)
+        {
+            await ProbeViewportAsync();
+            _summary = loaded;
+            _state = ViewState.Loaded;
+            _focusHeadingPending = wasRetry;
+        }
+        else if (failed)
+        {
+            _state = ViewState.Failed;
+        }
+        else if (IsReauthenticating)
+        {
+            // The browser is leaving for sign-in: keep a neutral placeholder rather than flashing an error.
+            _state = ViewState.Loading;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task RetryAsync()
+    {
+        if (_retrying) return;
+        _retrying = true;
+        StateHasChanged();
+        await LoadAsync();
+    }
+
+    private async Task ProbeViewportAsync()
+    {
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboard.js");
+            _wide = await _module.InvokeAsync<bool>("isWideViewport");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Without a probe the strip simply starts expanded, which shows everything.
+            _wide = true;
+        }
+    }
+
+    private async Task FocusHeadingAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("tripFocus.focusById", "dash-now-heading");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Focus is a nicety; losing it must not surface as an error.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        await _cancellation.CancelAsync();
+        _cancellation.Dispose();
+        if (_module is null) return;
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is already gone.
+        }
+    }
+}

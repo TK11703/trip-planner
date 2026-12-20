@@ -1,0 +1,17 @@
+<div class="dash dash-failed" data-testid="dash-error">
+    <div class="dash-error" role="alert">
+        <span class="dash-error-icon" aria-hidden="true"><ActionIcon Name="warning" /></span>
+        <p class="dash-error-text">We couldn't load your dashboard. Please try again.</p>
+    </div>
+    <button type="button" class="btn btn-primary dash-retry" disabled="@Retrying" @onclick="OnRetry">Retry</button>
+    @if (Retrying)
+    {
+        <p class="visually-hidden" role="status">Loading your dashboard</p>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Retrying { get; set; }
+
+    [Parameter] public EventCallback OnRetry { get; set; }
+}

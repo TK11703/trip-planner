@@ -6,8 +6,10 @@ using TripPlanner.Contracts.Timeline;
 using TripPlanner.Contracts.TripItems;
 using TripPlanner.Contracts.Trips;
 using TripPlanner.Web.Components.Pages;
+using TripPlanner.Web.Features.Dashboard;
 using TripPlanner.Web.Features.Trips;
 using TripPlanner.Web.Tests.Auth;
+using TripPlanner.Web.Tests.Infrastructure;
 using Xunit;
 using HomePage = TripPlanner.Web.Components.Pages.Home;
 
@@ -98,16 +100,19 @@ public class PublicPageTests : BunitContext
     public void AnonymousHome_RendersPublicContentWithoutCallingProtectedTrips()
     {
         var client = new ThrowingTripApiClient();
+        var dashboard = new ThrowingDashboardApiClient();
         this.AddAuthorization().SetNotAuthorized();
         Services.AddSingleton<ITripApiClient>(client);
+        Services.AddSingleton<IDashboardApiClient>(dashboard);
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<HomePage>());
 
-        Assert.Contains("Sign in to begin", cut.Markup);
+        Assert.Contains("Sign in", cut.Markup);
         Assert.DoesNotContain("Recent trips", cut.Markup);
         Assert.False(client.WasCalled);
-        Assert.Equal("Home", Assert.Single(cut.FindAll("h1")).TextContent);
-        Assert.NotNull(cut.Find(".hero-welcome h2"));
+        Assert.False(dashboard.WasCalled);
+        Assert.Equal("Plan your next great trip before you pack.", Assert.Single(cut.FindAll("h1")).TextContent);
+        Assert.NotNull(cut.Find(".dash-hero h1"));
         Assert.Empty(cut.FindAll("nav[aria-label='Breadcrumb']"));
     }
 
