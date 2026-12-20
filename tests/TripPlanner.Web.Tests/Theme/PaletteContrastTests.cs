@@ -3,7 +3,7 @@ using Xunit;
 namespace TripPlanner.Web.Tests.Theme;
 
 /// <summary>
-/// Enforces the pairs documented in specs/041-brand-identity-palette/contracts/color-palettes.md:
+/// Enforces the pairs documented in specs/046-trailhead-identity/contracts/color-palettes.md:
 /// 4.5:1 for text, 3:1 for non-text UI and focus, in both themes.
 /// </summary>
 public class PaletteContrastTests
@@ -23,9 +23,9 @@ public class PaletteContrastTests
         { "warning", "surface-raised", 4.5 }, { "warning", "warning-soft", 4.5 }, { "on-warning", "warning", 4.5 },
         { "danger", "surface-raised", 4.5 }, { "danger", "danger-soft", 4.5 }, { "on-danger", "danger", 4.5 },
         { "info", "surface-raised", 4.5 }, { "info", "info-soft", 4.5 },
-        { "border-strong", "surface-raised", 3.0 }, { "border-strong", "page", 3.0 },
+        { "border-strong", "surface-raised", 3.0 }, { "border-strong", "page", 3.0 }, { "border-strong", "surface", 3.0 },
         { "primary", "surface-raised", 3.0 }, { "primary", "page", 3.0 }, { "primary", "primary-soft", 3.0 },
-        { "focus", "page", 3.0 }, { "focus", "surface-raised", 3.0 }
+        { "focus", "page", 3.0 }, { "focus", "surface-raised", 3.0 }, { "focus", "surface", 3.0 }
     };
 
     private static string Pick((string Day, string Night) value, bool night) => night ? value.Night : value.Day;
@@ -42,7 +42,7 @@ public class PaletteContrastTests
             var ratio = Wcag.Ratio(fg, bg);
             Assert.True(
                 ratio >= minimum,
-                $"{(night ? "Coastline Night" : "Coastline Day")}: --tp-{foreground} {fg} on --tp-{background} {bg} is {ratio:0.00}:1, below {minimum}:1.");
+                $"{(night ? "Trailhead Night" : "Trailhead Day")}: --tp-{foreground} {fg} on --tp-{background} {bg} is {ratio:0.00}:1, below {minimum}:1.");
         }
     }
 

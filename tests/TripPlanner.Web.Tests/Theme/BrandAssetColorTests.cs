@@ -5,7 +5,7 @@ namespace TripPlanner.Web.Tests.Theme;
 
 /// <summary>
 /// Constitution Principle VI covers brand assets: inline SVG reads tokens, and the standalone favicon
-/// may carry hex only when every value equals a palette value from the 041 contract.
+/// may carry hex only when every value equals a palette value from the 046 contract.
 /// </summary>
 public class BrandAssetColorTests
 {
@@ -14,7 +14,7 @@ public class BrandAssetColorTests
     private static string BrandDir => Path.Combine(WebAssets.WebRoot, "wwwroot", "img", "brand");
 
     private static string ContractPath => Path.Combine(
-        WebAssets.RepoRoot, "specs", "041-brand-identity-palette", "contracts", "color-palettes.md");
+        WebAssets.RepoRoot, "specs", "046-trailhead-identity", "contracts", "color-palettes.md");
 
     private static HashSet<string> ContractColors() =>
         Hex.Matches(File.ReadAllText(ContractPath)).Select(m => m.Value.ToUpperInvariant()).ToHashSet();

@@ -90,6 +90,40 @@ internal static class Wcag
         return 0.2126 * Channel(0) + 0.7152 * Channel(1) + 0.0722 * Channel(2);
     }
 
+    /// <summary>Hue (0-360), saturation (0-1), and lightness (0-1) of a <c>#RRGGBB</c> value.</summary>
+    public static (double Hue, double Saturation, double Lightness) Hsl(string hex)
+    {
+        var h = hex.TrimStart('#');
+        double Channel(int i) => int.Parse(h.AsSpan(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
+
+        var (r, g, b) = (Channel(0), Channel(1), Channel(2));
+        var max = Math.Max(r, Math.Max(g, b));
+        var min = Math.Min(r, Math.Min(g, b));
+        var l = (max + min) / 2;
+        var d = max - min;
+        if (d == 0)
+        {
+            return (0, 0, l);
+        }
+
+        var s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        double hue;
+        if (max == r)
+        {
+            hue = (g - b) / d + (g < b ? 6 : 0);
+        }
+        else if (max == g)
+        {
+            hue = (b - r) / d + 2;
+        }
+        else
+        {
+            hue = (r - g) / d + 4;
+        }
+
+        return (hue * 60, s, l);
+    }
+
     public static double Ratio(string a, string b)
     {
         var x = Luminance(a);

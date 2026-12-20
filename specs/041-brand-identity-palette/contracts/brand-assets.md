@@ -1,5 +1,7 @@
 # Contract: Brand Assets and Icons
 
+> Sections 3 (Favicon) and 4 (Hero overlay tokens) are superseded by the [046 color contract](../../046-trailhead-identity/contracts/color-palettes.md) and [046 typography, shape, and assets contract](../../046-trailhead-identity/contracts/typography-shape-assets.md); the mark shape and icon set stay as built.
+
 **Feature**: `041-brand-identity-palette`
 
 ## 1. Asset inventory

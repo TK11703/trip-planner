@@ -83,11 +83,15 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/045-trip-page-navigation/plan.md
+at specs/046-trailhead-identity/plan.md
 The UI redesign is split into features 035-039 (tokens and theme engine, app shell,
-core components, trip surfaces, accessibility gates); each branch is stacked on the previous one.
-Follow-up design features 041-045 (identity and palette, feedback patterns, in-place editing,
-inbox review, trip page and navigation) each live on their own stacked branch.
+core components, trip surfaces, accessibility gates) and follow-up design features
+041-045 (identity and palette, feedback patterns, in-place editing, inbox review,
+trip page and navigation); those were built as stacked branches.
+From feature 046 on, branches are cut from main and merged to main on completion;
+they are not stacked. Feature 046 (Trailhead identity) supersedes the Coastline palette
+from 041; features 047-050 (bottom navigation, dashboard, table stacking, form
+disclosure) follow it, each from main.
 Currency feature 034 was rolled back. Its simplified scope is recorded in
 specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
 tasks, and contracts are superseded and must not be executed.

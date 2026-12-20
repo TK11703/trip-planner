@@ -9,25 +9,25 @@ public class BrandingPaletteCssTests
     private static readonly string ComponentsCss = WebAssets.Css("components.css");
 
     [Fact]
-    public void LightTheme_UsesCoastlinePalette()
+    public void LightTheme_UsesTrailheadPalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#0B5CAD", tokens["tp-primary"].Day);
-        Assert.Equal("#F8F6F1", tokens["tp-page"].Day);
-        Assert.Equal("#17726C", tokens["tp-secondary"].Day);
-        Assert.Equal("#E4572E", tokens["tp-accent"].Day);
-        Assert.Equal("#5B2FC2", tokens["tp-focus"].Day);
+        Assert.Equal("#1F6B4F", tokens["tp-primary"].Day);
+        Assert.Equal("#F6F2E8", tokens["tp-page"].Day);
+        Assert.Equal("#1F6F8B", tokens["tp-secondary"].Day);
+        Assert.Equal("#E3A21A", tokens["tp-accent"].Day);
+        Assert.Equal("#0B57D0", tokens["tp-focus"].Day);
     }
 
     [Fact]
-    public void DarkTheme_UsesCoastlinePalette()
+    public void DarkTheme_UsesTrailheadPalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#6AB0FF", tokens["tp-primary"].Night);
-        Assert.Equal("#0B1520", tokens["tp-page"].Night);
-        Assert.Equal("#5CD1C7", tokens["tp-secondary"].Night);
-        Assert.Equal("#FF8A66", tokens["tp-accent"].Night);
-        Assert.Equal("#C9A8FF", tokens["tp-focus"].Night);
+        Assert.Equal("#6CCB9C", tokens["tp-primary"].Night);
+        Assert.Equal("#0F1A15", tokens["tp-page"].Night);
+        Assert.Equal("#7CC4DC", tokens["tp-secondary"].Night);
+        Assert.Equal("#F2B544", tokens["tp-accent"].Night);
+        Assert.Equal("#8AB4FF", tokens["tp-focus"].Night);
     }
 
     [Fact]
@@ -42,6 +42,20 @@ public class BrandingPaletteCssTests
         Assert.DoesNotContain("#3FCFAE", all, StringComparison.OrdinalIgnoreCase); // Atlas Night mint
         Assert.DoesNotContain("#4651C4", all, StringComparison.OrdinalIgnoreCase); // Atlas Day indigo
         Assert.DoesNotContain("#A0A8FF", all, StringComparison.OrdinalIgnoreCase); // Atlas Night indigo
+        foreach (var coastline in new[]
+        {
+            "#0B5CAD", "#084A8C", "#0A4F96", "#6AB0FF", "#94C8FF", "#DDEAF8", "#14304F", // primary family
+            "#E4572E", "#FF8A66", "#A3361A", // coral accent
+            "#F8F6F1", "#EFEBE3", "#0B1520", "#0F1C2A", "#152638", "#1C3148", // surfaces
+            "#10202E", "#EAF1F8", // text
+            "#17726C", "#5CD1C7", // sea-green secondary
+            "#5B2FC2", "#C9A8FF", // violet focus
+            "#08141E", // navy scrim and ink
+        })
+        {
+            Assert.DoesNotContain(coastline, all, StringComparison.OrdinalIgnoreCase);
+        }
+
         Assert.DoesNotContain("explorer-compass", all);
         Assert.DoesNotContain("hero-adventure", all);
     }
@@ -95,13 +109,5 @@ public class BrandingPaletteCssTests
         Assert.Contains("color-scheme: light dark;", tokens);
         Assert.Matches(@"\[data-theme-mode=""light""\]\s*\{\s*color-scheme: light;", tokens);
         Assert.Matches(@"\[data-theme-mode=""dark""\]\s*\{\s*color-scheme: dark;", tokens);
-    }
-
-    [Fact]
-    public void FontStack_IsSystemUi_WithNoWebFontDownload()
-    {
-        Assert.Matches(@"--tp-font-sans:\s*system-ui", WebAssets.TokensCss);
-        Assert.DoesNotContain("@font-face", AppCss + WebAssets.TokensCss + WebAssets.Css("base.css"));
-        Assert.DoesNotContain("fonts.googleapis", AppCss + WebAssets.TokensCss);
     }
 }

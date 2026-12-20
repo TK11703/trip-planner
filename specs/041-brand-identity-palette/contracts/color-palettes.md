@@ -1,5 +1,7 @@
 # Contract: Color Palettes (Coastline Day / Coastline Night)
 
+> **Superseded by [`046-trailhead-identity/contracts/color-palettes.md`](../../046-trailhead-identity/contracts/color-palettes.md) (Trailhead Day / Trailhead Night).** Kept as the Coastline record; tests and `tokens.css` follow the 046 contract.
+
 **Feature**: `041-brand-identity-palette` | **Canonical source of truth for color decisions.** It supersedes `specs/035-design-tokens-theme-engine/contracts/color-palettes.md` (Atlas Day / Atlas Night). `src/TripPlanner.Web/wwwroot/css/tokens.css` MUST mirror this file; `PaletteDocumentSyncTests` and `PaletteContrastTests` fail when they disagree.
 
 Ratios are WCAG 2.2 relative-luminance contrast computed from the hex values below. Thresholds: 4.5:1 text, 3:1 non-text UI and focus. Re-tune by editing a value here and in `tokens.css`, then re-run the Theme tests. The reviewed comparison against the other options is in `docs/design/palette-options.md` (Option C).

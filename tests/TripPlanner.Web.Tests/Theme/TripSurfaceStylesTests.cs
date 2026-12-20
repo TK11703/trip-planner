@@ -50,7 +50,7 @@ public class TripSurfaceStylesTests
     public void MapTileFilter_IsDefinedPerResolvedTheme_AndAppliedOnlyToTheTilePane()
     {
         var tokens = WebAssets.TokensCss;
-        Assert.Matches(@"\[data-bs-theme=""light""\]\s*\{[^}]*--tp-map-tile-filter:\s*none;", tokens);
+        Assert.Matches(@"\[data-bs-theme=""light""\]\s*\{[^}]*--tp-map-tile-filter:\s*sepia\(\.15\) saturate\(\.9\);", tokens);
         Assert.Matches(@"\[data-bs-theme=""dark""\]\s*\{[^}]*--tp-map-tile-filter:\s*invert\(1\)", tokens);
 
         var filters = Regex.Matches(SurfacesCss, @"(?<selector>[^{}]+)\{[^}]*\bfilter:");

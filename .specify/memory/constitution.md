@@ -1,15 +1,16 @@
 <!--
 Sync Impact Report
-Version change: 1.1.0 -> 1.2.0
-Modified principles: VI (brand image assets are covered by the token rule), IX (Coastline
-identity replaces the teal brand; no emoji as UI icons)
-Added sections: Principle X (Task Flow and Feedback)
+Version change: 1.2.0 -> 1.3.0
+Modified principles: IX (Trailhead identity replaces Coastline; Bricolage Grotesque and
+Atkinson Hyperlegible replace the system-UI font stack)
+Added sections: none
 Removed sections: none
 Templates requiring updates: none; plan-template Constitution Check is derived from this
 file, so UI features MUST evaluate Principles VI-X.
-Follow-up TODOs: specs 041-045 implement and verify these changes. Spec 041 moves the
-canonical palette contract to specs/041-brand-identity-palette/contracts/color-palettes.md.
+Follow-up TODOs: none. The canonical palette contract is now
+specs/046-trailhead-identity/contracts/color-palettes.md.
 
+Previous: 1.1.0 -> 1.2.0 added Principle X, Coastline identity, no emoji as UI icons (specs 041-045).
 Previous: 1.0.0 -> 1.1.0 added Principles VI-IX and Design System Constraints (specs 035-039).
 -->
 
@@ -89,10 +90,12 @@ logic.
 ### IX. Visual Language
 
 The interface is calm, border-first, and content-forward: one subtle elevation
-level, a three-step radius scale, a 4/8-point spacing scale, and the system-UI font
-stack with tabular numerals for dates, times, and money. The Trip Planner identity
-is Coastline: a sea-blue brand on warm sand neutrals (Day) and deep navy (Night),
-with a coral accent that is decorative only and never signals state. Icons come from
+level, a three-step radius scale, a 4/8-point spacing scale, and self-hosted type:
+Bricolage Grotesque for display headings and Atkinson Hyperlegible for text, both
+with a system-font fallback, and tabular numerals for dates, times, and money. The
+Trip Planner identity is Trailhead: a pine-green brand with a lake-blue support
+color on warm stone neutrals (Day) and deep forest (Night), with a marigold accent
+that is decorative only and never signals state. Icons come from
 the application icon set; emoji MUST NOT be used as interface icons. Both themes MUST
 reach visual parity: no component may exist only in one theme. Printed output stays
 light and ink-friendly regardless of mode.
@@ -120,8 +123,9 @@ support the trip planning domain without introducing unused infrastructure.
 The design system lives in the Web project only. Palettes are documented in the
 active feature's `contracts/color-palettes.md` and mirrored by `tokens.css`; the
 two MUST agree. New UI dependencies (fonts, icon sets, CSS frameworks) require an
-explicit plan justification; test-only accessibility tooling is allowed when it is
-recorded in the plan.
+explicit plan justification (the Trailhead fonts are justified in
+`specs/046-trailhead-identity/research.md`, D1-D9); test-only accessibility tooling
+is allowed when it is recorded in the plan.
 
 ## Development Workflow
 
@@ -137,4 +141,4 @@ affected templates or guidance. Versioning follows semantic versioning: MAJOR fo
 incompatible principle changes, MINOR for new or expanded principles, and PATCH
 for clarifications.
 
-**Version**: 1.2.0 | **Ratified**: 2026-06-30 | **Last Amended**: 2026-12-18
+**Version**: 1.3.0 | **Ratified**: 2026-06-30 | **Last Amended**: 2026-12-19

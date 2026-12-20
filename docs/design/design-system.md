@@ -1,6 +1,6 @@
 # Design system
 
-How the Trip Planner UI is themed and how the rules are enforced. The palette values live in one place: [`specs/041-brand-identity-palette/contracts/color-palettes.md`](../../specs/041-brand-identity-palette/contracts/color-palettes.md) (it supersedes the 035 Atlas contract). The token contract is [`design-tokens.md`](../../specs/035-design-tokens-theme-engine/contracts/design-tokens.md) in the 035 folder; brand assets and icons are in [`brand-assets.md`](../../specs/041-brand-identity-palette/contracts/brand-assets.md).
+How the Trip Planner UI is themed and how the rules are enforced. The identity is Trailhead. The palette values live in one place: [`specs/046-trailhead-identity/contracts/color-palettes.md`](../../specs/046-trailhead-identity/contracts/color-palettes.md) (it supersedes the 041 Coastline and 035 Atlas contracts). Fonts, shape, the map filter, and asset edits are in [`typography-shape-assets.md`](../../specs/046-trailhead-identity/contracts/typography-shape-assets.md), which also supersedes the 035 font and radius rows. The token contract is [`design-tokens.md`](../../specs/035-design-tokens-theme-engine/contracts/design-tokens.md) in the 035 folder; brand assets and icons are in [`brand-assets.md`](../../specs/041-brand-identity-palette/contracts/brand-assets.md) (the favicon and hero overlay sections are superseded by the 046 contracts).
 
 ## Tokens
 
@@ -8,16 +8,24 @@ How the Trip Planner UI is themed and how the rules are enforced. The palette va
 
 - Roles: `--tp-page`, `--tp-surface*`, `--tp-text`, `--tp-muted`, `--tp-border*`, `--tp-primary*`, `--tp-secondary*`, `--tp-accent*`, and the semantic `--tp-success|warning|danger|info` with `-soft` and `on-*` companions.
 - Item colors: `--tp-item-<name>` and the tinted `--tp-item-<name>-chip` for the 16 colors.
-- Scales: `--tp-radius-sm|md|lg|pill`, `--tp-space-1..8`, `--tp-shadow-1`, `--tp-shadow-overlay`, `--tp-duration-*`, `--tp-target-min`, `--tp-z-*`, `--tp-text-*`, `--tp-weight-*`.
+- Scales: `--tp-radius-sm|md|lg|pill`, `--tp-space-1..8`, `--tp-shadow-1`, `--tp-shadow-overlay`, `--tp-duration-*`, `--tp-target-min`, `--tp-z-*`, `--tp-text-*`, `--tp-weight-*`, `--tp-font-system|sans|display|mono`.
 - `--tp-*-rgb` companions under `[data-bs-theme]` must equal the hex roles; a test enforces it.
 
 ## Palettes and modes
 
-Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (Day) or deep navy (Night), a sea-green secondary, and a coral accent. The saved mode is `light`, `dark`, or `system`:
+Two palettes, Trailhead Day and Trailhead Night: a pine-green brand with a lake-blue secondary on warm stone (Day) or deep forest (Night), and a marigold accent. The focus ring is blue, so the chrome contains no pink or purple (item swatches are user data colors and are exempt; `PaletteHueTests` enforces it). The saved mode is `light`, `dark`, or `system`:
 
 - `data-theme-mode` on `<html>` holds the chosen mode and sets `color-scheme`; `data-bs-theme` holds the resolved mode for Bootstrap.
 - The `tp-theme` cookie stores the choice on the device. Signed-in users choose System, Light or Dark under Profile Settings > Personalization > Appearance; the choice saves to the account immediately (`PUT /api/theme-preference`) and a layout-level `ThemeSync` carries it to every device. System is the default, and visitors follow their device.
 - `wwwroot/js/themeMode.js` applies the theme, follows the device in `system` mode, and syncs open tabs.
+
+## Typography
+
+- Display headings (`h1`-`h3`, `.h1`-`.h3`, `.tp-display`, `.display-*`) use Bricolage Grotesque (`--tp-font-display`). Everything else, including `h4`-`h6`, controls, tables, and navigation, uses Atkinson Hyperlegible (`--tp-font-sans`). Both stacks end in the system stack (`--tp-font-system`), so the page works without the font files. Tabular numerals stay on `.tp-num` and table cells.
+- Atkinson is shipped at 400 and 700 only: a request for 500 renders regular and 600 renders bold. Headings keep Bootstrap's weight; do not add a weight override.
+- Files live in `wwwroot/fonts` (latin and latin-ext, `woff2`), are served from the app's own origin, and use `font-display: swap`. The OFL 1.1 licenses and `ATTRIBUTION.md` with source, size, and SHA-256 sit beside them. Budgets: the preloaded file at most 80 KB, all fonts at most 250 KB.
+- Only the display file is preloaded, in `App.razor`, with a literal `href` equal to the URL the stylesheet requests. Do not use `@Assets[...]` for it; a different URL makes the browser download the file twice.
+- To add a face: put the file and its license in `wwwroot/fonts`, add an `ATTRIBUTION.md` row and a `@font-face` rule in `base.css` (`font-display: swap`, a `../fonts/` URL), and keep the system stack as the fallback. `TypographyAssetTests` checks the structure.
 
 ## Stylesheet order
 
@@ -37,8 +45,9 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 - Interactive targets are at least 44px for primary touch controls and 24px otherwise.
 - Motion uses `--tp-duration-*` and only inside `prefers-reduced-motion: no-preference`.
 - Legacy aliases (`--tp-brand*`, `--tp-error`, `--tp-selected`, `--tp-secondary-strong`, `--tp-supporting`, `--tp-sky`) are removed and must not return.
-- The coral accent (`--tp-accent`) is decorative only: route lines, the logo, illustration. It never signals state, and accent text uses `--tp-accent-text`. Bootstrap's warning maps to `--tp-warning`, not the accent.
-- Success text and icons sit on raised or success-soft backgrounds; Day success on the sunken surface is 4.49:1.
+- The marigold accent (`--tp-accent`) is decorative only: route lines, the logo, illustration. It never signals state, and accent text uses `--tp-accent-text`. Bootstrap's warning maps to `--tp-warning`, not the accent.
+- The focus ring is blue (`--tp-focus`), 2px with a 2px offset, measured at 3:1 or better on the page, raised, and sunken surfaces in both themes.
+- Success text and icons sit on raised or success-soft backgrounds; Day success on the sunken surface is 4.29:1. Success is close to the pine-green primary in hue, so it always carries an icon and text.
 - Icons come from `ActionIcon`; emoji are never interface icons (`NoEmojiInUiTests`).
 - Brand assets follow the token rule: the sidebar mark is inline SVG using `currentColor` and tokens; the standalone favicon may carry hex only when each value equals a palette value (`BrandAssetColorTests`).
 
@@ -78,7 +87,7 @@ Two palettes, Coastline Day and Coastline Night: a sea-blue brand on warm sand (
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).
-2. Update `color-palettes.md` with the new hex and contrast ratio.
+2. Update the 046 `color-palettes.md` with the new hex and contrast ratio.
 3. Run `dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"`. The contrast, document-sync, and bridge tests name any pair that now fails.
 
 ## Verification
@@ -89,7 +98,7 @@ Static checks (also run on every pull request by `.github/workflows/ui-quality.y
 dotnet test tests/TripPlanner.Web.Tests --filter "FullyQualifiedName~Theme"
 ```
 
-These cover raw colors, contrast, palette document sync, the Bootstrap bridge, `!important`, retired aliases, and the radius and shadow scales.
+These cover raw colors, contrast, palette document sync, the pink and purple hue band (`PaletteHueTests`), the font files, `@font-face` rules, and preload (`TypographyAssetTests`), the Bootstrap bridge, `!important`, retired aliases, and the radius and shadow scales.
 
 Browser checks (axe scans in both themes at 1280px and 360px, reduced motion, forced colors, 320px reflow, target size, keyboard navigation toggle):
 

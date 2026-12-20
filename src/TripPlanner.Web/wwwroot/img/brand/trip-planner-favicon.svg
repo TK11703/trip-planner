@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
   <title id="title">Trip Planner</title>
-  <desc id="desc">A map pin with a dotted route to a destination stop, on a blue disc.</desc>
+  <desc id="desc">A map pin with a dotted route to a destination stop, on a green disc.</desc>
   <style>
-    .disc { fill: #0B5CAD; }
+    .disc { fill: #1F6B4F; }
     .line { stroke: #FFFFFF; }
-    .stop { fill: #E4572E; stroke: #FFFFFF; }
+    .stop { fill: #E3A21A; stroke: #FFFFFF; }
     @media (prefers-color-scheme: dark) {
-      .disc { fill: #6AB0FF; }
-      .line { stroke: #06192B; }
-      .stop { fill: #FF8A66; stroke: #06192B; }
+      .disc { fill: #6CCB9C; }
+      .line { stroke: #08231A; }
+      .stop { fill: #F2B544; stroke: #08231A; }
     }
   </style>
   <circle class="disc" cx="32" cy="32" r="32"/>

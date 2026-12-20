@@ -1,7 +1,8 @@
 /*
  * Trip Planner design tokens. The ONLY stylesheet that may contain raw color literals.
- * Palettes (Coastline Day / Coastline Night) are documented in
- * specs/041-brand-identity-palette/contracts/color-palettes.md and must match this file.
+ * Palettes (Trailhead Day / Trailhead Night) are documented in
+ * specs/046-trailhead-identity/contracts/color-palettes.md and must match this file.
+ * Typography, shape, and assets are in specs/046-trailhead-identity/contracts/typography-shape-assets.md.
  * Every color role is light-dark(<day>, <night>); color-scheme is driven by data-theme-mode on <html>.
  */
 
@@ -9,34 +10,34 @@
     color-scheme: light dark;
 
     /* Surfaces */
-    --tp-page: light-dark(#F8F6F1, #0B1520);
-    --tp-surface: light-dark(#EFEBE3, #0F1C2A);
-    --tp-surface-raised: light-dark(#FFFFFF, #152638);
-    --tp-surface-overlay: light-dark(#FFFFFF, #1C3148);
+    --tp-page: light-dark(#F6F2E8, #0F1A15);
+    --tp-surface: light-dark(#ECE6D6, #142019);
+    --tp-surface-raised: light-dark(#FFFFFF, #17241D);
+    --tp-surface-overlay: light-dark(#FFFFFF, #1E2E25);
 
     /* Text */
-    --tp-text: light-dark(#10202E, #EAF1F8);
-    --tp-muted: light-dark(#46586A, #A8B9CB);
-    --tp-subtle: light-dark(#566878, #8FA6BD);
+    --tp-text: light-dark(#1B2A22, #EAF0E6);
+    --tp-muted: light-dark(#4A5A4F, #A5B7AA);
+    --tp-subtle: light-dark(#5A6A5F, #8DA396);
 
     /* Borders */
-    --tp-border: light-dark(#DCD6C9, #26394F);
-    --tp-border-strong: light-dark(#77808A, #6A829B);
+    --tp-border: light-dark(#DDD6C4, #2A3B31);
+    --tp-border-strong: light-dark(#7A8274, #5F7567);
 
-    /* Primary (sea blue brand) */
-    --tp-primary: light-dark(#0B5CAD, #6AB0FF);
-    --tp-primary-hover: light-dark(#084A8C, #94C8FF);
-    --tp-primary-soft: light-dark(#DDEAF8, #14304F);
-    --tp-on-primary: light-dark(#FFFFFF, #06192B);
-    --tp-link: light-dark(#0A4F96, #94C8FF);
+    /* Primary (pine green brand) */
+    --tp-primary: light-dark(#1F6B4F, #6CCB9C);
+    --tp-primary-hover: light-dark(#165240, #9BE0BD);
+    --tp-primary-soft: light-dark(#DCEBE1, #17372A);
+    --tp-on-primary: light-dark(#FFFFFF, #08231A);
+    --tp-link: light-dark(#1A5A42, #8EDDB6);
 
-    /* Secondary (sea green), accent (coral: decorative only, never state) */
-    --tp-secondary: light-dark(#17726C, #5CD1C7);
-    --tp-secondary-soft: light-dark(#DDF0EE, #12363A);
-    --tp-on-secondary: light-dark(#FFFFFF, #06192B);
-    --tp-accent: light-dark(#E4572E, #FF8A66);
-    --tp-on-accent: light-dark(#08141E, #06192B);
-    --tp-accent-text: light-dark(#A3361A, #FF8A66);
+    /* Secondary (lake blue), accent (marigold: decorative only, never state) */
+    --tp-secondary: light-dark(#1F6F8B, #7CC4DC);
+    --tp-secondary-soft: light-dark(#DDEBF1, #16323E);
+    --tp-on-secondary: light-dark(#FFFFFF, #08231A);
+    --tp-accent: light-dark(#E3A21A, #F2B544);
+    --tp-on-accent: light-dark(#1B2A22, #08231A);
+    --tp-accent-text: light-dark(#8A5A00, #F2B544);
 
     /* Status */
     --tp-success: light-dark(#1B7A4B, #5BD79F);
@@ -52,7 +53,7 @@
     --tp-info-soft: light-dark(#DDEEF8, #12303F);
 
     /* Focus */
-    --tp-focus: light-dark(#5B2FC2, #C9A8FF);
+    --tp-focus: light-dark(#0B57D0, #8AB4FF);
     --tp-focus-width: 2px;
     --tp-focus-offset: 2px;
 
@@ -60,11 +61,11 @@
     --tp-hover: light-dark(
         color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised)),
         color-mix(in srgb, var(--tp-primary) 10%, var(--tp-surface-raised)));
-    --tp-scrim: light-dark(#08141E99, #000000B8);
+    --tp-scrim: light-dark(#0F1A1599, #000000B8);
     --tp-disabled-text: color-mix(in srgb, var(--tp-text) 45%, var(--tp-surface-raised));
-    --tp-shadow-1: 0 1px 2px light-dark(#10202E14, #00000066), 0 2px 8px light-dark(#10202E0F, #00000000);
-    --tp-shadow-overlay: 0 12px 32px light-dark(#10202E2E, #000000A6);
-    --tp-shadow-color: light-dark(#10202E26, #000000A6);
+    --tp-shadow-1: 0 1px 2px light-dark(#1B2A2214, #00000066), 0 2px 8px light-dark(#1B2A220F, #00000000);
+    --tp-shadow-overlay: 0 12px 32px light-dark(#1B2A222E, #000000A6);
+    --tp-shadow-color: light-dark(#1B2A2226, #000000A6);
 
     /* Timeline bands */
     --tp-timeline-band: light-dark(
@@ -111,12 +112,12 @@
     --tp-item-navy-chip: light-dark(color-mix(in srgb, var(--tp-item-navy) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-navy) 22%, var(--tp-surface-raised)));
 
     /* Image overlays (photo hero): fixed, not theme-aware */
-    --tp-hero-bg: #08141E;
-    --tp-hero-scrim-strong: #08141EE0;
-    --tp-hero-scrim-mid: #08141EB8;
-    --tp-hero-scrim-soft: #08141E59;
-    --tp-hero-scrim-mobile-strong: #08141ED1;
-    --tp-hero-scrim-mobile-soft: #08141EB3;
+    --tp-hero-bg: #0B1812;
+    --tp-hero-scrim-strong: #0B1812E0;
+    --tp-hero-scrim-mid: #0B1812B8;
+    --tp-hero-scrim-soft: #0B181259;
+    --tp-hero-scrim-mobile-strong: #0B1812D1;
+    --tp-hero-scrim-mobile-soft: #0B1812B3;
     --tp-on-image: #FFFFFF;
     --tp-on-image-muted: #FFFFFFE0;
     --tp-on-image-border: #FFFFFF99;
@@ -141,7 +142,9 @@
     --tp-nav-active-edge: var(--tp-primary);
 
     /* Typography */
-    --tp-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --tp-font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --tp-font-sans: "Atkinson Hyperlegible", var(--tp-font-system);
+    --tp-font-display: "Bricolage Grotesque", var(--tp-font-system);
     --tp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --tp-text-xs: .75rem;
     --tp-text-sm: .875rem;
@@ -170,8 +173,8 @@
 
     /* Shape */
     --tp-radius-sm: .375rem;
-    --tp-radius-md: .625rem;
-    --tp-radius-lg: 1rem;
+    --tp-radius-md: .5rem;
+    --tp-radius-lg: .75rem;
     --tp-radius-pill: 999px;
     --tp-border-width: 1px;
 
@@ -197,32 +200,32 @@
 
 /* RGB companions: Bootstrap composes rgba(var(--bs-*-rgb), a). Must equal the hex roles above. */
 [data-bs-theme="light"] {
-    --tp-primary-rgb: 11, 92, 173;
-    --tp-primary-hover-rgb: 8, 74, 140;
-    --tp-link-rgb: 10, 79, 150;
-    --tp-secondary-rgb: 23, 114, 108;
+    --tp-primary-rgb: 31, 107, 79;
+    --tp-primary-hover-rgb: 22, 82, 64;
+    --tp-link-rgb: 26, 90, 66;
+    --tp-secondary-rgb: 31, 111, 139;
     --tp-success-rgb: 27, 122, 75;
     --tp-warning-rgb: 132, 83, 10;
-    --tp-accent-rgb: 228, 87, 46;
+    --tp-accent-rgb: 227, 162, 26;
     --tp-danger-rgb: 180, 35, 24;
     --tp-info-rgb: 29, 106, 154;
-    --tp-text-rgb: 16, 32, 46;
-    --tp-page-rgb: 248, 246, 241;
-    --tp-map-tile-filter: none;
+    --tp-text-rgb: 27, 42, 34;
+    --tp-page-rgb: 246, 242, 232;
+    --tp-map-tile-filter: sepia(.15) saturate(.9);
 }
 
 [data-bs-theme="dark"] {
-    --tp-primary-rgb: 106, 176, 255;
-    --tp-primary-hover-rgb: 148, 200, 255;
-    --tp-link-rgb: 148, 200, 255;
-    --tp-secondary-rgb: 92, 209, 199;
+    --tp-primary-rgb: 108, 203, 156;
+    --tp-primary-hover-rgb: 155, 224, 189;
+    --tp-link-rgb: 142, 221, 182;
+    --tp-secondary-rgb: 124, 196, 220;
     --tp-success-rgb: 91, 215, 159;
     --tp-warning-rgb: 244, 183, 64;
-    --tp-accent-rgb: 255, 138, 102;
+    --tp-accent-rgb: 242, 181, 68;
     --tp-danger-rgb: 255, 143, 128;
     --tp-info-rgb: 124, 200, 242;
-    --tp-text-rgb: 234, 241, 248;
-    --tp-page-rgb: 11, 21, 32;
+    --tp-text-rgb: 234, 240, 230;
+    --tp-page-rgb: 15, 26, 21;
     --tp-map-tile-filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
 }
 

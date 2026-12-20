@@ -1,6 +1,6 @@
 # Palette options
 
-Proposal for review. Option C was selected on 2026-12-18 and is specified in [specs/041-brand-identity-palette](../../specs/041-brand-identity-palette/spec.md) as Coastline; the shipped tokens are still the Atlas Teal values in [tokens.css](../../src/TripPlanner.Web/wwwroot/css/tokens.css) until that feature is implemented.
+Trailhead (feature 046) is the selected and shipped palette; its values are in [specs/046-trailhead-identity](../../specs/046-trailhead-identity/contracts/color-palettes.md) and summarized in the Trailhead section below. Options A to C are kept as the review history: Option C was selected on 2026-12-18 and shipped as Coastline in feature 041, then superseded by Trailhead.
 
 Each option defines the same roles in a Day (light) and Night (dark) theme, so any of them can replace the values in the token file without changing component CSS. Contrast ratios are WCAG 2.2 relative-luminance ratios computed from the hex values. Targets: 4.5:1 for text, 3:1 for UI boundaries and focus.
 
@@ -12,6 +12,7 @@ Each option defines the same roles in a Day (light) and Night (dark) theme, so a
 | A. Atlas Refined | Teal (kept) | Warm paper / green charcoal | Amber | Calm, familiar | Low |
 | B. Midnight & Brass | Ink indigo | Cool lavender-gray / indigo black | Brass | Boarding pass, premium | High |
 | C. Ocean & Coral | Sea blue | Warm sand / navy | Coral | Friendly, approachable | Medium-high |
+| Trailhead (046, shipped) | Pine green, lake-blue secondary | Warm stone / deep forest | Marigold (decorative) | Outdoorsy, grounded | Medium (supersedes C) |
 
 | Preview | Day | Night |
 |---|---|---|
@@ -157,7 +158,7 @@ Deep ink-blue brand with a brass accent, in the spirit of a boarding pass. Most 
 | On accent | ![#0B0E1A][sw-0B0E1A] | `#0B0E1A` | 10.32:1 pass | On-accent on accent | 4.5 |
 | Accent (text) | ![#F0B429][sw-F0B429] | `#F0B429` | 9.09:1 pass | Accent text on raised | 4.5 |
 
-## Option C: Ocean & Coral (selected, specified as Coastline)
+## Option C: Ocean & Coral (superseded: shipped as Coastline in 041, replaced by Trailhead in 046)
 
 Clear sea-blue brand on warm sand neutrals with a coral accent. Familiar and approachable.
 
@@ -203,6 +204,21 @@ Clear sea-blue brand on warm sand neutrals with a coral accent. Familiar and app
 | On accent | ![#06192B][sw-06192B] | `#06192B` | 7.68:1 pass | On-accent on accent | 4.5 |
 | Accent (text) | ![#FF8A66][sw-FF8A66] | `#FF8A66` | 6.65:1 pass | Accent text on raised | 4.5 |
 
+## Trailhead (selected, shipped in 046)
+
+Pine-green brand with a lake-blue secondary on warm stone (Day) and deep forest (Night). Marigold is decorative only: route lines, the logo, illustration. The focus ring is blue so the chrome has no pink or purple. The canonical values and the full contrast evidence are in the [046 color contract](../../specs/046-trailhead-identity/contracts/color-palettes.md); typography, shape, and assets are in the [046 typography contract](../../specs/046-trailhead-identity/contracts/typography-shape-assets.md).
+
+| Role | Day | Night |
+|---|---|---|
+| Page / sunken / raised | `#F6F2E8` / `#ECE6D6` / `#FFFFFF` | `#0F1A15` / `#142019` / `#17241D` |
+| Text / muted | `#1B2A22` / `#4A5A4F` | `#EAF0E6` / `#A5B7AA` |
+| Border strong | `#7A8274` | `#5F7567` |
+| Primary (pine green) / on primary | `#1F6B4F` / `#FFFFFF` | `#6CCB9C` / `#08231A` |
+| Primary soft / link | `#DCEBE1` / `#1A5A42` | `#17372A` / `#8EDDB6` |
+| Secondary (lake blue) | `#1F6F8B` | `#7CC4DC` |
+| Accent (marigold) / accent text | `#E3A21A` / `#8A5A00` | `#F2B544` / `#F2B544` |
+| Focus ring | `#0B57D0` | `#8AB4FF` |
+
 ## Status colors (shared by every option)
 
 Success, warning, danger and info keep their current values so existing meaning does not change. I re-measured them on each option's raised surface: the lowest ratio is 5.34:1 in Day and 6.95:1 in Night.
@@ -223,7 +239,7 @@ Success, warning, danger and info keep their current values so existing meaning 
 
 ## To choose
 
-The choice is made (Option C). The exact hex values and measured ratios are in the 041 palette contract, which is the canonical source.
+The choice is made: Trailhead (046). The exact hex values and measured ratios are in the 046 palette contract, which is the canonical source; the 041 contract keeps the Coastline record.
 
 [mock-Current-day]: data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczNDAnIGhlaWdodD0nMTcwJyB2aWV3Qm94PScwIDAgMzQwIDE3MCcgZm9udC1mYW1pbHk9J3N5c3RlbS11aSxTZWdvZSBVSSxzYW5zLXNlcmlmJz4NCjxyZWN0IHdpZHRoPSczNDAnIGhlaWdodD0nMTcwJyByeD0nMTAnIGZpbGw9JyNGNUY4RjknLz4NCjxyZWN0IHg9JzAnIHk9JzAnIHdpZHRoPSc3MCcgaGVpZ2h0PScxNzAnIHJ4PScxMCcgZmlsbD0nI0VCRjBGMicvPg0KPHJlY3QgeD0nMTInIHk9JzIyJyB3aWR0aD0nNDYnIGhlaWdodD0nMjInIHJ4PSc2JyBmaWxsPScjRERGMEY0Jy8+DQo8dGV4dCB4PScyMCcgeT0nMzcnIGZvbnQtc2l6ZT0nMTEnIGZvbnQtd2VpZ2h0PSc2MDAnIGZpbGw9JyMwQjVDNkMnPlRyaXBzPC90ZXh0Pg0KPHJlY3QgeD0nMTInIHk9JzU2JyB3aWR0aD0nNDAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyM0NzVBNjYnIG9wYWNpdHk9Jy40NScvPg0KPHJlY3QgeD0nMTInIHk9JzcyJyB3aWR0aD0nMzQnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyM0NzVBNjYnIG9wYWNpdHk9Jy40NScvPg0KPHJlY3QgeD0nODQnIHk9JzE0JyB3aWR0aD0nMjQ0JyBoZWlnaHQ9JzE0Micgcng9JzEwJyBmaWxsPScjRkZGRkZGJyBzdHJva2U9JyM3MTg2OEYnIHN0cm9rZS13aWR0aD0nMS41Jy8+DQo8dGV4dCB4PScxMDAnIHk9JzQwJyBmb250LXNpemU9JzE1JyBmb250LXdlaWdodD0nNzAwJyBmaWxsPScjMTQyMTJBJz5MaXNib24gYW5kIFBvcnRvPC90ZXh0Pg0KPHRleHQgeD0nMTAwJyB5PSc1OCcgZm9udC1zaXplPScxMScgZmlsbD0nIzQ3NUE2Nic+U2VwIDEyIC0gU2VwIDIwLCAyMDI2PC90ZXh0Pg0KPHJlY3QgeD0nMTAwJyB5PSc3MCcgd2lkdGg9JzY0JyBoZWlnaHQ9JzIwJyByeD0nMTAnIGZpbGw9JyNEREYwRjQnLz4NCjx0ZXh0IHg9JzExMCcgeT0nODQnIGZvbnQtc2l6ZT0nMTAnIGZvbnQtd2VpZ2h0PSc2MDAnIGZpbGw9JyMwQjVDNkMnPkZsaWdodDwvdGV4dD4NCjxyZWN0IHg9JzE3MicgeT0nNzAnIHdpZHRoPSc2NCcgaGVpZ2h0PScyMCcgcng9JzEwJyBmaWxsPScjRjJBOTAwJy8+DQo8dGV4dCB4PScxODInIHk9Jzg0JyBmb250LXNpemU9JzEwJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjMTQyMTJBJz5Ib3RlbDwvdGV4dD4NCjxjaXJjbGUgY3g9JzI1MicgY3k9JzgwJyByPSc1JyBmaWxsPScjNDY1MUM0Jy8+DQo8dGV4dCB4PScyNjInIHk9Jzg0JyBmb250LXNpemU9JzEwJyBmaWxsPScjNDY1MUM0Jz5Ub3VyPC90ZXh0Pg0KPHJlY3QgeD0nMTAwJyB5PScxMTInIHdpZHRoPSc5NicgaGVpZ2h0PSczMCcgcng9JzgnIGZpbGw9JyMwRTZFODAnLz4NCjx0ZXh0IHg9JzExOCcgeT0nMTMyJyBmb250LXNpemU9JzEyJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjRkZGRkZGJz5BZGQgaXRlbTwvdGV4dD4NCjx0ZXh0IHg9JzIxMicgeT0nMTMyJyBmb250LXNpemU9JzEyJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjMEI1QzZDJz5FZGl0IHRyaXA8L3RleHQ+DQo8L3N2Zz4=
 [mock-Current-night]: data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczNDAnIGhlaWdodD0nMTcwJyB2aWV3Qm94PScwIDAgMzQwIDE3MCcgZm9udC1mYW1pbHk9J3N5c3RlbS11aSxTZWdvZSBVSSxzYW5zLXNlcmlmJz4NCjxyZWN0IHdpZHRoPSczNDAnIGhlaWdodD0nMTcwJyByeD0nMTAnIGZpbGw9JyMwQjExMTcnLz4NCjxyZWN0IHg9JzAnIHk9JzAnIHdpZHRoPSc3MCcgaGVpZ2h0PScxNzAnIHJ4PScxMCcgZmlsbD0nIzEwMTkyMScvPg0KPHJlY3QgeD0nMTInIHk9JzIyJyB3aWR0aD0nNDYnIGhlaWdodD0nMjInIHJ4PSc2JyBmaWxsPScjMTIzMDJCJy8+DQo8dGV4dCB4PScyMCcgeT0nMzcnIGZvbnQtc2l6ZT0nMTEnIGZvbnQtd2VpZ2h0PSc2MDAnIGZpbGw9JyM2Q0UwQzUnPlRyaXBzPC90ZXh0Pg0KPHJlY3QgeD0nMTInIHk9JzU2JyB3aWR0aD0nNDAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyNBOUJCQzQnIG9wYWNpdHk9Jy40NScvPg0KPHJlY3QgeD0nMTInIHk9JzcyJyB3aWR0aD0nMzQnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyNBOUJCQzQnIG9wYWNpdHk9Jy40NScvPg0KPHJlY3QgeD0nODQnIHk9JzE0JyB3aWR0aD0nMjQ0JyBoZWlnaHQ9JzE0Micgcng9JzEwJyBmaWxsPScjMTYyMTJCJyBzdHJva2U9JyM2Rjg3OTUnIHN0cm9rZS13aWR0aD0nMS41Jy8+DQo8dGV4dCB4PScxMDAnIHk9JzQwJyBmb250LXNpemU9JzE1JyBmb250LXdlaWdodD0nNzAwJyBmaWxsPScjRTlGMUYzJz5MaXNib24gYW5kIFBvcnRvPC90ZXh0Pg0KPHRleHQgeD0nMTAwJyB5PSc1OCcgZm9udC1zaXplPScxMScgZmlsbD0nI0E5QkJDNCc+U2VwIDEyIC0gU2VwIDIwLCAyMDI2PC90ZXh0Pg0KPHJlY3QgeD0nMTAwJyB5PSc3MCcgd2lkdGg9JzY0JyBoZWlnaHQ9JzIwJyByeD0nMTAnIGZpbGw9JyMxMjMwMkInLz4NCjx0ZXh0IHg9JzExMCcgeT0nODQnIGZvbnQtc2l6ZT0nMTAnIGZvbnQtd2VpZ2h0PSc2MDAnIGZpbGw9JyM2Q0UwQzUnPkZsaWdodDwvdGV4dD4NCjxyZWN0IHg9JzE3MicgeT0nNzAnIHdpZHRoPSc2NCcgaGVpZ2h0PScyMCcgcng9JzEwJyBmaWxsPScjRjRCNzQwJy8+DQo8dGV4dCB4PScxODInIHk9Jzg0JyBmb250LXNpemU9JzEwJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjMDYyMDFCJz5Ib3RlbDwvdGV4dD4NCjxjaXJjbGUgY3g9JzI1MicgY3k9JzgwJyByPSc1JyBmaWxsPScjQTBBOEZGJy8+DQo8dGV4dCB4PScyNjInIHk9Jzg0JyBmb250LXNpemU9JzEwJyBmaWxsPScjQTBBOEZGJz5Ub3VyPC90ZXh0Pg0KPHJlY3QgeD0nMTAwJyB5PScxMTInIHdpZHRoPSc5NicgaGVpZ2h0PSczMCcgcng9JzgnIGZpbGw9JyMzRkNGQUUnLz4NCjx0ZXh0IHg9JzExOCcgeT0nMTMyJyBmb250LXNpemU9JzEyJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjMDYyMDFCJz5BZGQgaXRlbTwvdGV4dD4NCjx0ZXh0IHg9JzIxMicgeT0nMTMyJyBmb250LXNpemU9JzEyJyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjNkNFMEM1Jz5FZGl0IHRyaXA8L3RleHQ+DQo8L3N2Zz4=

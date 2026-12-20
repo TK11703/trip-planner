@@ -7,7 +7,7 @@ namespace TripPlanner.Web.Tests.Theme;
 public class PaletteDocumentSyncTests
 {
     private static readonly string DocPath = Path.Combine(
-        WebAssets.RepoRoot, "specs", "041-brand-identity-palette", "contracts", "color-palettes.md");
+        WebAssets.RepoRoot, "specs", "046-trailhead-identity", "contracts", "color-palettes.md");
 
     [Fact]
     public void EveryDocumentedRoleMatchesTokensCss()
