@@ -52,6 +52,8 @@ public sealed class ShellAccessibilityTests(BrowserFixture browsers)
 
         await page.Keyboard.PressAsync("Enter");
 
+        // Focus moves once the router handles the in-page navigation, not synchronously.
+        await page.WaitForFunctionAsync("() => document.activeElement?.tagName === 'H1'");
         Assert.Equal("H1", await page.EvaluateAsync<string>("() => document.activeElement.tagName"));
     }
 

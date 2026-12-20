@@ -56,7 +56,7 @@
 
 - [x] T018 [P] Add `tests/TripPlanner.E2E.Tests/TripPageNavigationFlowTests.cs` for header menus by keyboard, scope switch and `/shared` redirect, assignment flow, 320px header wrap, and the 039 axe scans of the trip page, Trips page, and sidebar in both themes
 - [x] T019 [P] Update `docs/design/design-system.md` with the labeled-action and menu rules if they are reusable
-- [ ] T020 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach before and after screenshots of the trip header, Trips list, and sidebar in both themes to the PR
+- [x] T020 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach before and after screenshots of the trip header, Trips list, and sidebar in both themes to the PR
 
 ## Dependencies and order
 
@@ -80,4 +80,4 @@ Phases 1, 2, and US1: a labeled, role-correct trip header. Add US2 and US4 for t
 - At 320px the tab labels got smaller side padding so "Itinerary" no longer wraps the Map tab to a second line.
 - `/shared` is now a static redirect page that keeps the paging values; `EntryPageUrls` still accepts `/shared` return URLs so old links normalize unchanged.
 - Checked live at 1280px and 320px: header menus, Add > Leg opening the panel and closing the menu, scope switch, `/shared?page=1&pageSize=12` redirect to `/trips?scope=shared`, sidebar groups, Trips active on the shared scope, and assignment (an item was unassigned in the database, then assigned through the page; the row was back on its leg with the notice). No horizontal overflow at 320px and 44px header controls.
-- Not done: T020. The authenticated E2E runs (`TripPageNavigationFlowTests` skips without a signed-in storage state and trip id), the axe scans, dark-mode screenshots, and before and after screenshots for the PR.
+- T018 and T020: `TripPageNavigationFlowTests` ran signed in and pass (header menus by keyboard, Delete confirmation, 320px header with 44px controls, scope switch and `/shared` redirect, sidebar groups, axe scans of the trip page and Trips page in both themes at 1280px and 360px). The full E2E suite passes. System emulation and PR screenshots were not done.

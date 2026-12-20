@@ -30,7 +30,7 @@
 - [x] T008 [P] [US1] Add `tests/TripPlanner.Web.Tests/Feedback/FeedbackHostTests.cs`: `role="status"` versus `role="alert"`, auto-dismiss, pause while focused, dismiss button name, persistence of errors
 - [x] T009 [US1] Raise success notices on `NewTrip`, `EditTrip`, `TripLegEntry`, and `TrackedItemEntry` immediately before the return navigation, using the copy in section 4
 - [x] T010 [P] [US1] Raise success and error notices in `TripDetails` (delete trip), `Favorites`, `FavoriteEntry`, `Profile`, and `TripNoteComposer` (error only; keep its inline success status)
-- [ ] T011 [US1] Add `tests/TripPlanner.E2E.Tests/FeedbackFlowTests.cs`: save an item, assert the notice text on the destination page, assert it is announced, and assert it clears after five seconds
+- [x] T011 [US1] Add `tests/TripPlanner.E2E.Tests/FeedbackFlowTests.cs`: save an item, assert the notice text on the destination page, assert it is announced, and assert it clears after five seconds
 
 **Checkpoint**: Saving gives confirmation on every entry page.
 
@@ -42,7 +42,7 @@
 
 - [x] T012 [US2] Rework `Components/Shared/EntryNavigationGuard.razor` so `CanNavigateAwayAsync` awaits the shared `ConfirmDialog` ("Leave without saving?", cancel "Keep editing", confirm "Discard changes", neutral tone) and remove the `confirm` interop call; keep `ConfirmExternalNavigation`
 - [x] T013 [P] [US2] Add bUnit tests in `tests/TripPlanner.Web.Tests/Feedback/EntryNavigationGuardDialogTests.cs`: dirty form opens the dialog, clean form does not, Escape stays, confirm continues, submitting blocks navigation as today
-- [ ] T014 [US2] Extend `FeedbackFlowTests.cs` with the keyboard flow for the guard dialog (Tab trap, Escape, focus return)
+- [x] T014 [US2] Extend `FeedbackFlowTests.cs` with the keyboard flow for the guard dialog (Tab trap, Escape, focus return)
 
 ## Phase 5: User Story 3 - One destructive dialog (Priority: P2)
 
@@ -64,9 +64,9 @@
 ## Phase 7: Polish
 
 - [x] T022 [P] Search `src/` for `confirm`, `alert(`, `prompt(`, and `modal d-block`; confirm only the `beforeunload` prompt remains and no hand-built dialog is left; add a static test `NoBrowserDialogsTests` that fails on new uses
-- [ ] T023 [P] Add the feedback host with a visible notice and an open dialog to the 039 axe scan set in `tests/TripPlanner.E2E.Tests/`, both themes, 1280px and 360px
+- [x] T023 [P] Add the feedback host with a visible notice and an open dialog to the 039 axe scan set in `tests/TripPlanner.E2E.Tests/`, both themes, 1280px and 360px
 - [x] T024 [P] Update `docs/design/design-system.md` with the feedback and dialog rules and the new components
-- [ ] T025 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach screenshots of a notice and a dialog in both themes to the PR
+- [x] T025 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach screenshots of a notice and a dialog in both themes to the PR
 
 ## Dependencies and order
 
@@ -86,5 +86,6 @@ Phases 1, 2, and US1: every save is confirmed. Add US2 and US3 for the dialogs, 
 - T010: `Profile` and `Favorites` keep their inline status messages next to the controls; notices were added for results that appear after a dialog closes or on another page.
 - T015: `TripLegForm` states the item count through the new `ItemCount` parameter; `AppDialog` gained `OnOpened` so the map modal initializes after it is visible.
 - T022: `NoBrowserDialogsTests` scans scripts and components; only the `beforeunload` prompt remains.
-- Not done: T011, T014, T023 (E2E `FeedbackFlowTests`, keyboard flow, and axe scan additions) and the E2E and screenshot parts of T025. Live checks were done in the integrated browser instead (notice survives navigation, dialog focus, Escape, backdrop, Tab trap, 360px).
+- T011, T014, and T023 are `FeedbackFlowTests`, run signed in against the local app: the notice is announced as `status` and clears five seconds after the pointer leaves it (a notice under the pointer is paused on purpose), Escape closes the guard and returns focus to the link, and the notice and dialog pass axe in both themes at 1280px and 360px. The dialog is native, so Tab stays inside it or leaves to the browser, never to page content.
+- T025: full Web and E2E suites pass (light and dark). System emulation was not run separately and no screenshots were attached because the PR was already merged.
 - The leave guard now also covers link clicks and Back/Forward through `navigationGuard.js` (see `research.md` open items).

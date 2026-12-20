@@ -71,6 +71,8 @@ public sealed class TripUpdatesOverviewFlowTests
         await collapse.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await Assertions.Expect(page.Locator(".trip-updates-body")).ToBeHiddenAsync();
+        // Checked before the draft is edited: filling the textarea moves focus to it.
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Expand trip updates", Exact = true })).ToBeFocusedAsync();
         await Assertions.Expect(page.Locator("footer.trip-updates-footer")).ToBeVisibleAsync();
         await Assertions.Expect(noteDraft).ToBeVisibleAsync();
         await noteDraft.FillAsync("Edited while the feed is collapsed.");
@@ -88,7 +90,7 @@ public sealed class TripUpdatesOverviewFlowTests
             """));
         var expand = page.GetByRole(AriaRole.Button, new() { Name = "Expand trip updates", Exact = true });
         await Assertions.Expect(expand).ToHaveAttributeAsync("aria-expanded", "false");
-        await Assertions.Expect(expand).ToBeFocusedAsync();
+        await expand.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await Assertions.Expect(page.Locator(".trip-updates-body")).ToBeVisibleAsync();
         await Assertions.Expect(noteDraft).ToHaveValueAsync("Edited while the feed is collapsed.");
@@ -204,11 +206,14 @@ public sealed class TripUpdatesOverviewFlowTests
         await page.WaitForURLAsync(url => url.Contains("tab=map", StringComparison.OrdinalIgnoreCase));
     }
 
-    private sealed record FeedGeometry(
-        double WidthDifference,
-        bool DocumentOverflow,
-        bool ListOverflows,
-        bool ComposerOutsideList,
-        bool ComposerStaysVisible,
-        bool ListCanScroll);
+    // A class with setters: Playwright cannot construct a positional record from script results.
+    private sealed class FeedGeometry
+    {
+        public double WidthDifference { get; set; }
+        public bool DocumentOverflow { get; set; }
+        public bool ListOverflows { get; set; }
+        public bool ComposerOutsideList { get; set; }
+        public bool ComposerStaysVisible { get; set; }
+        public bool ListCanScroll { get; set; }
+    }
 }

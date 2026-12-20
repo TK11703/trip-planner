@@ -140,15 +140,20 @@ public sealed partial class InPlaceEditFlowTests(BrowserFixture browsers)
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.GetByRole(AriaRole.Button, new() { Name = "Go to next day" }).ClickAsync();
         await page.WaitForURLAsync(new Regex("date="));
-        var before = new Uri(page.Url).Query;
-        await page.Locator("a.ttl-item[data-tp-edit]").First.ClickAsync();
+        var open = System.Web.HttpUtility.ParseQueryString(new Uri(page.Url).Query);
+        // A native click avoids Playwright scrolling a long item into view, which would move the active day.
+        await page.Locator("a.ttl-item[data-tp-edit]").First.EvaluateAsync("element => element.click()");
         await Assertions.Expect(page.Locator(Panel)).ToBeVisibleAsync();
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
 
         await Assertions.Expect(page.Locator(Panel)).ToBeHiddenAsync();
         await Assertions.Expect(page.Locator("[data-testid='feedback-notice']")).ToContainTextAsync("Item saved");
-        Assert.Equal(before, new Uri(page.Url).Query);
+        var saved = System.Web.HttpUtility.ParseQueryString(new Uri(page.Url).Query);
+        Assert.Equal(open["view"], saved["view"]);
+        Assert.Equal(open["date"], saved["date"]);
+        Assert.Equal("details", saved["tab"]);
+        Assert.Null(saved["edit"]);
     }
 
     [SignedInAppUnderTestTheory]

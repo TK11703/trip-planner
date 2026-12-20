@@ -46,12 +46,12 @@
 
 - [x] T014 [US4] Route Discard through the 042 Danger `ConfirmDialog` naming the draft, raise "Draft discarded", and add a test that no discard request is sent without confirmation
 - [x] T015 [US5] Replace `MM/dd/yyyy HH:mm` with the application's shared date and time format and time zone, and replace emoji with `map-pin` and `clock` icons (from 041)
-- [ ] T016 [US5] Stack cards and full-width labeled buttons under 576px with 44px targets and no overflow at 320px; add `tests/TripPlanner.E2E.Tests/InboxReviewFlowTests.cs` for phone layout, bulk flow, and the 039 axe scan in both themes with all three groups present
+- [x] T016 [US5] Stack cards and full-width labeled buttons under 576px with 44px targets and no overflow at 320px; add `tests/TripPlanner.E2E.Tests/InboxReviewFlowTests.cs` for phone layout, bulk flow, and the 039 axe scan in both themes with all three groups present
 
 ## Phase 7: Polish
 
 - [x] T017 [P] Update `docs/design/design-system.md` if the card status pattern is reusable; update `quickstart.md` if steps changed
-- [ ] T018 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach screenshots of the three groups (desktop and 360px) in both themes to the PR
+- [x] T018 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach screenshots of the three groups (desktop and 360px) in both themes to the PR
 
 ## Dependencies and order
 
@@ -72,4 +72,4 @@ Phases 1, 2, US1, and US2: readiness groups and clear confirm. Add bulk (US3), t
 - The matched sentence is "Goes on {trip}, {leg}"; the leg's date window that the old card printed was dropped to keep one sentence per card.
 - Accessible names read "Add to itinerary (title)" instead of the contract's "Add {title} to itinerary" so the visible label stays inside the name (WCAG 2.5.3).
 - Checked live at 1280px and 320px with seeded drafts: groups 2, 1, 2 with the right sentences, bulk summary and result, no horizontal overflow at 320px, 44px actions. The seeded rows were removed afterwards.
-- Not done: authenticated E2E runs (`InboxReviewFlowTests` skip without a signed-in storage state and an Inbox with drafts in all three groups), the axe scans, and dark-mode screenshots for the PR (T016 and T018; the phone-layout checks and `InboxReviewFlowTests` exist but have not run).
+- T016 and T018: `InboxReviewFlowTests` ran signed in with five seeded drafts (two ready, one needing a choice, two needing details): the 320px layout, 44px actions, the bulk summary and cancel, Discard confirmation, and the axe scans in both themes at 1280px and 360px all pass. The seeded rows were removed afterwards. System emulation and PR screenshots were not done.

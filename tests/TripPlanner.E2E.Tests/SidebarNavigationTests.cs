@@ -67,7 +67,7 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             Assert.True(await page.Locator(".sidebar-toggle").EvaluateAsync<bool>("element => element.inert"));
             Assert.True(await page.Locator("#sidebar-content").EvaluateAsync<bool>("element => getComputedStyle(element).overflowY == 'auto'"));
             Assert.True(await page.Locator("#sidebar-content").EvaluateAsync<bool>("element => element.getBoundingClientRect().height <= window.innerHeight"));
-            await page.Locator("#sidebar-content a[href='/about']").FocusAsync();
+            await page.Locator("#sidebar-content a[href^='MicrosoftIdentity/Account/SignIn']").FocusAsync();
             await page.Keyboard.PressAsync("Tab");
             Assert.Equal("Trip Planner home",
                 await page.EvaluateAsync<string>("() => document.activeElement.getAttribute('aria-label')"));
@@ -96,11 +96,11 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
             var faqLink = page.Locator("#sidebar-content a[href='/faq']");
             await faqLink.ClickAsync();
             await page.WaitForURLAsync("**/faq");
+            var destinationHeading = page.GetByRole(AriaRole.Heading, new() { Name = "FAQ", Exact = true, Level = 1 });
+            await destinationHeading.WaitForAsync();
             var mainText = await page.Locator(".app-main").InnerTextAsync();
             Assert.True(mainText.Contains("Frequently asked questions", StringComparison.Ordinal),
                 $"Expected the FAQ route content after navigation. URL: {page.Url}. Main content: {mainText}");
-            var destinationHeading = page.GetByRole(AriaRole.Heading, new() { Name = "FAQ", Exact = true, Level = 1 });
-            await destinationHeading.WaitForAsync();
             await Assertions.Expect(destinationHeading).ToBeFocusedAsync();
             Assert.Equal("H1", await page.EvaluateAsync<string>("() => document.activeElement.tagName"));
             Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"));
@@ -123,7 +123,7 @@ public sealed class SidebarNavigationTests(BrowserFixture browsers)
         await page.Locator("#sidebar-content[role='dialog']").WaitForAsync();
 
         var content = page.Locator("#sidebar-content");
-        var finalDestination = content.Locator("a[href='/about']");
+        var finalDestination = content.Locator("a[href^='MicrosoftIdentity/Account/SignIn']");
         await finalDestination.ScrollIntoViewIfNeededAsync();
         await Assertions.Expect(finalDestination).ToBeVisibleAsync();
         Assert.True(await content.EvaluateAsync<double>("element => element.scrollTop") > 0);
