@@ -12,9 +12,12 @@ public static class AccessibilityScanner
 
     private static readonly string[] Tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-    public static async Task<IReadOnlyList<string>> ScanScreenAsync(BrowserFixture browsers, KeyScreen screen, string theme, ViewportScenario viewport)
+    public static async Task<IReadOnlyList<string>> ScanScreenAsync(
+        BrowserFixture browsers, KeyScreen screen, string theme, ViewportScenario viewport, bool signedIn = false)
     {
-        var (context, page) = await browsers.NewPageAsync(viewport);
+        var (context, page) = signedIn
+            ? await browsers.NewSignedInPageAsync(viewport)
+            : await browsers.NewPageAsync(viewport);
         await using var _ = context;
 
         await context.AddCookiesAsync([new Cookie { Name = "tp-theme", Value = theme, Url = E2EEnvironment.BaseUrl! }]);

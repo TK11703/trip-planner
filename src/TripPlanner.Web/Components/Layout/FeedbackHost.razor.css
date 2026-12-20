@@ -1,6 +1,6 @@
 .feedback-host {
     position: fixed;
-    inset-block-end: calc(var(--tp-space-4) + env(safe-area-inset-bottom, 0px));
+    inset-block-end: calc(var(--tp-space-4) + max(env(safe-area-inset-bottom, 0px), var(--tp-bottom-nav-offset)));
     inset-inline-start: var(--tp-space-4);
     z-index: var(--tp-z-toast);
     display: flex;

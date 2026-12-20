@@ -1,0 +1,125 @@
+/* Mobile bottom tab bar (047). Layout and token colors only; visibility by width is d-md-none in the markup. */
+
+.quick-nav {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--tp-z-bottom-nav);
+    display: flex;
+    background: var(--tp-nav-bg);
+    color: var(--tp-nav-muted);
+    border-block-start: var(--tp-border-width) solid var(--tp-border);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+.quick-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+    padding: var(--tp-space-2);
+    list-style: none;
+    gap: var(--tp-space-1);
+}
+
+.quick-nav-list > li {
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: min-content;
+    max-inline-size: 100%;
+}
+
+.quick-nav-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tp-space-1);
+    inline-size: 100%;
+    min-block-size: var(--tp-target-min);
+    padding: var(--tp-space-1);
+    border: 0;
+    border-radius: var(--tp-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--tp-text-xs);
+    line-height: var(--tp-leading-tight);
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: break-word;
+}
+
+.quick-nav-tab:hover {
+    background: var(--tp-nav-hover);
+    color: var(--tp-nav-text);
+}
+
+.quick-nav-icon {
+    font-size: var(--tp-text-lg);
+}
+
+/* The marked tab differs by weight and a top edge as well as color. */
+.quick-nav-tab[aria-current] {
+    background: var(--tp-nav-active-bg);
+    color: var(--tp-nav-text);
+    font-weight: var(--tp-weight-semibold);
+    box-shadow: inset 0 3px var(--tp-nav-active-edge);
+}
+
+.quick-nav-tab[aria-current] .quick-nav-icon {
+    color: var(--tp-nav-active-edge);
+}
+
+.quick-nav-primary,
+.quick-nav-primary:hover {
+    background: var(--tp-primary);
+    color: var(--tp-on-primary);
+    font-weight: var(--tp-weight-semibold);
+}
+
+.quick-nav-primary:hover {
+    background: var(--tp-primary-hover);
+}
+
+.quick-nav-tab[aria-disabled="true"] {
+    cursor: default;
+    opacity: .65;
+}
+
+.quick-nav-badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(50% + var(--tp-space-1));
+    padding: 0 var(--tp-space-1);
+    border-radius: var(--tp-radius-pill);
+    background: var(--tp-danger);
+    color: var(--tp-on-danger);
+    font-size: var(--tp-text-xs);
+    font-weight: var(--tp-weight-bold);
+    line-height: var(--tp-leading-normal);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .quick-nav-tab {
+        transition: background-color var(--tp-duration-fast) var(--tp-ease), color var(--tp-duration-fast) var(--tp-ease);
+    }
+}
+
+@media (forced-colors: active) {
+    .quick-nav {
+        border-block-start-color: CanvasText;
+    }
+
+    .quick-nav-tab[aria-current] {
+        border-block-start: 3px solid Highlight;
+    }
+
+    .quick-nav-primary,
+    .quick-nav-badge {
+        border: var(--tp-border-width) solid ButtonText;
+    }
+}

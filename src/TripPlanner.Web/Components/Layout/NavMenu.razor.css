@@ -345,6 +345,17 @@
     }
 }
 
+/* Signed-in phones: the bottom bar's More opens the drawer, so the hamburger and the closed sidebar step aside (047). */
+@media (max-width: 767.98px) {
+    .sidebar-has-quick-nav .sidebar-toggle {
+        display: none;
+    }
+
+    .sidebar-has-quick-nav:not(.sidebar-drawer-open) {
+        visibility: hidden;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .sidebar-link,
     .sidebar-toggle {

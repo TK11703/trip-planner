@@ -1076,3 +1076,28 @@ body:has(.tp-print-shell) {
         print-color-adjust: exact;
     }
 }
+
+/* ===== Bottom navigation (047) ===== */
+@media (max-width: 767.98px) {
+    /* Content, the chat button, and notices read this offset; it is 0px wherever the bar is not shown. */
+    body:has(.quick-nav) {
+        --tp-bottom-nav-offset: var(--tp-bottom-nav-height);
+    }
+
+    /* The offset lives on body, so the root reads the height itself to keep a focused field clear of the bar. */
+    html:has(.quick-nav) {
+        scroll-padding-block-end: var(--tp-bottom-nav-height);
+    }
+
+    /* The on-screen keyboard would sit on the bar; hiding it keeps its box, so nothing moves. */
+    body:has(:is(
+        input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"], [type="tel"],
+                 [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"],
+                 [type="month"], [type="week"]):not([readonly]),
+        textarea:not([readonly]),
+        [contenteditable]:not([contenteditable="false"])
+    ):focus) .quick-nav,
+    body:has(.trip-chat-panel) .quick-nav {
+        visibility: hidden;
+    }
+}

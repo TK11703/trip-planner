@@ -28,7 +28,7 @@
 .trip-chat-activator {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    bottom: max(1rem, env(safe-area-inset-bottom), calc(var(--tp-bottom-nav-offset) + var(--tp-space-3)));
     z-index: 1040;
     display: inline-flex;
     align-items: center;
@@ -254,7 +254,7 @@
 
     .trip-chat-activator {
         right: max(.75rem, env(safe-area-inset-right));
-        bottom: max(.75rem, env(safe-area-inset-bottom));
+        bottom: max(.75rem, env(safe-area-inset-bottom), calc(var(--tp-bottom-nav-offset) + var(--tp-space-3)));
     }
 }
 

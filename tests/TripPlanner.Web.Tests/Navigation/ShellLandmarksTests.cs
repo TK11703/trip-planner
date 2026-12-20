@@ -10,14 +10,29 @@ namespace TripPlanner.Web.Tests.Navigation;
 
 public sealed class ShellLandmarksTests : BunitContext
 {
-    private IRenderedComponent<CascadingAuthenticationState> RenderLayout()
+    private IRenderedComponent<CascadingAuthenticationState> RenderLayout(bool signedIn = false)
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
+        Services.AddScoped<TripPlanner.Web.Features.Navigation.ShellNavigationState>();
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
-        this.AddAuthorization().SetNotAuthorized();
+        var authorization = this.AddAuthorization();
+        if (signedIn)
+        {
+            // Signed-in layouts also host the trip chat, which renders nothing without a session epoch claim.
+            authorization.SetAuthorized("traveler@example.test");
+            Services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+            Services.AddSingleton(new TripPlanner.Web.Features.TripDataChat.TripChatSessionStore(JSInterop.JSRuntime));
+            Services.AddSingleton<TripPlanner.Web.Features.TripDataChat.ITripDataChatApiClient>(new NoopChatApi());
+        }
+        else
+        {
+            authorization.SetNotAuthorized();
+        }
+
         this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
+        JSInterop.SetupModule("./js/quickNavigation.js").Mode = JSRuntimeMode.Loose;
         return Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<MainLayout>());
     }
 
@@ -51,6 +66,21 @@ public sealed class ShellLandmarksTests : BunitContext
     }
 
     [Fact]
+    public void SignedInLayoutNamesTheBarDistinctlyAndPlacesItAfterMain()
+    {
+        var cut = RenderLayout(signedIn: true);
+
+        var navigationNames = cut.FindAll("nav").Select(nav => nav.GetAttribute("aria-label")).ToList();
+        Assert.Equal(["Primary navigation", "Quick navigation"], navigationNames);
+        Assert.Equal(navigationNames.Count, navigationNames.Distinct().Count());
+
+        var order = cut.FindAll("main, nav[aria-label='Quick navigation']").Select(element => element.TagName).ToList();
+        Assert.Equal(["MAIN", "NAV"], order);
+        var first = cut.Find("a, button, input, select, textarea, [tabindex]");
+        Assert.Contains("skip-link", first.ClassList);
+    }
+
+    [Fact]
     public void ShellHasNoTopBarAndLeavesThemeChoiceToProfileSettings()
     {
         var cut = RenderLayout();
@@ -59,6 +89,11 @@ public sealed class ShellLandmarksTests : BunitContext
         Assert.Empty(cut.FindAll(".app-topbar"));
         Assert.Empty(cut.FindAll(".theme-selector"));
         Assert.NotNull(cut.Find(".sidebar-shell > button.sidebar-toggle"));
+    }
+
+    private sealed class NoopChatApi : TripPlanner.Web.Features.TripDataChat.ITripDataChatApiClient
+    {
+        public Task<TripPlanner.Contracts.TripDataChat.TripDataChatResponse> AskAsync(TripPlanner.Contracts.TripDataChat.TripDataChatRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class NoopNotifications : INotificationApiClient

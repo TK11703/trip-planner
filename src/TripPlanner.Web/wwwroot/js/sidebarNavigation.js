@@ -6,6 +6,8 @@ let main;
 let chatShell;
 let dotNet;
 let media;
+let phoneMedia;
+let focusWasInBar = false;
 let isOpen = false;
 let previousBodyOverflow = "";
 let isDisposed = true;
@@ -23,9 +25,12 @@ export function initialize(rootElement, contentElement, openerElement, closeElem
     chatShell = document.querySelector(".trip-chat-shell");
     dotNet = dotNetReference;
     media = window.matchMedia("(max-width: 991.98px)");
+    phoneMedia = window.matchMedia("(max-width: 767.98px)");
     isDisposed = false;
 
     media.addEventListener("change", onViewportChanged);
+    phoneMedia.addEventListener("change", onPhoneViewportChanged);
+    document.addEventListener("focusin", onFocusIn);
     window.Blazor.addEventListener("enhancedload", onEnhancedLoad);
     root.addEventListener("keydown", onKeyDown);
     content.addEventListener("click", onDestinationClick);
@@ -50,7 +55,12 @@ export function setOpen(open, restoreFocus = true) {
     } else {
         document.body.style.overflow = previousBodyOverflow;
         if (wasOpen && restoreFocus) {
-            requestAnimationFrame(() => opener?.focus());
+            requestAnimationFrame(() => {
+                // The bottom bar's More opened the drawer on a signed-in phone; the hamburger is hidden there.
+                const more = document.getElementById("quick-nav-more");
+                const target = more && more.getClientRects().length > 0 ? more : opener;
+                target?.focus();
+            });
         }
     }
 }
@@ -60,6 +70,25 @@ function onViewportChanged() {
     dotNet?.invokeMethodAsync("OnViewportChanged", media.matches);
 }
 
+// Crossing 768px swaps the bottom bar for the sidebar: close an open drawer and keep focus from being stranded.
+// The browser has already dropped focus from a hidden bar by the time the query fires, so the last focus in the bar is tracked.
+function onFocusIn(event) {
+    focusWasInBar = Boolean(event.target?.closest?.(".quick-nav"));
+}
+
+function onPhoneViewportChanged() {
+    const active = document.activeElement;
+    const inDrawer = isOpen && Boolean(content?.contains(active));
+    const lostBar = !phoneMedia.matches && focusWasInBar
+        && (!active || active === document.body || Boolean(active.closest?.(".quick-nav")));
+    if (isOpen) {
+        setOpen(false, false);
+        dotNet?.invokeMethodAsync("OnViewportChanged", media.matches);
+    }
+    if (!inDrawer && !lostBar) return;
+    focusWasInBar = false;
+    requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
+}
 function onEnhancedLoad() {
     dotNet?.invokeMethodAsync("OnBrowserLocationChanged", window.location.pathname);
 }
@@ -103,6 +132,8 @@ export function dispose() {
     if (isDisposed) return;
     isDisposed = true;
     media?.removeEventListener("change", onViewportChanged);
+    phoneMedia?.removeEventListener("change", onPhoneViewportChanged);
+    document.removeEventListener("focusin", onFocusIn);
     window.Blazor.removeEventListener("enhancedload", onEnhancedLoad);
     root?.removeEventListener("keydown", onKeyDown);
     content?.removeEventListener("click", onDestinationClick);
@@ -117,5 +148,7 @@ export function dispose() {
     chatShell = undefined;
     dotNet = undefined;
     media = undefined;
+    phoneMedia = undefined;
+    focusWasInBar = false;
     isOpen = false;
 }

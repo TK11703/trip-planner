@@ -1,0 +1,133 @@
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@using Microsoft.AspNetCore.Components.Authorization
+@using TripPlanner.Web.Features.Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject ShellNavigationState Shell
+@inject IJSRuntime JS
+
+@if (_isSignedIn)
+{
+    <nav @ref="_root" id="quick-nav" class="quick-nav d-md-none d-print-none" aria-label="Quick navigation"
+         inert="@(Shell.DrawerOpen ? string.Empty : null)">
+        <ul class="quick-nav-list">
+            @foreach (var item in NavigationCatalog.Quick)
+            {
+                <li>
+                    <a class="@TabClass(item)" href="@item.Href" aria-current="@AriaCurrent(item)">
+                        <ActionIcon Name="@item.Icon" CssClass="quick-nav-icon" />
+                        <span class="quick-nav-label">@item.Label</span>
+                        @if (item.Kind == DestinationKind.UnreadBadge && Shell.UnreadCount > 0)
+                        {
+                            <span class="quick-nav-badge" aria-hidden="true">@DisplayCount</span>
+                            <span class="visually-hidden"> @DisplayCount total</span>
+                        }
+                    </a>
+                </li>
+            }
+            <li>
+                <button id="quick-nav-more" class="quick-nav-tab" type="button"
+                        aria-expanded="@(Shell.DrawerOpen ? "true" : "false")"
+                        aria-controls="sidebar-content"
+                        aria-current="@(CurrentTab == QuickTab.More ? "true" : null)"
+                        aria-disabled="@(Shell.DrawerReady ? null : "true")"
+                        @onclick="OnMore">
+                    <ActionIcon Name="menu" CssClass="quick-nav-icon" />
+                    <span class="quick-nav-label">More</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+}
+
+@code {
+    private bool _isSignedIn;
+    private bool _disposed;
+    private bool _observing;
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+
+    private QuickTab CurrentTab => QuickNavigation.CurrentTab(Shell.CurrentPath);
+
+    private string DisplayCount => Shell.UnreadCount > 99 ? "99+" : Shell.UnreadCount.ToString();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.InitializeLocation(Navigation.Uri);
+        Shell.Changed += OnShellChanged;
+        AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _isSignedIn = state.User.Identity?.IsAuthenticated == true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || _isSignedIn == _observing) return;
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/quickNavigation.js");
+            if (_isSignedIn) await _module.InvokeVoidAsync("observe", _root);
+            else await _module.InvokeVoidAsync("dispose");
+            _observing = _isSignedIn;
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is already gone; nothing left to measure.
+        }
+    }
+
+    private static string TabClass(NavigationDestination item)
+        => item.Kind == DestinationKind.Primary ? "quick-nav-tab quick-nav-primary" : "quick-nav-tab";
+
+    // New Trip has no tab of its own to mark: the new-trip page belongs to Trips.
+    private string? AriaCurrent(NavigationDestination item)
+    {
+        var tab = item.Family switch
+        {
+            RouteFamily.Trips => QuickTab.Trips,
+            RouteFamily.Inbox => QuickTab.Inbox,
+            RouteFamily.Notifications => QuickTab.Notifications,
+            _ => QuickTab.None
+        };
+        return tab != QuickTab.None && tab == CurrentTab ? "page" : null;
+    }
+
+    private void OnMore()
+    {
+        if (!Shell.DrawerReady) return;
+        Shell.RequestDrawerToggle();
+    }
+
+    private void OnShellChanged()
+        => _ = InvokeAsync(() =>
+        {
+            if (!_disposed) StateHasChanged();
+        });
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> stateTask)
+        => _ = InvokeAsync(async () =>
+        {
+            var state = await stateTask;
+            if (_disposed) return;
+            _isSignedIn = state.User.Identity?.IsAuthenticated == true;
+            StateHasChanged();
+        });
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        Shell.Changed -= OnShellChanged;
+        AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        if (_module is null) return;
+        try
+        {
+            await _module.InvokeVoidAsync("dispose");
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit shutdown already released the browser resources.
+        }
+    }
+}

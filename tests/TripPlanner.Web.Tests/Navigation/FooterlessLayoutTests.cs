@@ -14,11 +14,13 @@ public sealed class FooterlessLayoutTests : BunitContext
     public void StandardLayoutHasNoFooterAndKeepsHelpLinksInNavigation()
     {
         Services.AddSingleton<INotificationApiClient>(new NoopNotifications());
+        Services.AddScoped<TripPlanner.Web.Features.Navigation.ShellNavigationState>();
         Services.AddSingleton<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
         this.AddAuthorization().SetNotAuthorized();
         this.AddThemeServices();
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule("./js/sidebarNavigation.js").Mode = JSRuntimeMode.Loose;
+        JSInterop.SetupModule("./js/quickNavigation.js").Mode = JSRuntimeMode.Loose;
 
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<MainLayout>());
 

@@ -24,7 +24,7 @@ public class PaletteContrastTests
         { "danger", "surface-raised", 4.5 }, { "danger", "danger-soft", 4.5 }, { "on-danger", "danger", 4.5 },
         { "info", "surface-raised", 4.5 }, { "info", "info-soft", 4.5 },
         { "border-strong", "surface-raised", 3.0 }, { "border-strong", "page", 3.0 }, { "border-strong", "surface", 3.0 },
-        { "primary", "surface-raised", 3.0 }, { "primary", "page", 3.0 }, { "primary", "primary-soft", 3.0 },
+        { "primary", "surface-raised", 3.0 }, { "primary", "page", 3.0 }, { "primary", "primary-soft", 3.0 }, { "primary", "surface", 3.0 },
         { "focus", "page", 3.0 }, { "focus", "surface-raised", 3.0 }, { "focus", "surface", 3.0 }
     };
 
