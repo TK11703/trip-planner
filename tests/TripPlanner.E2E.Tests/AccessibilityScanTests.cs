@@ -35,6 +35,33 @@ public sealed class AccessibilityScanTests(BrowserFixture browsers)
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
+    public static TheoryData<string, string, string, bool> SignedInMatrix()
+    {
+        var data = new TheoryData<string, string, string, bool>();
+        foreach (var screen in KeyScreens.SignedIn)
+        {
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                data.Add(screen.Name, screen.Path, theme, true);
+                data.Add(screen.Name, screen.Path, theme, false);
+            }
+        }
+
+        return data;
+    }
+
+    /// <summary>Feature 047: the bottom bar is a signed-in surface, so the scan covers the signed-in screens at 360px and 1280px.</summary>
+    [SignedInAppUnderTestTheory]
+    [MemberData(nameof(SignedInMatrix))]
+    public async Task SignedInKeyScreen_HasNoSeriousOrCriticalViolations(string name, string path, string theme, bool wide)
+    {
+        var viewport = wide ? AccessibilityScanner.Wide : AccessibilityScanner.Narrow;
+
+        var violations = await AccessibilityScanner.ScanScreenAsync(browsers, new KeyScreen(name, path, true), theme, viewport, signedIn: true);
+
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+    }
+
     [AppUnderTestFact]
     public async Task Scanner_ReportsAnUnnamedButton_SoTheGateIsProvenToFail()
     {

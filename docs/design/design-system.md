@@ -82,8 +82,23 @@ Two palettes, Trailhead Day and Trailhead Night: a pine-green brand with a lake-
 - Menus use Bootstrap dropdowns with a visible text label and a caret, so they open and close by keyboard without custom script. Items that open the editor panel keep their `href` and `data-tp-edit`; `tripEditor.js` closes the owning dropdown because it stops the click before Bootstrap sees it.
 - Under 576px the action row wraps, controls share the width, and every control and menu item is at least 44px high.
 - A list that has two views of the same data (My trips, Shared with me) uses a two-link segmented switch in a labeled `nav` with `aria-current="page"` on the current link, the choice in the URL, and filters kept on switch. Do not add a separate page or navigation item for one of the views; keep the old address as a redirect.
-- The sidebar groups are named for the traveler's task: Plan, Review, Help, Account. A route family marks one item current for every address under it, including query-string variants.
+- The sidebar groups are named for the traveler's task: Plan, Review, Help, Account. A route family marks one item current for every address under it, including query-string variants. `NavigationCatalog` is the only list of destinations and `RouteFamilies` the only place that maps an address to a family; the sidebar and the bottom bar both read them, and `NoSecondRouteFamilyTests` fails on a second copy.
 - Work that only needs one choice happens where it is shown: an unassigned item offers a leg selector and an `Assign` button in place, lists only the legs that can hold it, and names the reason and an `Add a leg` link when none can.
+
+## Bottom navigation
+
+A fixed bottom tab bar (`QuickNav`) serves signed-in users below 768px. Contracts: [`bottom-navigation.md`](../../specs/047-mobile-bottom-nav/contracts/bottom-navigation.md) and [`destinations-and-state.md`](../../specs/047-mobile-bottom-nav/contracts/destinations-and-state.md).
+
+- **Breakpoints.** Below 768px the bar replaces the hamburger. From 768px the sidebar is unchanged: the hamburger and drawer from 768px to 991px, the rail and expanded sidebar from 992px. Visitors never get the bar. Visibility is CSS only (`d-md-none`, the `.sidebar-has-quick-nav` phone rules); no script reads the width to decide it.
+- **Tabs.** Trips, Inbox, New Trip, Notifications (with the shared unread badge, capped at `99+`), More, in that order, every label visible. New Trip is the one filled tab and is never marked current (the new-trip page marks Trips). More opens the existing drawer, which lists every sidebar destination; focus returns to More when the drawer closes.
+- **Current tab.** At most one tab is marked: `aria-current`, a heavier label, and a top edge, never color alone. Families without a tab (Favorites, Currency converter, FAQ, About, Profile) mark More. `NavigationParityTests` drives one address table through the sidebar and the bar and fails if they disagree.
+- **Landmarks.** The bar is `nav` "Quick navigation", placed after `<main>`; the sidebar is "Primary navigation"; the open drawer is the dialog "Main navigation". At most one navigation is exposed in any state: `display: none` (bar from 768px), `visibility: hidden` (closed sidebar below 768px; bar under the chat panel or while a text field has focus), `inert` (bar while the drawer is open).
+- **Keyboard and text entry.** Tabs are 44px targets. While a text field, text area, or editable region has focus below 768px the bar is hidden (CSS `:has()`), so the on-screen keyboard is not covered; its reserved space does not change, so nothing moves.
+- **Layers.** `--tp-z-topbar` < `--tp-z-sidebar` < `--tp-z-bottom-nav` (1010) < `--tp-z-banner` (1020, the error banner) < chat button (1040) and panel (1045) < `--tp-z-drawer` < `--tp-z-toast`; native dialogs use the top layer.
+- **Space.** `--tp-bottom-nav-height` defaults to 4rem plus the safe-area inset and is replaced by the measured height (`quickNavigation.js`, a `ResizeObserver`) when labels wrap at large text. Everything reads `--tp-bottom-nav-offset`, the same value gated to "bar present below 768px": content bottom padding, the lifted chat button, and the notice host. Use the offset for any new fixed element at the bottom of the screen.
+- **Safe area.** The bar pads its bottom and sides with `env(safe-area-inset-*)`. The viewport meta is not `viewport-fit=cover`, so the inset is zero in an ordinary browser tab; adding `viewport-fit=cover` changes the whole shell and is a separate decision.
+- **Conditions.** `d-print-none` removes the bar from print. Under forced colors the bar keeps a `CanvasText` edge, the marked tab a 3px `Highlight` edge, and the filled tab and badge a `ButtonText` border. Transitions run only under `prefers-reduced-motion: no-preference`. Day and Night use the same structure; the contrast pair `--tp-primary` on `--tp-surface` (3:1, the marked-tab edge) is in `PaletteContrastTests`.
+
 ## Re-tuning a palette
 
 1. Change the value in `tokens.css` (and the matching `--tp-*-rgb` companion if it has one).
@@ -112,6 +127,6 @@ dotnet test tests/TripPlanner.E2E.Tests --filter "FullyQualifiedName~Accessibili
 
 Without `TRIPPLANNER_E2E_BASEURL` these tests report as skipped. They are not run in CI yet, so a green pull request does not prove the browser checks pass.
 
-Signed-in screens (Trips, New trip, Profile, Notifications, Favorites) are listed in `KeyScreens` but not scanned, because the suite has no authenticated test account.
+Signed-in screens (Trips, New trip, Profile, Notifications, Favorites, Inbox) are listed in `KeyScreens` and scanned at 360px and 1280px in both themes when `TRIPPLANNER_E2E_STORAGESTATE` and `TRIPPLANNER_E2E_TRIP_ID` are set (`SignedInKeyScreen_HasNoSeriousOrCriticalViolations`); without them those cases are skipped. The bottom bar's own browser checks are in `BottomNavigationTests`.
 
 Accessibility exceptions live in `tests/TripPlanner.E2E.Tests/Infrastructure/AccessibilityExclusions.cs`, each with a reason; today only Leaflet-owned DOM is excluded.

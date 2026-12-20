@@ -186,8 +186,14 @@
     --tp-z-sticky: 900;
     --tp-z-topbar: 990;
     --tp-z-sidebar: 1000;
+    --tp-z-bottom-nav: 1010;
+    --tp-z-banner: 1020;
     --tp-z-drawer: 1200;
     --tp-z-toast: 1300;
+
+    /* Bottom bar: default height, and the offset content reads (0px unless the bar is shown). */
+    --tp-bottom-nav-height: calc(var(--tp-space-8) + env(safe-area-inset-bottom, 0px));
+    --tp-bottom-nav-offset: 0px;
 }
 
 [data-theme-mode="light"] {

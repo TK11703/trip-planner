@@ -8,6 +8,7 @@ using TripPlanner.Web.Features.Theme;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Features.Maps;
 using TripPlanner.Web.Features.Notifications;
+using TripPlanner.Web.Features.Navigation;
 using TripPlanner.Web.Features.EmailIngestion;
 using TripPlanner.Web.Features.InboxHistory;
 using TripPlanner.Web.Features.TripDataChat;
@@ -78,6 +79,7 @@ public static class WebApplicationBuilderExtensions
         .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
 
         builder.Services.AddScoped<NotificationCountState>();
+        builder.Services.AddScoped<ShellNavigationState>();
         builder.Services.AddScoped<TripPlanner.Web.Features.Feedback.IFeedbackService, TripPlanner.Web.Features.Feedback.FeedbackService>();
 
         builder.Services.AddHttpClient<IFavoriteDestinationApiClient, FavoriteDestinationApiClient>(client =>

@@ -3,7 +3,7 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
 @using TripPlanner.Web.Features.Authentication
-@using TripPlanner.Web.Features.EntryPages
+@using TripPlanner.Web.Features.Navigation
 @inject INotificationApiClient NotificationApi
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
@@ -55,67 +55,10 @@
         <nav class="sidebar-nav" aria-label="Primary navigation">
             <AuthorizeView>
                 <Authorized>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Plan</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="sidebar-link sidebar-primary-link" href="@EntryPageUrls.TripCreate("/trips")" aria-label="New Trip" title="New Trip"><ActionIcon Name="add" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">New Trip</span></a></li>
-                        <li><a class="@LinkClass("/trips", RouteFamily.Trips)" href="/trips" aria-current="@AriaCurrent(RouteFamily.Trips)" aria-label="Trips" title="Trips"><ActionIcon Name="trip" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Trips</span></a></li>
-                        <li><a class="@LinkClass("/favorites", RouteFamily.Favorites)" href="/favorites" aria-current="@AriaCurrent(RouteFamily.Favorites)" aria-label="Favorites" title="Favorites"><ActionIcon Name="favorite" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Favorites</span></a></li>
-                        <li><a class="@LinkClass("/currency-converter", RouteFamily.CurrencyConverter)" href="/currency-converter" aria-current="@AriaCurrent(RouteFamily.CurrencyConverter)" aria-label="Currency converter" title="Currency converter"><ActionIcon Name="refresh" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Currency converter</span></a></li>
-                    </ul>
-                </div>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Review</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="@LinkClass("/inbox/drafts", RouteFamily.Inbox)" href="/inbox/drafts" aria-current="@AriaCurrent(RouteFamily.Inbox)" aria-label="Inbox" title="Inbox"><ActionIcon Name="inbox" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Inbox</span></a></li>
-                        <li>
-                            <a class="@LinkClass("/notifications", RouteFamily.Notifications)" href="/notifications" aria-current="@AriaCurrent(RouteFamily.Notifications)" aria-label="@(IsIconOnlyRail ? NotificationLabel : null)" title="Notifications">
-                                <ActionIcon Name="notification" CssClass="sidebar-link-icon" />
-                                <span class="sidebar-link-label">Notifications</span>
-                                @if (_unreadCount > 0)
-                                {
-                                    <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
-                                    <span class="visually-hidden">@DisplayCount total</span>
-                                }
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Help</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="@LinkClass("/faq", RouteFamily.Faq)" href="/faq" aria-current="@AriaCurrent(RouteFamily.Faq)" aria-label="FAQ" title="FAQ"><ActionIcon Name="help" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">FAQ</span></a></li>
-                        <li><a class="@LinkClass("/about", RouteFamily.About)" href="/about" aria-current="@AriaCurrent(RouteFamily.About)" aria-label="About" title="About"><ActionIcon Name="info" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">About</span></a></li>
-                    </ul>
-                </div>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Account</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="@LinkClass("/profile", RouteFamily.Profile)" href="/profile" aria-current="@AriaCurrent(RouteFamily.Profile)" aria-label="Profile Settings" title="Profile Settings"><ActionIcon Name="settings" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Profile Settings</span></a></li>
-                        <li><a class="sidebar-link" href="MicrosoftIdentity/Account/SignOut" aria-label="Sign out" title="Sign out"><ActionIcon Name="sign-out" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Sign out</span></a></li>
-                    </ul>
-                </div>
+                    @Groups(NavigationCatalog.SignedIn)
                 </Authorized>
                 <NotAuthorized>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Explore</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="@LinkClass("/", RouteFamily.Home)" href="/" aria-current="@AriaCurrent(RouteFamily.Home)" aria-label="Home" title="Home"><ActionIcon Name="home" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Home</span></a></li>
-                    </ul>
-                </div>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Help</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="@LinkClass("/faq", RouteFamily.Faq)" href="/faq" aria-current="@AriaCurrent(RouteFamily.Faq)" aria-label="FAQ" title="FAQ"><ActionIcon Name="help" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">FAQ</span></a></li>
-                        <li><a class="@LinkClass("/about", RouteFamily.About)" href="/about" aria-current="@AriaCurrent(RouteFamily.About)" aria-label="About" title="About"><ActionIcon Name="info" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">About</span></a></li>
-                    </ul>
-                </div>
-                <div class="sidebar-group">
-                    <h2 class="sidebar-group-title">Account</h2>
-                    <ul class="sidebar-links">
-                        <li><a class="sidebar-link" href="MicrosoftIdentity/Account/SignIn" aria-label="Sign in" title="Sign in"><ActionIcon Name="sign-in" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">Sign in</span></a></li>
-                    </ul>
-                </div>
+                    @Groups(NavigationCatalog.Visitor)
                 </NotAuthorized>
             </AuthorizeView>
         </nav>
@@ -140,6 +83,8 @@
     private string? _accountKey;
     private int _unreadCount;
     private NotificationCountState? _countState;
+    private ShellNavigationState? _shell;
+    private bool _isSignedIn;
     private bool _isExpanded = true;
     private bool _isNarrow;
     private bool _drawerOpen;
@@ -154,7 +99,7 @@
     private string ToggleLabel => _isNarrow
         ? (_drawerOpen ? "Close navigation" : "Open navigation")
         : (_isExpanded ? "Collapse navigation" : "Expand navigation");
-    private string RootClass => $"sidebar-shell{(_isExpanded ? " sidebar-expanded" : " sidebar-collapsed")}{(_drawerOpen ? " sidebar-drawer-open" : string.Empty)}{(_interactiveReady ? " sidebar-responsive-ready" : string.Empty)}{(_isNarrow ? " sidebar-narrow" : string.Empty)}";
+    private string RootClass => $"sidebar-shell{(_isExpanded ? " sidebar-expanded" : " sidebar-collapsed")}{(_drawerOpen ? " sidebar-drawer-open" : string.Empty)}{(_interactiveReady ? " sidebar-responsive-ready" : string.Empty)}{(_isNarrow ? " sidebar-narrow" : string.Empty)}{(_isSignedIn ? " sidebar-has-quick-nav" : string.Empty)}";
 
     protected override async Task OnInitializedAsync()
     {
@@ -163,6 +108,12 @@
         AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
         _countState = Services.GetService<NotificationCountState>();
         if (_countState is not null) _countState.Changed += OnNotificationCountChanged;
+        _shell = Services.GetService<ShellNavigationState>();
+        if (_shell is not null)
+        {
+            _shell.SetPath(_currentPath);
+            _shell.DrawerToggleRequested += OnDrawerToggleRequested;
+        }
         await RefreshUnreadCountAsync(await AuthenticationStateProvider.GetAuthenticationStateAsync());
     }
 
@@ -193,15 +144,32 @@
 
     private Task ToggleNavigation()
     {
-        if (_isNarrow) _drawerOpen = !_drawerOpen;
+        if (_isNarrow) SetDrawerOpen(!_drawerOpen);
         else _isExpanded = !_isExpanded;
         return Task.CompletedTask;
     }
 
     private Task CloseDrawer()
     {
-        _drawerOpen = false;
+        SetDrawerOpen(false);
         return Task.CompletedTask;
+    }
+
+    // Every drawer change goes through here so the bottom bar sees the same state.
+    private void SetDrawerOpen(bool open)
+    {
+        _drawerOpen = open;
+        _shell?.SetDrawerOpen(_isNarrow && open);
+    }
+
+    private void OnDrawerToggleRequested()
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (_disposed || !_isNarrow) return;
+            SetDrawerOpen(!_drawerOpen);
+            StateHasChanged();
+        });
     }
 
     [JSInvokable]
@@ -215,16 +183,17 @@
     public async Task OnViewportChanged(bool isNarrow)
     {
         _isNarrow = isNarrow;
-        _drawerOpen = false;
+        SetDrawerOpen(false);
         _isExpanded = true;
         _lastModalOpen = false;
+        _shell?.SetDrawerReady(true);
         await InvokeAsync(StateHasChanged);
     }
 
     [JSInvokable]
     public async Task OnDestinationSelected()
     {
-        _drawerOpen = false;
+        SetDrawerOpen(false);
         _lastModalOpen = false;
         await InvokeAsync(StateHasChanged);
         if (_module is not null)
@@ -242,6 +211,7 @@
         return InvokeAsync(() =>
         {
             _currentPath = path;
+            _shell?.SetPath(path);
             StateHasChanged();
         });
     }
@@ -267,6 +237,13 @@
     }
 
     private async Task RefreshUnreadCountAsync(AuthenticationState state, bool force = false)
+    {
+        _isSignedIn = state.User.Identity?.IsAuthenticated == true;
+        await LoadUnreadCountAsync(state, force);
+        _shell?.SetUnreadCount(_unreadCount);
+    }
+
+    private async Task LoadUnreadCountAsync(AuthenticationState state, bool force)
     {
         var user = state.User;
         var accountKey = user.Identity?.IsAuthenticated == true
@@ -300,30 +277,55 @@
         }
     }
 
-    private string? AriaCurrent(RouteFamily family) => IsCurrent(family) ? "page" : null;
+    private bool IsCurrent(NavigationDestination item)
+        => item.Family is { } family && RouteFamilies.IsMatch(_currentPath, family);
 
-    private string LinkClass(string href, RouteFamily family)
-        => $"sidebar-link{(IsCurrent(family) ? " active" : string.Empty)}";
+    private string? AriaCurrent(NavigationDestination item) => IsCurrent(item) ? "page" : null;
 
-    private bool IsCurrent(RouteFamily family)
-    {
-        var path = _currentPath.TrimEnd('/');
-        if (path.Length == 0) path = "/";
-        return family switch
+    private string LinkClass(NavigationDestination item)
+        => $"sidebar-link{(IsCurrent(item) ? " active" : string.Empty)}";
+
+    private RenderFragment Groups(IReadOnlyList<NavigationGroup> groups) => @<text>
+        @foreach (var group in groups)
         {
-            RouteFamily.Home => path == "/",
-            RouteFamily.Trips => path == "/trips" || path.StartsWith("/trips/", StringComparison.OrdinalIgnoreCase),
-                        RouteFamily.Favorites => path.Equals("/favorites", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/favorites/", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Profile => path.Equals("/profile", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Inbox => path.Equals("/inbox", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/inbox/", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Notifications => path.Equals("/notifications", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.CurrencyConverter => path.Equals("/currency-converter", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.Faq => path.Equals("/faq", StringComparison.OrdinalIgnoreCase),
-            RouteFamily.About => path.Equals("/about", StringComparison.OrdinalIgnoreCase),
-            _ => false
-        };
-    }
+            <div class="sidebar-group">
+                <h2 class="sidebar-group-title">@group.Title</h2>
+                <ul class="sidebar-links">
+                    @foreach (var item in group.Items)
+                    {
+                        <li>@Destination(item)</li>
+                    }
+                </ul>
+            </div>
+        }
+    </text>;
 
+    private RenderFragment Destination(NavigationDestination item) => @<text>
+        @switch (item.Kind)
+        {
+            case DestinationKind.Primary:
+                <a class="sidebar-link sidebar-primary-link" href="@item.Href" aria-label="@item.Label" title="@item.Label"><ActionIcon Name="@item.Icon" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">@item.Label</span></a>
+                break;
+            case DestinationKind.UnreadBadge:
+                <a class="@LinkClass(item)" href="@item.Href" aria-current="@AriaCurrent(item)" aria-label="@(IsIconOnlyRail ? NotificationLabel : null)" title="@item.Label">
+                    <ActionIcon Name="@item.Icon" CssClass="sidebar-link-icon" />
+                    <span class="sidebar-link-label">@item.Label</span>
+                    @if (_unreadCount > 0)
+                    {
+                        <span class="notification-badge" aria-hidden="true">@DisplayCount</span>
+                        <span class="visually-hidden">@DisplayCount total</span>
+                    }
+                </a>
+                break;
+            case DestinationKind.SignIn:
+            case DestinationKind.SignOut:
+                <a class="sidebar-link" href="@item.Href" aria-label="@item.Label" title="@item.Label"><ActionIcon Name="@item.Icon" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">@item.Label</span></a>
+                break;
+            default:
+                <a class="@LinkClass(item)" href="@item.Href" aria-current="@AriaCurrent(item)" aria-label="@item.Label" title="@item.Label"><ActionIcon Name="@item.Icon" CssClass="sidebar-link-icon" /><span class="sidebar-link-label">@item.Label</span></a>
+                break;
+        }
+    </text>;
     private static string DisplayLabel(ClaimsPrincipal user)
         => FirstNonEmpty(user.FindFirst("name")?.Value, user.FindFirst("preferred_username")?.Value,
             user.FindFirst(ClaimTypes.Email)?.Value, user.Identity?.Name) ?? "Account";
@@ -338,6 +340,12 @@
         if (_countState is not null) _countState.Changed -= OnNotificationCountChanged;
         Navigation.LocationChanged -= OnLocationChanged;
         AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        if (_shell is not null)
+        {
+            _shell.DrawerToggleRequested -= OnDrawerToggleRequested;
+            _shell.SetDrawerOpen(false);
+            _shell.SetDrawerReady(false);
+        }
         _selfReference?.Dispose();
         if (_module is not null)
         {
@@ -352,6 +360,4 @@
             }
         }
     }
-
-    private enum RouteFamily { Home, Trips, Favorites, Profile, Inbox, Notifications, CurrencyConverter, Faq, About }
 }

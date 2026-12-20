@@ -5,8 +5,8 @@ public sealed record KeyScreen(string Name, string Path, bool RequiresSignIn);
 
 /// <summary>
 /// One list shared by the scans and the condition tests so coverage cannot drift.
-/// Signed-in screens are listed so the gap is visible; the suite has no authenticated test account yet,
-/// so tests run only <see cref="Public"/> and the rest stay documented here until one exists.
+/// <see cref="Public"/> screens run for everyone; the signed-in screens run only when a storage state was supplied
+/// (see <see cref="E2EEnvironment.SignedInSkipReason"/>), as <see cref="SignedIn"/> in the accessibility scan.
 /// </summary>
 public static class KeyScreens
 {
@@ -19,10 +19,13 @@ public static class KeyScreens
         new("New trip", "/trips/new", true),
         new("Profile", "/profile", true),
         new("Notifications", "/notifications", true),
-        new("Favorites", "/favorites", true)
+        new("Favorites", "/favorites", true),
+        new("Inbox", "/inbox/drafts", true)
     ];
 
     public static IEnumerable<KeyScreen> Public => All.Where(s => !s.RequiresSignIn);
+
+    public static IEnumerable<KeyScreen> SignedIn => All.Where(s => s.RequiresSignIn);
 
     public static TheoryData<string, string> PublicRoutes()
     {

@@ -8,6 +8,7 @@ on:
       - 'specs/035-design-tokens-theme-engine/contracts/**'
       - 'specs/041-brand-identity-palette/contracts/**'
       - 'specs/046-trailhead-identity/contracts/**'
+      - 'specs/047-mobile-bottom-nav/contracts/**'
       - '.github/workflows/ui-quality.yml'
 
 permissions:

@@ -17,7 +17,7 @@
 .app-content {
     min-width: 0;
     max-width: 100%;
-    padding: 0 var(--app-content-gutter) 1.25rem;
+    padding: 0 var(--app-content-gutter) calc(1.25rem + var(--tp-bottom-nav-offset));
 }
 
 /* The main region takes programmatic focus from the skip link; the heading carries the visible cue. */
@@ -62,7 +62,7 @@
     padding: 0.6rem 1.25rem 0.7rem 1.25rem;
     position: fixed;
     width: 100%;
-    z-index: 1000;
+    z-index: var(--tp-z-banner);
 }
 
 #blazor-error-ui .dismiss {
