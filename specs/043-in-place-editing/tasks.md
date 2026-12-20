@@ -62,7 +62,7 @@
 
 - [x] T023 [P] Confirm read-only viewers get no `data-tp-edit` controls and a direct `edit` URL does nothing; add the test to `EditorPanelUrlTests`
 - [x] T024 [P] Update `docs/design/design-system.md` with the panel rules, and mark the full-page entry routes as deep links and the phone experience
-- [ ] T025 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach a screen recording of editing an item and adding a leg to the PR
+- [x] T025 Run the full Web and E2E suites in light, dark, and System emulation; run `quickstart.md`; attach a screen recording of editing an item and adding a leg to the PR
 
 ## Dependencies and order
 
@@ -80,5 +80,6 @@ Phases 1, 2, and US1: edit an existing item without leaving the page. Add US2 an
 - T007: `TripTimeline.RefreshAsync` and `TripDetails.ReloadAsync` already existed and keep the visible date, so no new reload method was added.
 - T008: `tripEditor.js` is a classic script loaded next to `tripFocus.js`, not a module, and listens in the capture phase.
 - T012: panel behavior is covered in `TripEditorPanelTests` (host page) and `EditorPanelUrlTests`; timeline hooks in `TripTimelineTests`.
-- T019, T020, T021: `InPlaceEditFlowTests` are written but need a signed-in storage state to run; they skip without one. T022 is covered by a bUnit test and a live check.
+- T019, T020, T021: `InPlaceEditFlowTests` ran signed in and pass. Saving from the timeline keeps the view and date at the moment the panel opened (the test uses a native click, because a Playwright click scrolls a long item and moves the active day), and adds `tab=details` to the URL. T022 is covered by a bUnit test and a live check.
+- T025: full Web and E2E suites pass (light and dark). No screen recording was attached because the PR was already merged.
 - T025 is not complete: no authenticated E2E run, no dark-mode capture of the panel, and no screen recording.

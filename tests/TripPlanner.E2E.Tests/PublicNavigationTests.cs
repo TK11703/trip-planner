@@ -52,28 +52,41 @@ public class PublicNavigationTests
             .ToBeVisibleAsync();
 
         var nav = page.GetByRole(AriaRole.Navigation, new() { Name = "Primary navigation" });
-        await Assertions.Expect(nav).ToBeVisibleAsync();
+        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        var isPhone = viewportName == "phone";
 
         // FAQ
-        await nav.GetByRole(AriaRole.Link, new() { Name = "FAQ", Exact = true }).ClickAsync();
+        await ClickNavLinkAsync(page, nav, isPhone, "FAQ");
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/faq$"));
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Frequently asked questions" }))
             .ToBeVisibleAsync();
 
         // About
-        await nav.GetByRole(AriaRole.Link, new() { Name = "About", Exact = true }).ClickAsync();
+        await ClickNavLinkAsync(page, nav, isPhone, "About");
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/about$"));
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "A private home for your travel plans" }))
             .ToBeVisibleAsync();
 
         // ...and back to where we started.
-        await nav.GetByRole(AriaRole.Link, new() { Name = "Home", Exact = true }).ClickAsync();
+        await ClickNavLinkAsync(page, nav, isPhone, "Home");
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = LandingHeading }))
             .ToBeVisibleAsync();
 
         // A signed-out visitor is never offered a signed-in surface.
         await Assertions.Expect(nav.GetByRole(AriaRole.Link, new() { Name = "Trips", Exact = true }))
             .ToHaveCountAsync(0);
+    }
+
+    // On a phone the navigation lives in a drawer that has to be opened first.
+    private static async Task ClickNavLinkAsync(IPage page, ILocator nav, bool isPhone, string name)
+    {
+        if (isPhone)
+        {
+            await page.Locator(".sidebar-toggle").ClickAsync();
+            await page.Locator("#sidebar-content[role='dialog']").WaitForAsync();
+        }
+
+        await nav.GetByRole(AriaRole.Link, new() { Name = name, Exact = true }).ClickAsync();
     }
 
     /// <summary>
