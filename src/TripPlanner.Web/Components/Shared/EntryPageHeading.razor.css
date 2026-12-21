@@ -59,9 +59,11 @@ h1 {
 
 .entry-page-subtitle {
     flex: 1 1 15rem;
+    min-width: 0;
     margin: 0;
     color: var(--tp-muted);
     font-size: .875rem;
+    overflow-wrap: anywhere;
 }
 
 .entry-page-actions {
@@ -92,6 +94,41 @@ h1 {
         background: Canvas;
         color: CanvasText;
         border-color: CanvasText;
+    }
+}
+
+/* Trip page: a long name wraps (three lines on a phone, two from 768px) and the full name stays in the title attribute. */
+.entry-page-heading-wrap h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: var(--tp-text-xl);
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+@media (min-width: 768px) {
+    .entry-page-heading-wrap h1 {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        font-size: var(--tp-text-2xl);
+    }
+}
+
+/* On a phone the breadcrumb sits under the title; the hamburger is hidden there, so no space is reserved for it. */
+@media (max-width: 767.98px) {
+    .entry-page-heading-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--tp-space-1);
+        padding-block: var(--tp-space-3);
+        padding-inline-start: var(--app-content-gutter, 1.25rem);
+    }
+}
+
+@media print {
+    .entry-page-heading-wrap h1 {
+        display: block;
     }
 }
 

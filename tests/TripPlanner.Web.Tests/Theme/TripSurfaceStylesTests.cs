@@ -69,13 +69,23 @@ public class TripSurfaceStylesTests
     [Fact]
     public void StackedTable_OnlyAppliesBelowTheTabletBreakpoint_AndKeepsHeadersAccessible()
     {
-        var stacked = SurfacesCss.Split("@media screen and (max-width: 767.98px)")[1].Split("/* ===== Maps")[0];
+        var stackedMatch = Regex.Match(SurfacesCss.Replace("\r\n", "\n"), @"@media screen and \(max-width: 767\.98px\)\s*\{(?<body>.*?)\n\}\n", RegexOptions.Singleline);
+        Assert.True(stackedMatch.Success, "The stacked-table media block is missing.");
+        var stacked = stackedMatch.Groups["body"].Value;
         Assert.Contains("attr(data-label)", stacked);
+        Assert.Contains("attr(data-label) / \"\"", stacked);
         Assert.Contains("clip-path: inset(50%);", stacked);
-        // Must out-rank the labelled-cell grid rule, or empty cells show a lone label.
-        Assert.Contains("td[data-label]:not(:first-child):empty {\n        display: none;", stacked.Replace("\r\n", "\n"));
+        // The empty cell stays in the accessibility tree (display: none would shift later cells under the wrong header),
+        // and the rule must out-rank the labelled-cell grid rule or empty cells show a lone label.
+        var normalized = stacked;
+        Assert.DoesNotContain(":empty {\n        display: none;", normalized);
+        Assert.Contains("td[data-label]:not(:first-child):empty {\n        display: block;\n        padding: 0;", normalized);
+        Assert.Contains("td[data-label]:not(:first-child):empty::before {\n        content: none;", normalized);
+        Assert.True(
+            normalized.LastIndexOf(":empty {", StringComparison.Ordinal) > normalized.IndexOf("display: grid;", StringComparison.Ordinal),
+            "The empty-cell rule must come after the grid rule.");
 
         var wide = SurfacesCss.Split("@media (min-width: 768px)")[1].Split("}")[0];
-        Assert.Contains("min-width: 64rem;", wide);
+        Assert.Contains("min-width: 43rem;", wide);
     }
 }

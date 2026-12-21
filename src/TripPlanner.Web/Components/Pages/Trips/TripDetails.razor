@@ -27,13 +27,17 @@ else if (_trip is null)
 }
 else
 {
-    <EntryPageHeading Title="@_trip.Name" Context="@(!string.IsNullOrWhiteSpace(_trip.Description) ? _trip.Description : "A description was not provided.")" Icon="trip" Breadcrumbs="TripBreadcrumbs" />
+    <EntryPageHeading Title="@_trip.Name" Context="@(!string.IsNullOrWhiteSpace(_trip.Description) ? _trip.Description : "A description was not provided.")" Icon="trip" Breadcrumbs="TripBreadcrumbs" WrapTitle="true" />
 
     <div class="card mb-4 trip-summary-card">
         <div class="card-body">
             <div class="row g-3 align-items-center">
                 <div class="col-12 col-md">
                     <p class="mb-0 trip-travel-dates">Traveling from @_trip.StartDate.ToString("MMM d, yyyy") to @_trip.EndDate.ToString("MMM d, yyyy")</p>
+                    <ul class="trip-counts list-unstyled d-print-none" aria-label="Trip size">
+                        <li class="tp-count-chip"><ActionIcon Name="leg" /><span>@CountText(_trip.Legs.Count, "leg")</span></li>
+                        <li class="tp-count-chip"><ActionIcon Name="item" /><span>@CountText(_trip.TrackedItems.Count, "item")</span></li>
+                    </ul>
                 </div>
                 <div class="col-12 col-md-auto">
                     <div class="trip-header-actions entry-page-actions">
@@ -73,7 +77,7 @@ else
     </nav>
     @if (!_trip.IsOwner)
     {
-        <p><span class="badge @AccessBadgeClass">Shared - @AccessLevelLabel</span></p>
+        <p><span class="badge @AccessBadgeClass"><ActionIcon Name="share" CssClass="me-1 align-text-bottom" />Shared - @AccessLevelLabel</span></p>
     }
     var itinerary = TripPrintFormatting.BuildItineraryTable(_trip);
     @if (_showDetails)
@@ -370,6 +374,7 @@ else
 
     private bool CanEditContent => _trip is not null && (_trip.IsOwner || _trip.AccessLevel == TripAccessLevel.Collaborator);
     private string AccessLevelLabel => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "Collaborator" : "Viewer";
+    private static string CountText(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
     private string AccessBadgeClass => _trip?.AccessLevel == TripAccessLevel.Collaborator ? "tp-badge-success" : "tp-badge-neutral";
 
     private static string AccessBadge(TripAccessLevel level) => level switch

@@ -83,16 +83,16 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/048-dashboard-now/plan.md
+at specs/049-trip-surfaces-trailhead/plan.md
 The UI redesign is split into features 035-039 (tokens and theme engine, app shell,
 core components, trip surfaces, accessibility gates) and follow-up design features
 041-045 (identity and palette, feedback patterns, in-place editing, inbox review,
 trip page and navigation); those were built as stacked branches.
 From feature 046 on, branches are cut from main and merged to main on completion;
-they are not stacked. Feature 046 (Trailhead identity) supersedes the Coastline palette
-from 041, and features 046 and 047 (mobile bottom tab bar) are merged to main; features
-048-050 (dashboard, table stacking, form disclosure) each branch from main and merge back
-to main on completion. Feature 048 (signed-in dashboard, Home) is the current feature.
+they are not stacked. Features 046 (Trailhead identity), 047 (mobile bottom tab bar) and
+048 (signed-in dashboard) are merged to main; 046 supersedes the Coastline palette from 041.
+Feature 049 (trip surfaces in the Trailhead look) is in open PR #25 and is the current feature;
+feature 050 (form disclosure) branches from main and merges back to main on completion.
 Currency feature 034 was rolled back. Its simplified scope is recorded in
 specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
 tasks, and contracts are superseded and must not be executed.

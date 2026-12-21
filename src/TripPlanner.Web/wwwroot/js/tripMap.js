@@ -55,13 +55,14 @@ function ensureLeaflet() {
     return leafletPromise;
 }
 
-function configureDefaultIcon(L) {
-    // Point Leaflet's default marker at the bundled images.
-    delete L.Icon.Default.prototype._getIconUrl;
-    L.Icon.Default.mergeOptions({
-        iconUrl: 'lib/leaflet/images/marker-icon.png',
-        iconRetinaUrl: 'lib/leaflet/images/marker-icon-2x.png',
-        shadowUrl: 'lib/leaflet/images/marker-shadow.png'
+function createMarkerIcon(L) {
+    // The pin is drawn in CSS from design tokens; the html is a constant string and no data reaches it.
+    return L.divIcon({
+        className: 'tp-map-marker',
+        html: '<span class="tp-map-pin"></span>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 44],
+        popupAnchor: [0, -40]
     });
 }
 
@@ -95,14 +96,16 @@ function buildPopup(point, dotNetRef) {
 export async function init(element, points, dotNetRef, options) {
     await ensureLeaflet();
     const L = window.L;
-    configureDefaultIcon(L);
+    const icon = createMarkerIcon(L);
 
     const map = L.map(element, { scrollWheelZoom: true });
     L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
 
     const markers = [];
     for (const point of points ?? []) {
-        const marker = L.marker([point.latitude, point.longitude]).addTo(map);
+        const marker = L.marker([point.latitude, point.longitude], { icon }).addTo(map);
+        // A div icon has no alt text, so give it the same accessible name the image marker had. The element only exists once the map has a view.
+        marker.on('add', () => marker.getElement()?.setAttribute('aria-label', 'Marker'));
         marker.bindPopup(buildPopup(point, dotNetRef));
         markers.push(marker);
     }

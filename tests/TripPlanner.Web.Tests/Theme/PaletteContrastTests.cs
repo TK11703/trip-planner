@@ -15,6 +15,7 @@ public class PaletteContrastTests
         { "muted", "page", 4.5 }, { "muted", "surface-raised", 4.5 }, { "muted", "surface", 4.5 },
         { "subtle", "surface-raised", 4.5 }, { "subtle", "surface", 4.5 },
         { "link", "surface-raised", 4.5 }, { "link", "page", 4.5 }, { "link", "surface", 4.5 },
+        { "link", "surface-overlay", 4.5 }, { "muted", "surface-overlay", 4.5 },
         { "on-primary", "primary", 4.5 }, { "on-primary", "primary-hover", 4.5 },
         { "link", "primary-soft", 4.5 }, { "text", "primary-soft", 4.5 }, { "muted", "primary-soft", 4.5 },
         { "secondary", "surface-raised", 4.5 }, { "secondary", "secondary-soft", 4.5 }, { "on-secondary", "secondary", 4.5 },

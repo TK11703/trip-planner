@@ -24,6 +24,13 @@
     .trip-detail-tabs .nav-link { flex: 1; text-align: center; padding-inline: .5rem; }
 }
 .trip-header-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+.trip-summary-card .row > * { min-width: 0; }
+.trip-counts { display: flex; flex-wrap: wrap; gap: var(--tp-space-2); margin: var(--tp-space-2) 0 0; padding: 0; }
+@media (max-width: 767.98px) {
+    /* Touch-sized view toggle, day stepper, and jump menu; the toolbars already wrap. */
+    .card-header .btn-group > .btn,
+    .card-header .dropdown > .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tp-target-min); }
+}
 .trip-header-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2.75rem; padding-inline: 1rem; }
 @media (max-width: 575.98px) {
     .trip-header-actions { justify-content: stretch; }
