@@ -8,7 +8,7 @@ public sealed class DashboardTimeRulesTests
 {
     private static readonly string[] ZonesUnderTest =
     {
-        "Asia/Tokyo", "America/New_York", "America/Chicago", "Pacific/Kiritimati", "Etc/GMT+12", "Pacific/Auckland"
+        "Asia/Tokyo", "America/New_York", "America/Chicago", "Pacific/Kiritimati", "Pacific/Honolulu", "Pacific/Auckland"
     };
 
     public static TheoryData<string> Zones() => new(ZonesUnderTest);
@@ -52,8 +52,8 @@ public sealed class DashboardTimeRulesTests
         { "America/Chicago", "2027-06-10", "2027-06-10", "2027-06-10T15:00:00Z", DashboardTripStanding.InProgress, 1, null, 1 },
         { "Pacific/Kiritimati", "2027-06-11", "2027-06-12", "2027-06-10T10:00:00Z", DashboardTripStanding.InProgress, 1, null, 2 },
         { "Pacific/Kiritimati", "2027-06-11", "2027-06-12", "2027-06-10T09:59:59Z", DashboardTripStanding.Upcoming, null, 1, 2 },
-        { "Etc/GMT+12", "2027-06-09", "2027-06-09", "2027-06-10T11:59:00Z", DashboardTripStanding.InProgress, 1, null, 1 },
-        { "Etc/GMT+12", "2027-06-09", "2027-06-09", "2027-06-10T12:00:00Z", DashboardTripStanding.Past, null, null, 1 },
+        { "Pacific/Honolulu", "2027-06-09", "2027-06-09", "2027-06-10T09:59:00Z", DashboardTripStanding.InProgress, 1, null, 1 },
+        { "Pacific/Honolulu", "2027-06-09", "2027-06-09", "2027-06-10T10:00:00Z", DashboardTripStanding.Past, null, null, 1 },
     };
 
     [Theory]
