@@ -97,30 +97,6 @@
     min-height: var(--tp-target-min);
 }
 
-/* Actions that sit on the hero photograph use the fixed on-image tokens. */
-.hero-welcome .btn-light {
-    --bs-btn-color: var(--tp-hero-bg);
-    --bs-btn-bg: var(--tp-on-image);
-    --bs-btn-border-color: var(--tp-on-image);
-    --bs-btn-hover-color: var(--tp-hero-bg);
-    --bs-btn-hover-bg: var(--tp-on-image-muted);
-    --bs-btn-hover-border-color: var(--tp-on-image-muted);
-    --bs-btn-active-color: var(--tp-hero-bg);
-    --bs-btn-active-bg: var(--tp-on-image-muted);
-    --bs-btn-active-border-color: var(--tp-on-image-muted);
-}
-
-.hero-welcome .btn-outline-light {
-    --bs-btn-color: var(--tp-on-image);
-    --bs-btn-border-color: var(--tp-on-image-border);
-    --bs-btn-hover-color: var(--tp-hero-bg);
-    --bs-btn-hover-bg: var(--tp-on-image);
-    --bs-btn-hover-border-color: var(--tp-on-image);
-    --bs-btn-active-color: var(--tp-hero-bg);
-    --bs-btn-active-bg: var(--tp-on-image);
-    --bs-btn-active-border-color: var(--tp-on-image);
-}
-
 /* ===== Surfaces ===== */
 .brand-surface,
 .modern-card,

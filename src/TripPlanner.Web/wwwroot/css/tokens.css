@@ -111,20 +111,6 @@
     --tp-item-magenta-chip: light-dark(color-mix(in srgb, var(--tp-item-magenta) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-magenta) 22%, var(--tp-surface-raised)));
     --tp-item-navy-chip: light-dark(color-mix(in srgb, var(--tp-item-navy) 18%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-item-navy) 22%, var(--tp-surface-raised)));
 
-    /* Image overlays (photo hero): fixed, not theme-aware */
-    --tp-hero-bg: #0B1812;
-    --tp-hero-scrim-strong: #0B1812E0;
-    --tp-hero-scrim-mid: #0B1812B8;
-    --tp-hero-scrim-soft: #0B181259;
-    --tp-hero-scrim-mobile-strong: #0B1812D1;
-    --tp-hero-scrim-mobile-soft: #0B1812B3;
-    --tp-on-image: #FFFFFF;
-    --tp-on-image-muted: #FFFFFFE0;
-    --tp-on-image-border: #FFFFFF99;
-    --tp-on-image-chip-bg: #FFFFFF24;
-    --tp-on-image-chip-border: #FFFFFF47;
-    --tp-shadow-hero: 0 1.25rem 3rem #00000052;
-
     /* Print: fixed light, ink-friendly */
     --tp-print-bg: #FFFFFF;
     --tp-print-text: #000000;

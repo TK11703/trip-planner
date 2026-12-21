@@ -57,7 +57,7 @@ Status colors (success, warning, danger, info and their soft and on-* companions
 | `--tp-shadow-overlay` | Day `0 12px 32px #1B2A222E`; Night `0 12px 32px #000000A6` |
 | `--tp-shadow-color` | Day `#1B2A2226`; Night `#000000A6` |
 | `--tp-timeline-band*` | Unchanged formulas; they derive from `--tp-primary` and follow it |
-| `--tp-hero-*` | Photo-overlay scrims retinted from navy `#08141E` to deep forest `#0B1812`; alpha values unchanged; fixed in both themes |
+| `--tp-hero-*` | Photo-overlay scrims retinted from navy `#08141E` to deep forest `#0B1812`; alpha values unchanged; fixed in both themes. Removed in feature 048 (the photo hero was retired, along with `--tp-on-image*` and `--tp-shadow-hero`) |
 | `--tp-map-tile-filter` | Day `sepia(.15) saturate(.9)` (was `none`); Night unchanged |
 
 The marigold accent MUST NOT be used for any state (error, warning, selected, unread). Danger remains the only red. In Night, marigold and the warning amber are close in hue; the accent is therefore never placed beside a warning as the same kind of signal, and warnings always carry an icon and text.

@@ -4,6 +4,7 @@ using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.UI;
 using TripPlanner.Web.Features.Profile;
 using TripPlanner.Web.Features.Trips;
+using TripPlanner.Web.Features.Dashboard;
 using TripPlanner.Web.Features.Theme;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Features.Maps;
@@ -49,6 +50,12 @@ public static class WebApplicationBuilderExtensions
         .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
 
         builder.Services.AddHttpClient<ITripUpdatesApiClient, TripUpdatesApiClient>(client =>
+        {
+            client.BaseAddress = new Uri("https+http://api");
+        })
+        .AddHttpMessageHandler<AuthenticatedApiTokenHandler>();
+
+        builder.Services.AddHttpClient<IDashboardApiClient, DashboardApiClient>(client =>
         {
             client.BaseAddress = new Uri("https+http://api");
         })

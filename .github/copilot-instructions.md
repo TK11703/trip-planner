@@ -89,11 +89,10 @@ core components, trip surfaces, accessibility gates) and follow-up design featur
 041-045 (identity and palette, feedback patterns, in-place editing, inbox review,
 trip page and navigation); those were built as stacked branches.
 From feature 046 on, branches are cut from main and merged to main on completion;
-they are not stacked. Features 046 (Trailhead identity) and 047 (mobile bottom tab bar)
-are merged to main; 046 supersedes the Coastline palette from 041. Feature 048 (dashboard)
-is in open PR #23; features 049-050 (trip surfaces, form disclosure) each branch from main
-and merge back to main on completion, and do not depend on 048.
-Feature 049 (trip surfaces in the Trailhead look) is the current feature.
+they are not stacked. Features 046 (Trailhead identity), 047 (mobile bottom tab bar) and
+048 (signed-in dashboard) are merged to main; 046 supersedes the Coastline palette from 041.
+Feature 049 (trip surfaces in the Trailhead look) is in open PR #25 and is the current feature;
+feature 050 (form disclosure) branches from main and merges back to main on completion.
 Currency feature 034 was rolled back. Its simplified scope is recorded in
 specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
 tasks, and contracts are superseded and must not be executed.

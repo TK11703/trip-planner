@@ -9,6 +9,7 @@ on:
       - 'specs/041-brand-identity-palette/contracts/**'
       - 'specs/046-trailhead-identity/contracts/**'
       - 'specs/047-mobile-bottom-nav/contracts/**'
+      - 'specs/048-dashboard-now/contracts/**'
       - 'specs/049-trip-surfaces-trailhead/contracts/**'
       - '.github/workflows/ui-quality.yml'
 

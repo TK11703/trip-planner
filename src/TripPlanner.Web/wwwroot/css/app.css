@@ -349,80 +349,6 @@
 
 .brand-surface-title { font-weight: 800; letter-spacing: -.03em; }
 
-.hero-welcome {
-    position: relative;
-    margin-inline: calc(-1 * var(--app-content-gutter, 0px));
-    overflow: hidden;
-    border-radius: 0;
-    min-height: 22rem;
-    display: flex;
-    align-items: center;
-    /* Santorini caldera photo (see img/brand/ATTRIBUTION.md); the scrim keeps text readable. */
-    background:
-        linear-gradient(90deg, var(--tp-hero-scrim-strong) 0%, var(--tp-hero-scrim-mid) 45%, var(--tp-hero-scrim-soft) 100%),
-        url("../img/brand/home-hero.jpg") center 40% / cover no-repeat;
-    background-color: var(--tp-hero-bg);
-    color: var(--tp-on-image);
-}
-
-.hero-welcome > .row { width: 100%; }
-
-.hero-welcome .text-secondary,
-.hero-welcome .lead { color: var(--tp-on-image-muted) !important; } /* beats the global .text-secondary rule */
-
-.hero-welcome .btn-outline-light { border-color: var(--tp-on-image-border); }
-
-.hero-media {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 22rem;
-    border-radius: var(--tp-radius-lg);
-    box-shadow: var(--tp-shadow-hero);
-}
-
-.transport-cues {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.transport-cue {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .35rem .75rem;
-    border-radius: var(--tp-radius-pill);
-    background: var(--tp-on-image-chip-bg);
-    border: 1px solid var(--tp-on-image-chip-border);
-    font-size: .85rem;
-    font-weight: 600;
-}
-
-.transport-cue .transport-glyph { font-size: 1rem; line-height: 1; }
-
-.planning-tip {
-    display: flex;
-    gap: .75rem;
-    align-items: flex-start;
-}
-
-.planning-tip-badge {
-    flex: 0 0 auto;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--tp-radius-md);
-    display: inline-grid;
-    place-items: center;
-    font-size: 1.15rem;
-    color: var(--tp-primary);
-    background: color-mix(in srgb, var(--tp-primary) 16%, var(--tp-surface-raised));
-    border: 1px solid color-mix(in srgb, var(--tp-primary) 40%, var(--tp-border));
-}
-
 /* Button colors come from bootstrap-bridge.css. */
 
 /* Destructive actions stay neutral until reached for, so they never compete with the primary save. */
@@ -637,8 +563,6 @@
 .text-secondary { color: var(--tp-muted) !important; } /* beats Bootstrap's !important .text-secondary utility */
 
 @media (max-width: 767.98px) {
-    .hero-welcome { background: linear-gradient(180deg, var(--tp-hero-scrim-mobile-strong), var(--tp-hero-scrim-mobile-soft)), url("../img/brand/home-hero.jpg") center 40% / cover no-repeat; background-color: var(--tp-hero-bg); }
-    .hero-media { max-height: 16rem; }
     .brand-surface { padding: 1rem; }
     .navbar .btn, .navbar .nav-link { min-height: 44px; display: inline-flex; align-items: center; }
 }

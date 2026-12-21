@@ -7,6 +7,14 @@ public static class QueryLimits
     public const int DefaultTripPage = 1;
     public const int DefaultTripPageSize = 12;
     public const int MaxTripPageSize = 50;
+    public const int DefaultDashboardTripLimit = 6;
+    public const int MaxDashboardTripLimit = 12;
+
+    public static int CoerceDashboardTripLimit(int requested)
+    {
+        if (requested < 1) return DefaultDashboardTripLimit;
+        return Math.Min(requested, MaxDashboardTripLimit);
+    }
 
     public static int CoerceRecentTripLimit(int? requested)
     {

@@ -1,0 +1,59 @@
+<section class="dash-now" data-phase="@(InProgress ? "in-progress" : "upcoming")" aria-labelledby="dash-now-heading">
+    <h2 id="dash-now-heading" class="dash-now-eyebrow" tabindex="-1">@(InProgress ? "Happening now" : "Coming up")</h2>
+    <h3 class="dash-now-name"><a href="@TripHref">@Trip.Name</a></h3>
+    <p class="dash-status">@StatusText</p>
+    @if (InProgress)
+    {
+        <div class="dash-progress" role="progressbar" aria-label="Trip progress"
+             aria-valuemin="0" aria-valuemax="@Trip.TotalDays" aria-valuenow="@(Trip.DayNumber ?? 0)" aria-valuetext="@StatusText"
+             style="@ProgressStyle"><span class="dash-progress-fill"></span></div>
+    }
+    @if (Trip.NextUp.Count > 0)
+    {
+        <ol class="dash-nextup" aria-label="Next up">
+            @foreach (var item in Trip.NextUp)
+            {
+                <li class="dash-nextup-item">
+                    <span class="dash-nextup-icon" aria-hidden="true">
+                        @if (item.Kind == DashboardNextUpKind.TravelLeg)
+                        {
+                            <ActionIcon Name="@item.TypeKey" />
+                        }
+                        else
+                        {
+                            <TrackedItemIcon Type="@item.TypeKey" />
+                        }
+                    </span>
+                    <div class="dash-nextup-body">
+                        <p class="dash-nextup-title">@item.Title</p>
+                        <p class="dash-nextup-meta"><span class="dash-nextup-type">@DashboardFormatting.TypeLabel(item.TypeKey)</span><time datetime="@item.StartLocal.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture)">@DashboardFormatting.FormatWhen(item.StartLocal, item.StartTimeZoneId)</time></p>
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+    else if (Trip.PlannedItemCount == 0)
+    {
+        <p class="dash-empty">Nothing planned yet</p>
+    }
+    else
+    {
+        <p class="dash-empty">Nothing else planned</p>
+    }
+    <div class="dash-now-actions">
+        <a class="btn btn-primary dash-open" href="@TripHref">Open trip<span class="visually-hidden"> @Trip.Name</span></a>
+        @if (Trip.CanAddItems && Trip.NextUp.Count == 0)
+        {
+            <a class="btn btn-outline-primary dash-add" href="@DashboardFormatting.AddItemUrl(Trip.TripId)">@(Trip.PlannedItemCount == 0 ? "Add the first item" : "Add an item")</a>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public DashboardNowTrip Trip { get; set; } = default!;
+
+    private bool InProgress => Trip.Phase == DashboardTripPhase.InProgress;
+    private string TripHref => DashboardFormatting.TripUrl(Trip.TripId);
+    private string StatusText => DashboardFormatting.StatusText(Trip);
+    private string ProgressStyle => $"--dash-progress: {DashboardFormatting.ProgressPercent(Trip.DayNumber ?? 0, Trip.TotalDays)}";
+}
