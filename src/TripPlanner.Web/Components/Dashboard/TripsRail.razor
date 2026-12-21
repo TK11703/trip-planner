@@ -1,0 +1,23 @@
+@if (Trips.Count > 0)
+{
+    <section class="dash-trips" aria-labelledby="dash-trips-heading">
+        <div class="dash-trips-head">
+            <h2 id="dash-trips-heading" class="dash-trips-title">Your trips</h2>
+            <a class="dash-all-trips" href="@DashboardFormatting.AllTripsPath">All trips</a>
+        </div>
+        <div class="dash-rail" role="region" aria-label="Your trips, scrolling list" tabindex="0">
+            <ul class="dash-rail-list">
+                @foreach (var trip in Trips)
+                {
+                    <li class="dash-rail-item">
+                        <TripCard Trip="trip" ShowAccess="true" />
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TripSummary> Trips { get; set; } = Array.Empty<TripSummary>();
+}

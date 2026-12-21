@@ -13,6 +13,7 @@ public static class KeyScreens
     public static readonly IReadOnlyList<KeyScreen> All =
     [
         new("Home", "/", false),
+        new("Home (signed in)", "/", true),
         new("FAQ", "/faq", false),
         new("About", "/about", false),
         new("Trips", "/trips", true),

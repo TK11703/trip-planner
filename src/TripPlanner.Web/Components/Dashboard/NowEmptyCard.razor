@@ -1,0 +1,11 @@
+<section class="dash-now dash-now-empty" data-kind="@(Kind == NowEmptyKind.NoTrips ? "no-trips" : "no-upcoming")" aria-labelledby="dash-now-heading">
+    <h2 id="dash-now-heading" class="dash-now-eyebrow" tabindex="-1">@(Kind == NowEmptyKind.NoTrips ? "Plan a trip" : "Nothing coming up")</h2>
+    <p class="dash-empty-lead">@(Kind == NowEmptyKind.NoTrips
+        ? "Start with a name and dates, then add stays, activities, and reservations as your plan takes shape."
+        : "You don't have a trip coming up. Start a new one whenever you're ready.")</p>
+    <a class="btn btn-primary dash-plan" href="@DashboardFormatting.PlanTripUrl()">Plan a trip</a>
+</section>
+
+@code {
+    [Parameter] public NowEmptyKind Kind { get; set; }
+}

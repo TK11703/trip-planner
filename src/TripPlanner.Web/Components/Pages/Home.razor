@@ -1,89 +1,17 @@
 @page "/"
 @rendermode InteractiveServer
+@using TripPlanner.Web.Components.Dashboard
 
 <PageTitle>Trip Planner</PageTitle>
 
-<EntryPageHeading Title="Home" Icon="home" />
-
-<section class="hero-welcome p-4 p-md-5 mb-4">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7 col-xl-6">
-            <p class="brand-eyebrow text-white-50">Plan trips with confidence</p>
-            <h2 class="display-5 fw-bold mb-3">Plan your next great trip before you pack.</h2>
-            <p class="lead mb-4">Bring stays, activities, reservations, and day-by-day plans into one clear trip plan built for calm, confident travel by car, train, plane, or boat.</p>
-            <AuthorizeView>
-                <Authorized>
-                    <div class="d-flex flex-wrap gap-2 mb-4">
-                        <a class="btn btn-light btn-lg fw-semibold" href="@TripPlanner.Web.Features.EntryPages.EntryPageUrls.TripCreate("/")">Plan a trip</a>
-                        <a class="btn btn-outline-light btn-lg" href="/trips">Review recent trips</a>
-                    </div>
-                </Authorized>
-                <NotAuthorized>
-                    <div class="d-flex flex-wrap gap-2 mb-4">
-                        <a class="btn btn-light btn-lg fw-semibold" href="MicrosoftIdentity/Account/SignIn">Sign in to begin</a>
-                        <a class="btn btn-outline-light btn-lg" href="/about">See how it works</a>
-                    </div>
-                </NotAuthorized>
-            </AuthorizeView>
-
-            <ul class="transport-cues" aria-label="Ways to travel">
-                <li class="transport-cue"><span class="transport-glyph" aria-hidden="true"><ActionIcon Name="car" /></span> Car</li>
-                <li class="transport-cue"><span class="transport-glyph" aria-hidden="true"><ActionIcon Name="train" /></span> Train</li>
-                <li class="transport-cue"><span class="transport-glyph" aria-hidden="true"><ActionIcon Name="flight" /></span> Plane</li>
-                <li class="transport-cue"><span class="transport-glyph" aria-hidden="true"><ActionIcon Name="boat" /></span> Boat</li>
-            </ul>
-        </div>
-    </div>
-</section>
-
 <AuthorizeView>
     <Authorized>
-        <RecentTripsList />
+        <EntryPageHeading Title="Home" Icon="home" />
+        <DashboardView />
     </Authorized>
-</AuthorizeView>
-
-<section class="mb-4" aria-labelledby="planning-tips-heading">
-    <p class="brand-eyebrow mb-1">Tips for a smoother trip</p>
-    <h2 id="planning-tips-heading" class="h3 mb-3">Small habits that make big trips easier</h2>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100 modern-card">
-                <div class="card-body planning-tip">
-                    <span class="planning-tip-badge" aria-hidden="true"><ActionIcon Name="clock" /></span>
-                    <div>
-                        <h3 class="h6 mb-1">Leave buffers between legs</h3>
-                        <p class="mb-0 text-secondary">Add a little time around transfers so a late train or flight doesn't unravel the rest of the day.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 modern-card">
-                <div class="card-body planning-tip">
-                    <span class="planning-tip-badge" aria-hidden="true"><ActionIcon Name="folder" /></span>
-                    <div>
-                        <h3 class="h6 mb-1">Group plans by day</h3>
-                        <p class="mb-0 text-secondary">Keep each day's stays, activities, and reservations together so you always know what's next.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 modern-card">
-                <div class="card-body planning-tip">
-                    <span class="planning-tip-badge" aria-hidden="true"><ActionIcon Name="pin" /></span>
-                    <div>
-                        <h3 class="h6 mb-1">Keep details close</h3>
-                        <p class="mb-0 text-secondary">Save confirmation numbers and departure times next to each stop so they're ready when you travel.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<AuthorizeView>
     <NotAuthorized>
+        <VisitorHero />
+
         <div class="row g-3">
             <div class="col-md-4">
                 <div class="card h-100 modern-card">

@@ -48,15 +48,16 @@ public class BrandCopyContractTests : BunitContext
     }
 
     [Fact]
-    public void PublicHome_IncludesHelpfulPlanningGuidance()
+    public void PublicHome_HasNoPlanningTips()
     {
         this.AddAuthorization().SetNotAuthorized();
         Services.AddSingleton<ITripApiClient>(new StubTripApiClient());
 
         var cut = Render<CascadingAuthenticationState>(p => p.AddChildContent<HomePage>());
 
-        Assert.Contains("Leave buffers between legs", cut.Markup);
-        Assert.Contains("Group plans by day", cut.Markup);
+        Assert.DoesNotContain("Leave buffers between legs", cut.Markup);
+        Assert.DoesNotContain("Group plans by day", cut.Markup);
+        Assert.DoesNotContain("Small habits that make big trips easier", cut.Markup);
     }
 
     [Fact]

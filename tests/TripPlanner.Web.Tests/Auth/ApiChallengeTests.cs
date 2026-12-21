@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Web;
+using TripPlanner.Web.Components.Dashboard;
 using TripPlanner.Web.Components.Pages.Trips;
-using TripPlanner.Web.Components.Trips;
 using TripPlanner.Web.Features.Authentication;
+using TripPlanner.Web.Features.Dashboard;
 using TripPlanner.Web.Features.Trips;
 using TripPlanner.Web.Tests.Infrastructure;
 using Xunit;
@@ -32,34 +33,40 @@ public class ApiChallengeTests : BunitContext
         var handler = new FakeChallengeHandler(handles: true);
         Arrange(challenge, handler);
 
-        var cut = Render<RecentTripsList>();
+        var cut = Render<DashboardView>();
 
         cut.WaitForAssertion(() => Assert.Same(challenge, handler.Received));
         Assert.DoesNotContain("IDW10502", cut.Markup, StringComparison.Ordinal);
-        Assert.DoesNotContain("couldn't load your trips", cut.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("couldn't load your dashboard", cut.Markup, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[role=alert]"));
     }
 
     [Fact]
-    public void GenuineFailureIsStillRendered()
+    public void GenuineFailureIsStillRendered_AsTheFixedMessage_NotTheExceptionText()
     {
+        // Tightened in 048 (FR-030, SC-012, research D13): the failure is still shown, but as fixed text.
+        // The exception message is no longer rendered.
         var handler = new FakeChallengeHandler(handles: false);
         Arrange(new HttpRequestException("The trip service is unavailable."), handler);
 
-        var cut = Render<RecentTripsList>();
+        var cut = Render<DashboardView>();
 
-        cut.WaitForAssertion(() => Assert.Contains("The trip service is unavailable.", cut.Markup, StringComparison.Ordinal));
+        cut.WaitForAssertion(() => Assert.Contains(FixedFailureMessage, cut.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("The trip service is unavailable.", cut.Markup, StringComparison.Ordinal);
     }
 
     [Fact]
     public void FailureIsRenderedWhenNoChallengeHandlerIsRegistered()
     {
-        // The handler is resolved optionally, so a missing registration must degrade to the old
-        // behaviour rather than swallowing the error and rendering an empty panel.
+        // The handler is resolved optionally, so a missing registration must degrade to showing the
+        // failure rather than swallowing the error and rendering an empty panel. Tightened in 048: the
+        // text shown is the fixed message, never the exception message (FR-030, SC-012, research D13).
         Arrange(new HttpRequestException("The trip service is unavailable."), handler: null);
 
-        var cut = Render<RecentTripsList>();
+        var cut = Render<DashboardView>();
 
-        cut.WaitForAssertion(() => Assert.Contains("The trip service is unavailable.", cut.Markup, StringComparison.Ordinal));
+        cut.WaitForAssertion(() => Assert.Contains(FixedFailureMessage, cut.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("The trip service is unavailable.", cut.Markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -67,9 +74,10 @@ public class ApiChallengeTests : BunitContext
     {
         Arrange(new OperationCanceledException(), new FakeChallengeHandler(handles: false));
 
-        var cut = Render<RecentTripsList>();
+        var cut = Render<DashboardView>();
 
-        cut.WaitForAssertion(() => Assert.DoesNotContain("couldn't load your trips", cut.Markup, StringComparison.Ordinal));
+        cut.WaitForAssertion(() => Assert.DoesNotContain("couldn't load your dashboard", cut.Markup, StringComparison.Ordinal));
+        Assert.Empty(cut.FindAll("[role=alert]"));
     }
 
     [Fact]
@@ -117,9 +125,12 @@ public class ApiChallengeTests : BunitContext
         Assert.DoesNotContain("isn't available", cut.Markup, StringComparison.Ordinal);
     }
 
+    private const string FixedFailureMessage = "We couldn't load your dashboard. Please try again.";
+
     private void Arrange(Exception failure, FakeChallengeHandler? handler)
     {
-        Services.AddSingleton<ITripApiClient>(new StubTripApiClient { RecentFailure = failure });
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<IDashboardApiClient>(new StubDashboardApiClient().Throws(failure));
         Services.AddSingleton<AuthenticationStateProvider>(new TestAuthenticationStateProvider(isAuthenticated: true));
 
         if (handler is not null)
