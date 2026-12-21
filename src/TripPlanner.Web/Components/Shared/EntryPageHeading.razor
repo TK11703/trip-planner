@@ -1,6 +1,6 @@
 @using TripPlanner.Web.Features.EntryPages
 
-<header class="entry-page-heading">
+<header class="entry-page-heading@(WrapTitle ? " entry-page-heading-wrap" : null)">
     <div class="entry-page-intro">
         <span class="entry-page-icon"><ActionIcon Name="@Icon" /></span>
         <h1 tabindex="-1" title="@Title">@Title</h1>
@@ -27,4 +27,7 @@
     [Parameter] public string Icon { get; set; } = "trip";
     [Parameter] public IReadOnlyList<BreadcrumbItem> Breadcrumbs { get; set; } = Array.Empty<BreadcrumbItem>();
     [Parameter] public RenderFragment? Actions { get; set; }
+
+    /// <summary>Lets a long title wrap (clamped to a few lines) instead of cutting it to one line with an ellipsis.</summary>
+    [Parameter] public bool WrapTitle { get; set; }
 }

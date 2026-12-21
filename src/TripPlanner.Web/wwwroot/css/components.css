@@ -205,6 +205,17 @@
     background: var(--tp-surface-raised);
 }
 
+/* Badge labels wrap instead of forcing the card wider than a 320px or 200% text viewport. */
+.trip-card .badge {
+    white-space: normal;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.trip-card .flex-wrap {
+    min-width: 0;
+}
+
 /* Interactive cards lift slightly; reduced motion keeps the border change only. */
 .trip-card:hover,
 .trip-card:focus-visible {

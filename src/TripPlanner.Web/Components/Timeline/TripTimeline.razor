@@ -21,7 +21,7 @@ else if (_timeline.Legs.Count == 0 && _timeline.UnassignedItems.Count == 0)
 }
 else
 {
-    <div class="ttl" style="--ttl-slot-w:@(SlotWidthPx)px; --ttl-label-w:@(LabelWidthPx)px;">
+    <div class="ttl" style="--ttl-slot-w:@(SlotWidthPx)px;">
         <div class="ttl-scroll" @ref="_scrollEl">
             <div class="ttl-grid" style="grid-template-columns: var(--ttl-label-w) @(TrackWidthPx)px;">
                 <div class="ttl-corner ttl-corner-day">Trip legs</div>
@@ -29,7 +29,8 @@ else
                     @for (var d = 0; d < _days; d++)
                     {
                         var date = _start.AddDays(d);
-                        <div class="ttl-day" style="width:@(SlotsPerDay * SlotWidthPx)px"><span class="ttl-day-label">@date.ToString("ddd M/d")</span></div>
+                        var isToday = TodayInRange && date == Today;
+                        <div class="ttl-day" aria-current="@(isToday ? "date" : null)" style="width:@(SlotsPerDay * SlotWidthPx)px"><span class="ttl-day-label">@date.ToString("ddd M/d")@if (isToday) { <span class="ttl-today d-print-none">Today</span> }</span></div>
                     }
                 </div>
 
@@ -208,7 +209,6 @@ else
 
 
     private const int SlotWidthPx = 26;
-    private const int LabelWidthPx = 220;
     private const int SlotMinutes = 30;
     private const int SlotsPerDay = 24 * 60 / SlotMinutes;
 
@@ -233,6 +233,9 @@ else
     private bool HasGrid => _timeline is not null && (_timeline.Legs.Count > 0 || _timeline.UnassignedItems.Count > 0);
 
     private int TrackWidthPx => _days * SlotsPerDay * SlotWidthPx;
+
+    // The Today marker and the Today shortcut read the same date, so they cannot disagree.
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
 
     protected override async Task OnInitializedAsync() => await RefreshAsync();
 
@@ -342,7 +345,7 @@ else
             {
                 return false;
             }
-            var today = DateOnly.FromDateTime(DateTime.Now);
+            var today = Today;
             return today >= _start && today <= _end;
         }
     }
@@ -402,7 +405,7 @@ else
     public Task GoToTripEndAsync() => ScrollToDateAsync(_end);
 
     public Task GoToTodayAsync()
-        => TodayInRange ? ScrollToDateAsync(DateOnly.FromDateTime(DateTime.Now)) : Task.CompletedTask;
+        => TodayInRange ? ScrollToDateAsync(Today) : Task.CompletedTask;
 
     private async Task AddLegFromFooterAsync() => await OnAddLegRequested.InvokeAsync();
 

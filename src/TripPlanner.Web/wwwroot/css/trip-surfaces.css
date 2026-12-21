@@ -34,7 +34,8 @@
     position: absolute;
     top: .35rem;
     height: var(--ttl-item-h, 1.6rem);
-    border: 1px solid var(--tp-border);
+    /* --tp-muted is the boundary: at least 3:1 against the lane and the leg band for every item color, both themes. */
+    border: 1px solid var(--tp-muted);
     border-inline-start: 4px solid var(--tp-item, var(--tp-item-slate));
     border-radius: var(--tp-radius-sm);
     background: var(--tp-item-bg, var(--tp-item-slate-chip));
@@ -50,7 +51,8 @@
 }
 
 .ttl-item:hover {
-    border-color: var(--tp-item, var(--tp-item-slate));
+    border-color: var(--tp-text);
+    border-inline-start-color: var(--tp-item, var(--tp-item-slate));
     color: var(--tp-text);
     z-index: 2;
 }
@@ -61,28 +63,89 @@
     outline-offset: -2px;
 }
 
+/* The ring sits inside the chip so the scroll frame never clips it; it replaces the dashed outline while focused. */
+.ttl-item:focus-visible {
+    border-color: var(--tp-text);
+    border-inline-start-color: var(--tp-item, var(--tp-item-slate));
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: calc(-1 * var(--tp-focus-width));
+    z-index: 2;
+}
+
 .ttl-item-outside-icon {
     flex: 0 0 auto;
     margin-inline-start: .25rem;
-    font-size: .8rem;
+    font-size: var(--tp-text-sm);
     color: var(--tp-warning);
+}
+
+/* Today marker: a filled pill with a dot, so it is not color alone. */
+.ttl-today {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tp-space-1);
+    margin-inline-start: var(--tp-space-2);
+    padding: 0 var(--tp-space-2);
+    border-radius: var(--tp-radius-pill);
+    background: var(--tp-primary);
+    color: var(--tp-on-primary);
+    font-size: var(--tp-text-xs);
+    font-weight: var(--tp-weight-semibold);
+}
+
+.ttl-today::before {
+    content: "";
+    width: .5em;
+    height: .5em;
+    border-radius: var(--tp-radius-pill);
+    background: currentColor;
+}
+
+.ttl-day[aria-current="date"] {
+    background: var(--tp-primary-soft);
+}
+
+@media (forced-colors: active) {
+    .ttl-item,
+    .ttl-leg-band {
+        border-color: CanvasText;
+    }
+
+    .ttl-today {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+}
+
+@media print {
+    .ttl-today {
+        display: none;
+    }
 }
 
 /* ===== Itinerary table: stacked cards below 768px ===== */
 @media (min-width: 768px) {
     .tp-itinerary-grouped .tp-itinerary-leg-card,
     .tp-itinerary-grouped .tp-itinerary-table {
-        min-width: 64rem;
+        min-width: 43rem;
     }
 }
 
 @media screen and (max-width: 767.98px) {
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table,
-    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody,
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr,
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td {
         display: block;
         min-width: 0;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tp-space-3);
+        min-width: 0;
+        padding: var(--tp-space-3);
     }
 
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table colgroup {
@@ -101,16 +164,31 @@
 
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr {
         padding: var(--tp-space-3) var(--tp-space-4);
-        border-bottom: 1px solid var(--tp-border);
+        border: 1px solid var(--tp-border);
+        border-radius: var(--tp-radius-md);
+        background: var(--tp-surface-raised);
     }
 
-    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr:last-child {
-        border-bottom: 0;
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr:hover,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr:focus-within {
+        background: var(--tp-hover);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr.tp-itinerary-item-warning,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr.tp-itinerary-item-warning:hover,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr.tp-itinerary-item-warning:focus-within {
+        background: var(--bs-warning-bg-subtle);
+        color: var(--bs-warning-text-emphasis);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr.tp-itinerary-leg-empty {
+        color: var(--tp-muted);
     }
 
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td {
         padding: var(--tp-space-1) 0;
         border: 0;
+        overflow-wrap: anywhere;
     }
 
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child) {
@@ -119,15 +197,47 @@
         gap: var(--tp-space-2);
     }
 
+    /* The plain declaration is the fallback; the second gives the caption empty alternative text, so the column header is the only announcement. */
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child)::before {
         content: attr(data-label);
+        content: attr(data-label) / "";
         color: var(--tp-muted);
         font-size: var(--tp-text-sm);
         font-weight: var(--tp-weight-semibold);
     }
 
+    /* An empty cell stays in the accessibility tree (display: none would drop it and shift the cells after it) but takes no space. */
     .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child):empty {
-        display: none;
+        display: block;
+        padding: 0;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label]:not(:first-child):empty::before {
+        content: none;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label="Start"],
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label="End"],
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr > td[data-label="Cost"] {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-title-action,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-row-add,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-leg-toggle,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-assign .form-select,
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-assign .btn {
+        min-height: var(--tp-target-min);
+    }
+
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-row-add {
+        min-width: var(--tp-target-min);
+    }
+}
+
+@media screen and (max-width: 767.98px) and (forced-colors: active) {
+    .tp-itinerary-table-region.tp-itinerary-grouped .tp-itinerary-table tbody tr {
+        border: 1px solid CanvasText;
     }
 }
 
@@ -135,6 +245,8 @@
 .leaflet-container {
     background: var(--tp-surface);
     font-family: inherit;
+    /* The map and its panes and controls paint in their own stacking context, below the header, menus, and bottom bar. */
+    isolation: isolate;
 }
 
 /* Only the tile pane is filtered, so markers and popups keep their own colors; the token is none in light mode. */
@@ -182,4 +294,169 @@
 .leaflet-container .leaflet-control-attribution {
     background: color-mix(in srgb, var(--tp-surface-raised) 85%, transparent);
     color: var(--tp-muted);
+}
+
+/* Trip map: heights that fit the screen. The base height, border, and radius live in app.css and are shared with the Favorites modal map. */
+@media (min-width: 768px) {
+    .tp-map-canvas.tp-trip-map {
+        height: clamp(30rem, 70vh, 60rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tp-map-canvas.tp-trip-map {
+        /* The vh line is the fallback; the offset is 0px when the bottom bar is absent. */
+        height: clamp(20rem, 65vh, calc(100vh - var(--tp-bottom-nav-offset)));
+        height: clamp(20rem, 65dvh, calc(100dvh - var(--tp-bottom-nav-offset)));
+    }
+}
+
+/* Controls and popup */
+.leaflet-container .leaflet-bar a:focus-visible,
+.leaflet-container a.leaflet-popup-close-button:focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: calc(-1 * var(--tp-focus-width));
+}
+
+.leaflet-container .leaflet-popup-content {
+    max-width: min(18.75rem, calc(100vw - 6rem));
+    font-size: var(--tp-text-sm);
+}
+
+@media (max-width: 767.98px) {
+    .leaflet-container .leaflet-bar a {
+        width: var(--tp-target-min);
+        height: var(--tp-target-min);
+        line-height: var(--tp-target-min);
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+        width: var(--tp-target-min);
+        height: var(--tp-target-min);
+        line-height: var(--tp-target-min);
+    }
+
+    .leaflet-container .leaflet-popup-content {
+        margin-inline-end: 3rem;
+    }
+
+    .leaflet-container .tp-map-popup a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--tp-target-min);
+    }
+}
+
+/* Marker: a token-drawn pin in a 44px box, anchored at its tip. */
+.leaflet-marker-icon.tp-map-marker {
+    background: none;
+    border: 0;
+}
+
+.tp-map-marker:focus-visible {
+    outline: var(--tp-focus-width) solid var(--tp-focus);
+    outline-offset: calc(-1 * var(--tp-focus-width));
+}
+
+.tp-map-pin {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: .36rem; /* puts the rotated tip on the bottom-center anchor */
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: -.875rem;
+    border: 3px solid var(--tp-surface-raised);
+    border-radius: var(--tp-radius-pill) var(--tp-radius-pill) var(--tp-radius-pill) 0;
+    background: var(--tp-primary);
+    box-shadow: var(--tp-shadow-1);
+    transform: rotate(-45deg);
+}
+
+.tp-map-pin::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: .5rem;
+    height: .5rem;
+    margin: -.25rem 0 0 -.25rem;
+    border-radius: var(--tp-radius-pill);
+    background: var(--tp-on-primary);
+}
+
+@media (forced-colors: active) {
+    .tp-map-pin {
+        forced-color-adjust: none;
+        background: Highlight;
+        border-color: CanvasText;
+    }
+
+    .tp-map-pin::after {
+        background: HighlightText;
+    }
+
+    .tp-map-canvas,
+    .leaflet-container .leaflet-bar,
+    .leaflet-container .leaflet-popup-content-wrapper {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ===== Trip Overview ===== */
+.tp-count-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tp-space-1);
+    padding: var(--tp-space-1) var(--tp-space-3);
+    border-radius: var(--tp-radius-pill);
+    background: var(--tp-secondary-soft);
+    color: var(--tp-secondary);
+    font-size: var(--tp-text-sm);
+    font-weight: var(--tp-weight-semibold);
+}
+
+.trip-travel-dates {
+    color: var(--tp-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The current tab also gets an edge, so it is not shown by color alone. */
+nav.trip-detail-tabs .nav-link[aria-current="page"] {
+    box-shadow: inset 0 -3px 0 var(--tp-primary);
+}
+
+.trip-overview .card-header h2,
+.trip-overview .card-header .h6,
+.trip-overview .trip-leg-list h3 {
+    font-family: var(--tp-font-display);
+}
+
+.trip-leg-dates,
+.trip-leg-summary,
+.trip-updates-card time {
+    font-variant-numeric: tabular-nums;
+}
+
+.trip-overview .card-body {
+    padding: var(--tp-space-4);
+}
+
+/* Let the updates-card controls drop below the title at 320px and large text instead of clipping. */
+.trip-updates-card-header {
+    flex-wrap: wrap;
+}
+
+@media (min-width: 768px) {
+    .trip-overview .card-body {
+        padding: var(--tp-space-5);
+    }
+}
+
+@media (forced-colors: active) {
+    .tp-count-chip {
+        border: 1px solid CanvasText;
+    }
+
+    nav.trip-detail-tabs .nav-link[aria-current="page"] {
+        border-bottom: 3px solid Highlight;
+    }
 }
