@@ -30,9 +30,9 @@ No script decides any of these. The only script involvement is `tripTimeline.js`
 
 | Rule (in `EntryPageHeading.razor.css`, layout) | Value |
 |---|---|
-| `.entry-page-heading-wrap h1` | `white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: var(--tp-text-xl)` |
-| from 768px | `-webkit-line-clamp: 2; line-clamp: 2; font-size: var(--tp-text-2xl)` |
-| below 768px | `.entry-page-heading-wrap { grid-template-columns: minmax(0, 1fr); row-gap: var(--tp-space-1); padding-block: var(--tp-space-3); padding-inline-start: var(--app-content-gutter, 1.25rem); }` so the breadcrumb sits under the title; the hamburger space is not reserved because the trip page is signed in and 047 hides the hamburger below 768px |
+| `.entry-page-heading-wrap h1` | `white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2` and no `font-size`: the title keeps the shared heading size so the band matches every other page (changed after 049 shipped: the larger `--tp-text-xl` and `--tp-text-2xl` sizes made this band look oversized) |
+| from 768px | no rule (the earlier 2-line and `--tp-text-2xl` override was removed) |
+| below 768px | `.entry-page-heading-wrap { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding-block: var(--tp-space-2); padding-inline-start: var(--app-content-gutter, 1.25rem); }` so the breadcrumb sits under the title; the hamburger space is not reserved because the trip page is signed in and 047 hides the hamburger below 768px |
 | from 768px to 991.98px | the existing `padding-inline-start: 3.75rem` (hamburger present) stays |
 
 The description stays `.entry-page-subtitle` (wraps in full). Implementation note: `.entry-page-subtitle` gains `min-width: 0; overflow-wrap: anywhere` (for every page that uses the heading) because an 80-character unbroken description overflowed a 360px viewport in the signed-in run. The page keeps the order heading, description, summary card, section tabs, section.

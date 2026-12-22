@@ -336,19 +336,16 @@ public class TripSurfacesTrailheadStylesTests
     // ===== Overview (US2) =====
 
     [Fact]
-    public void Heading_WrapModifierClampsTheTitle_ToThreeLinesOnPhonesAndTwoFromTablets()
+    public void Heading_WrapModifierClampsTheTitleToTwoLines_AtTheSameSizeAsEveryPageHeading()
     {
         var css = Normalize(Scoped("Components", "Shared", "EntryPageHeading.razor.css"));
         var title = RuleBody(css, ".entry-page-heading-wrap h1");
-        Assert.Contains("-webkit-line-clamp: 3;", title);
-        Assert.Contains("line-clamp: 3;", title);
-        Assert.Contains("font-size: var(--tp-text-xl);", title);
+        Assert.Contains("-webkit-line-clamp: 2;", title);
+        Assert.Contains("line-clamp: 2;", title);
+        Assert.DoesNotContain("font-size", title); // inherits the shared heading size so every page band matches
         Assert.Contains("white-space: normal;", title);
         Assert.Contains("overflow-wrap: anywhere;", title);
-
-        var tablet = Block(css, "@media (min-width: 768px) {\n    .entry-page-heading-wrap h1");
-        Assert.Contains("-webkit-line-clamp: 2;", tablet);
-        Assert.Contains("font-size: var(--tp-text-2xl);", tablet);
+        Assert.DoesNotContain("@media (min-width: 768px) {\n    .entry-page-heading-wrap h1", css);
 
         var phone = Block(css, "@media (max-width: 767.98px) {\n    .entry-page-heading-wrap");
         Assert.Contains("grid-template-columns: minmax(0, 1fr);", phone);
