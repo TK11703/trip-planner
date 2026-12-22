@@ -38,7 +38,7 @@ public sealed class FavoritesPageTests : BunitContext
             breadcrumb.QuerySelectorAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
         Assert.Equal("/", breadcrumb.QuerySelector("a")?.GetAttribute("href"));
         Assert.Equal("Favorites", breadcrumb.QuerySelector("[aria-current='page']")?.TextContent.Trim());
-        Assert.NotNull(cut.Find("section.favorites-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+        Assert.NotNull(cut.Find("section.favorites-page > header.entry-page-heading:first-of-type > nav.entry-breadcrumb"));
     }
 
     [Fact]

@@ -84,7 +84,7 @@ public class InboxReviewPageTests : BunitContext
             Assert.Equal(["Home", "Inbox"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
             Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
             Assert.Equal("Inbox", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
-            Assert.NotNull(cut.Find("section.inbox-drafts-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+            Assert.NotNull(cut.Find("section.inbox-drafts-page > header.entry-page-heading:first-of-type > nav.entry-breadcrumb"));
             Assert.Equal("Review Draft Trip Items", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));
@@ -945,7 +945,7 @@ public class InboxReviewPageTests : BunitContext
             Assert.Equal(["Home", "Inbox", "History"], cut.FindAll(".breadcrumb-item").Select(item => item.TextContent.Trim()));
             Assert.Equal(["/", "/inbox/drafts"], cut.FindAll(".entry-breadcrumb a").Select(link => link.GetAttribute("href")));
             Assert.Equal("History", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
-            Assert.NotNull(cut.Find("section.inbox-history-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+            Assert.NotNull(cut.Find("section.inbox-history-page > header.entry-page-heading:first-of-type > nav.entry-breadcrumb"));
             Assert.Equal("Inbox history", cut.Find("header.entry-page-heading h1").TextContent);
             Assert.Single(cut.FindAll("h1"));
             Assert.Equal("-1", cut.Find("h1").GetAttribute("tabindex"));

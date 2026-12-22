@@ -2,6 +2,7 @@
     --app-sidebar-expanded-width: 16rem;
     --app-sidebar-compact-width: 4.5rem;
     --app-header-height: 4rem;
+    --app-strip-height: 2.75rem;
     display: flex;
     min-height: 100vh;
     min-height: 100dvh;

@@ -555,7 +555,7 @@ public sealed class EntryPageLifecycleTests : BunitContext
         Assert.Empty(cut.FindAll("#must-not-render"));
         Assert.Equal("Edit entry", Assert.Single(cut.FindAll("h1")).TextContent);
         Assert.Equal(message, cut.Find("[role='alert'] h2").TextContent);
-        Assert.NotNull(cut.Find(".entry-page-shell > header.entry-page-heading:first-child"));
+        Assert.NotNull(cut.Find(".entry-page-shell > header.entry-page-heading:first-of-type"));
         Assert.Empty(cut.FindAll(".entry-page-tools"));
     }
 

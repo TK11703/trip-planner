@@ -1,11 +1,41 @@
 @using TripPlanner.Web.Features.EntryPages
 
+@* The strip is a decorative cue that appears once the heading has scrolled away (headerStrip.js); its links are out of the tab order because the heading holds the same ones. *@
+<div class="entry-page-strip" aria-hidden="true">
+    @if (Parent is not null)
+    {
+        <a class="entry-page-back" href="@Parent.Href" tabindex="-1">@Parent.Label</a>
+    }
+    <span class="entry-page-strip-icon"><ActionIcon Name="@Icon" /></span>
+    <span class="entry-page-strip-title">@Title</span>
+    @if (HasGreeting)
+    {
+        <span class="entry-page-strip-aside">@Greeting</span>
+    }
+    else if (Trail.Count > 0)
+    {
+        <span class="entry-page-strip-aside">
+            @for (var i = 0; i < Trail.Count; i++)
+            {
+                if (i > 0)
+                {
+                    <span class="entry-page-strip-sep">&gt;</span>
+                }
+                <a href="@Trail[i].Href" tabindex="-1">@Trail[i].Label</a>
+            }
+        </span>
+    }
+</div>
 <header class="@HeaderClass">
+    <EntryBreadcrumb Items="Breadcrumbs" />
+    @if (Parent is not null)
+    {
+        <a class="entry-page-back" href="@Parent.Href">@Parent.Label</a>
+    }
     <div class="entry-page-intro">
         <span class="entry-page-icon"><ActionIcon Name="@Icon" /></span>
         <h1 tabindex="-1" title="@Title">@Title</h1>
     </div>
-    <EntryBreadcrumb Items="Breadcrumbs" />
     @if (HasGreeting)
     {
         <p class="entry-page-greeting" title="@Greeting">@Greeting</p>
@@ -37,6 +67,11 @@
     [Parameter] public bool WrapTitle { get; set; }
 
     private bool HasGreeting => !string.IsNullOrWhiteSpace(Greeting);
+
+    // The ancestors that can be linked to: a phone shows only the nearest one as a back link, the strip lists them all.
+    private IReadOnlyList<BreadcrumbItem> Trail => Breadcrumbs.Where(item => !item.IsCurrent && !string.IsNullOrWhiteSpace(item.Href)).ToList();
+
+    private BreadcrumbItem? Parent => Trail.Count > 0 ? Trail[^1] : null;
 
     private string HeaderClass => "entry-page-heading" + (WrapTitle ? " entry-page-heading-wrap" : string.Empty) + (HasGreeting ? " entry-page-heading-greeting" : string.Empty);
 }

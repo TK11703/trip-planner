@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-theme-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page header: option C with breadcrumbs (preview)</title>
+<link rel="stylesheet" href="../../src/TripPlanner.Web/wwwroot/css/tokens.css">
+<style>
+  body { margin: 0; padding: 24px; background: #8884; color: var(--tp-text); font: 14px/1.4 var(--tp-font-system); }
+  h1.doc { font-size: 20px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; max-width: 80ch; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .toolbar button { min-height: 36px; padding: 0 12px; border: 1px solid var(--tp-border); border-radius: 8px; background: var(--tp-surface-raised); color: var(--tp-text); cursor: pointer; }
+  .page { margin-bottom: 36px; }
+  .page > h2 { margin: 0 0 2px; font-size: 16px; }
+  .page > p { margin: 0 0 12px; max-width: 90ch; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .opt { display: flex; flex-direction: column; gap: 6px; }
+  .opt h3 { margin: 0; font-size: 13px; color: var(--tp-muted); font-weight: 600; }
+
+  .frame { background: var(--tp-page); border: 1px solid var(--tp-border); border-radius: 14px; box-shadow: var(--tp-shadow-1); }
+  .phone { width: 360px; height: 560px; overflow: auto; position: relative; }
+  .desk { width: 800px; height: 380px; display: grid; grid-template-columns: 168px 1fr; overflow: hidden; }
+  .desk .scroller { overflow: auto; position: relative; }
+  .rail { background: var(--tp-surface-raised); border-inline-end: 1px solid var(--tp-border); }
+  .rail .brand { height: 64px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; font-weight: 700; border-bottom: 1px solid var(--tp-border); }
+  .rail .links { padding: 12px 16px; color: var(--tp-muted); font-size: 13px; line-height: 2; }
+  .content { padding: 0 12px 24px; }
+  .desk .content { padding: 0 20px 24px; }
+  .card { margin-top: 12px; padding: 14px; background: var(--tp-surface-raised); border: 1px solid var(--tp-border); border-radius: var(--tp-radius-lg); box-shadow: var(--tp-shadow-1); }
+  .card b { display: block; font-family: var(--tp-font-display); }
+  .card span { color: var(--tp-muted); font-size: 13px; }
+  .bottom { position: sticky; bottom: 0; height: 52px; margin: 0 -12px; display: flex; justify-content: space-around; align-items: center; background: var(--tp-surface-raised); border-top: 1px solid var(--tp-border); color: var(--tp-muted); font-size: 12px; }
+
+  .icon { width: 18px; height: 18px; border-radius: 50%; background: var(--tp-primary); flex: none; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 0; list-style: none; color: var(--tp-muted); font-size: 12.5px; }
+  .crumbs li + li::before { content: ">"; margin-inline-end: 6px; }
+  .crumbs a { color: inherit; text-decoration: none; }
+  .back { display: inline-flex; align-items: center; min-height: 32px; color: var(--tp-muted); font-size: 13px; text-decoration: none; }
+  .back::before { content: "<"; margin-inline-end: 6px; }
+
+  /* The inline title (what scrolls with the page) */
+  .head { padding: 14px 0 6px; }
+  .head h1 { margin: 2px 0 0; font-family: var(--tp-font-display); font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  .head .titleline { display: flex; align-items: center; gap: 10px; }
+  .head .titleline .icon { margin-top: 4px; }
+  .head .aside { margin: 2px 0 0; color: var(--tp-muted); font-size: 13px; }
+
+  /* The slim strip that appears once the title has scrolled away */
+  .strip { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 44px; margin: 0 -12px -44px; padding: 0 12px; background: var(--tp-surface-raised); border-bottom: 1px solid var(--tp-border); transform: translateY(-100%); opacity: 0; transition: transform .18s, opacity .18s; pointer-events: none; }
+  .desk .strip { margin: 0 -20px -44px; padding: 0 20px; }
+  .strip.on { transform: none; opacity: 1; pointer-events: auto; }
+  .strip h1 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .strip .crumbs { margin-inline-start: auto; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .strip .aside { margin-inline-start: auto; color: var(--tp-muted); font-size: 13px; white-space: nowrap; }
+  .phone .strip .back { flex: none; }
+  @media (prefers-reduced-motion: reduce) { .strip { transition: none; } }
+</style>
+</head>
+<body>
+<h1 class="doc">Option C on pages with breadcrumbs</h1>
+<p class="lead">The large title scrolls with the page; a 44px strip appears once it has gone. Scroll inside each frame. Desktop keeps the breadcrumb (above the title, and in the strip as the parent trail). Phones drop the breadcrumb and use a single back link to the parent page instead, in the strip and above the title.</p>
+<div class="toolbar"><button id="theme">Switch to Night</button></div>
+<div id="pages"></div>
+
+<script>
+const pages = [
+  { name: 'Home (no breadcrumb)', note: 'The greeting sits under the title; the strip carries the title and, on desktop, the greeting.',
+    title: 'Home', aside: 'Welcome, Aaron Chorpenning', crumbs: [], body: 'Trip' },
+  { name: 'Trip details (breadcrumb: Home, Trips, trip)', note: 'Phone: a back link to Trips. Desktop: the full trail above the title; the strip shows the parent trail.',
+    title: '2027 Orlando', aside: '', crumbs: ['Home', 'Trips', '2027 Orlando'], body: 'Item' },
+  { name: 'Edit item (deepest trail, long names)', note: 'The stress case: four levels and a long trip name. Phone shows only the parent back link; the strip title is cut with an ellipsis.',
+    title: 'Edit item: American Airlines flight AA3211 to Orlando International', aside: '', crumbs: ['Home', 'Trips', '2027 Orlando family vacation with the cousins', 'Edit item'], body: 'Field' }
+];
+
+const cards = (kind) => Array.from({ length: 14 }, (_, i) => `<div class="card"><b>${kind} ${i + 1}: Orlando with the family</b><span>Jan ${i + 10} to Jan ${i + 16}, 2027</span></div>`).join('');
+const crumbList = (list) => `<ol class="crumbs">${list.map((c, i) => `<li>${i < list.length - 1 ? `<a href="#">${c}</a>` : `<span aria-current="page">${c}</span>`}</li>`).join('')}</ol>`;
+
+function build(p, desk) {
+  const parent = p.crumbs.length > 1 ? p.crumbs[p.crumbs.length - 2] : null;
+  const head = `<div class="head">
+      ${desk && p.crumbs.length ? crumbList(p.crumbs) : ''}
+      ${!desk && parent ? `<a class="back" href="#">${parent}</a>` : ''}
+      <div class="titleline"><span class="icon"></span><h1>${p.title}</h1></div>
+      ${p.aside ? `<p class="aside">${p.aside}</p>` : ''}
+    </div>`;
+  const trail = desk && p.crumbs.length > 1 ? crumbList(p.crumbs.slice(0, -1)) : '';
+  const strip = `<div class="strip">
+      ${!desk && parent ? `<a class="back" href="#">${parent}</a>` : '<span class="icon"></span>'}
+      <h1>${p.title}</h1>
+      ${desk && p.aside ? `<span class="aside">${p.aside}</span>` : trail}
+    </div>`;
+  const content = `<div class="content"><div class="sentinel"></div>${head}${strip}<div class="body">${cards(p.body)}</div>${desk ? '' : '<div class="bottom"><span>Trips</span><span>Inbox</span><span>New Trip</span><span>Alerts</span><span>More</span></div>'}</div>`;
+
+  const frame = document.createElement('div');
+  frame.className = `frame ${desk ? 'desk' : 'phone'}`;
+  let scrollEl = frame;
+  if (desk) {
+    frame.innerHTML = '<div class="rail"><div class="brand">Trip Planner</div><div class="links">New Trip<br>Trips<br>Favorites<br>Inbox</div></div>';
+    scrollEl = document.createElement('div');
+    scrollEl.className = 'scroller';
+    frame.appendChild(scrollEl);
+  }
+  scrollEl.insertAdjacentHTML('beforeend', content);
+  const headEl = scrollEl.querySelector('.head');
+  const stripEl = scrollEl.querySelector('.strip');
+  scrollEl.addEventListener('scroll', () => stripEl.classList.toggle('on', scrollEl.scrollTop > headEl.offsetTop + headEl.offsetHeight - 8));
+
+  const wrap = document.createElement('div');
+  wrap.className = 'opt';
+  wrap.innerHTML = `<h3>${desk ? 'Desktop' : 'Phone (360px)'}</h3>`;
+  wrap.appendChild(frame);
+  return wrap;
+}
+
+const root = document.getElementById('pages');
+pages.forEach(p => {
+  const sec = document.createElement('section');
+  sec.className = 'page';
+  sec.innerHTML = `<h2>${p.name}</h2><p>${p.note}</p>`;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.appendChild(build(p, false));
+  row.appendChild(build(p, true));
+  sec.appendChild(row);
+  root.appendChild(sec);
+});
+
+document.getElementById('theme').addEventListener('click', e => {
+  const night = document.documentElement.dataset.themeMode !== 'dark';
+  document.documentElement.dataset.themeMode = night ? 'dark' : 'light';
+  e.target.textContent = night ? 'Switch to Day' : 'Switch to Night';
+});
+</script>
+</body>
+</html>

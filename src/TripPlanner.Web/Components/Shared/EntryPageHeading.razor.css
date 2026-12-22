@@ -1,22 +1,24 @@
 .entry-page-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    min-height: var(--app-header-height, 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tp-space-1);
     box-sizing: border-box;
-    margin: 0 calc(-1 * var(--app-content-gutter, 0px)) 1.25rem;
-    padding: 0 var(--app-content-gutter, 1.25rem);
-    border-bottom: 1px solid var(--tp-border);
-    background: var(--tp-surface-raised);
+    margin: 0 0 1.25rem;
+    padding: var(--tp-space-4) 0 0;
     color: var(--tp-text);
+}
+
+.entry-page-heading ::deep .entry-breadcrumb {
+    max-width: 100%;
 }
 
 .entry-page-intro {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: .5rem;
     min-width: 0;
-    padding-right: .75rem;
+    max-width: 100%;
 }
 
 .entry-page-icon {
@@ -24,9 +26,10 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 1.125rem;
-    height: 1.125rem;
-    font-size: 1.125rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: .3rem;
+    font-size: 1.25rem;
     line-height: 1;
     color: var(--tp-primary);
 }
@@ -38,14 +41,17 @@
 }
 
 h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
     margin: 0;
     color: inherit;
-    font-size: var(--tp-text-lg);
-    font-weight: var(--tp-weight-semibold);
+    font-size: var(--tp-text-2xl);
+    font-weight: var(--tp-weight-bold);
     line-height: var(--tp-leading-tight);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .entry-page-tools {
@@ -81,47 +87,175 @@ h1 {
     min-height: 44px;
 }
 
-@media (max-width: 991.98px) {
-    /* Room for the fixed navigation button at the start of the band. */
-    .entry-page-heading {
-        grid-template-columns: minmax(0, 1fr) auto;
-        padding-inline-start: 3.75rem;
-    }
-}
-
-/* The hamburger is hidden on a phone (the bottom bar replaces it) and so is the breadcrumb: the title gets the whole band. */
-@media (max-width: 767.98px) {
-    .entry-page-heading {
-        grid-template-columns: minmax(0, 1fr);
-        padding-inline-start: var(--app-content-gutter, 1.25rem);
-    }
-
-    .entry-page-heading.entry-page-heading-greeting {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-}
-
-/* A greeting takes the breadcrumb's place at the end of the band. */
+/* A greeting sits under the title. */
 .entry-page-greeting {
     min-width: 0;
+    max-width: 100%;
     margin: 0;
     overflow: hidden;
     color: var(--tp-muted);
     font-size: var(--tp-text-sm);
-    text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-@media (forced-colors: active) {
+/* The parent page as a single back link: the phone's replacement for the breadcrumb. */
+.entry-page-back {
+    display: none;
+    align-items: center;
+    min-height: 2rem;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--tp-muted);
+    font-size: var(--tp-text-sm);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entry-page-back::before {
+    content: "\2039";
+    content: "\2039" / "";
+    margin-inline-end: var(--tp-space-2);
+    font-size: 1.25em;
+    line-height: 1;
+}
+
+.entry-page-back:hover,
+.entry-page-back:focus-visible {
+    color: var(--tp-text);
+    text-decoration: underline;
+}
+
+/*
+ * The slim strip: it stays out of sight while the heading is on screen and slides in once the heading has scrolled away.
+ * It sits first in the content and sticks to the top; its height is taken back with a negative margin so it adds no space.
+ */
+.entry-page-strip {
+    --entry-strip-bg: light-dark(
+        color-mix(in srgb, var(--tp-primary) 7%, var(--tp-surface-raised)),
+        color-mix(in srgb, var(--tp-primary) 18%, var(--tp-surface-raised)));
+    position: sticky;
+    top: 0;
+    z-index: var(--tp-z-topbar);
+    display: flex;
+    align-items: center;
+    gap: var(--tp-space-2);
+    box-sizing: border-box;
+    height: var(--app-strip-height, 2.75rem);
+    margin: 0 calc(-1 * var(--app-content-gutter, 0px)) calc(-1 * var(--app-strip-height, 2.75rem));
+    padding: 0 var(--app-content-gutter, 1.25rem);
+    border-bottom: 1px solid var(--tp-border);
+    background: var(--entry-strip-bg);
+    box-shadow: var(--tp-shadow-1);
+    color: var(--tp-text);
+    opacity: 0;
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform var(--tp-duration-fast) var(--tp-ease), opacity var(--tp-duration-fast) var(--tp-ease), visibility var(--tp-duration-fast);
+}
+
+html[data-header-strip="on"] .entry-page-strip {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.entry-page-strip-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--tp-primary);
+}
+
+.entry-page-strip-icon ::deep svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.entry-page-strip-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--tp-text-base, 1rem);
+    font-weight: var(--tp-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entry-page-strip-aside {
+    display: flex;
+    align-items: center;
+    gap: var(--tp-space-1);
+    min-width: 0;
+    margin-inline-start: auto;
+    overflow: hidden;
+    color: var(--tp-muted);
+    font-size: var(--tp-text-sm);
+    white-space: nowrap;
+}
+
+.entry-page-strip-aside a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.entry-page-strip .entry-page-back {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-width: 40%;
+}
+
+@media (max-width: 991.98px) {
+    /* Room for the fixed navigation button at the start of the page. */
     .entry-page-heading {
-        background: Canvas;
-        color: CanvasText;
-        border-color: CanvasText;
+        padding-inline-start: max(0px, calc(3.75rem - var(--app-content-gutter, 0px)));
+    }
+
+    .entry-page-strip {
+        padding-inline-start: 3.75rem;
     }
 }
 
-/* Trip page: same type size as every page heading; a long name wraps to two lines and the full name stays in the title attribute. */
+/* The hamburger is hidden on a phone (the bottom bar replaces it) and so is the breadcrumb; the back link takes its place. */
+@media (max-width: 767.98px) {
+    .entry-page-heading {
+        padding-inline-start: 0;
+    }
+
+    .entry-page-strip {
+        padding-inline-start: var(--app-content-gutter, 1.25rem);
+    }
+
+    .entry-page-heading .entry-page-back {
+        display: inline-flex;
+    }
+
+    .entry-page-strip .entry-page-back {
+        display: inline-flex;
+    }
+
+    .entry-page-strip-aside {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entry-page-strip {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .entry-page-strip {
+        background: Canvas;
+        color: CanvasText;
+        border-bottom-color: CanvasText;
+    }
+}
+
+/* Trip page: a long name wraps to two lines and the full name stays in the title attribute. */
 .entry-page-heading-wrap h1 {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -131,32 +265,22 @@ h1 {
     white-space: normal;
 }
 
-/* On a phone the wrapping title keeps the standard band: only the block padding is tighter. */
-@media (max-width: 767.98px) {
-    .entry-page-heading-wrap {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 0;
-        padding-block: var(--tp-space-2);
-        padding-inline-start: var(--app-content-gutter, 1.25rem);
-    }
-}
-
 @media print {
+    .entry-page-strip {
+        display: none;
+    }
+
+    .entry-page-heading {
+        margin-inline: 0;
+        padding: 0;
+    }
+
     .entry-page-heading-wrap h1 {
         display: block;
     }
-}
-
-@media print {
-    .entry-page-heading {
-        height: auto;
-        min-height: 40px;
-        margin-inline: 0;
-        padding-inline: 0;
-        background: transparent;
-    }
 
     h1 {
+        display: block;
         overflow: visible;
         white-space: normal;
     }

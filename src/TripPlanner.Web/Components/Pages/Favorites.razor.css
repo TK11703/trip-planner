@@ -4,11 +4,11 @@
     }
 }
 
-/* No page chrome is sticky, so the toolbar sticks at the top, below every chrome layer. */
+/* The toolbar sticks directly under the page strip (which is showing whenever the toolbar has scrolled up to it). */
 @media screen and (min-width: 768px) {
     .favorites-card > .card-header {
         position: sticky;
-        top: 0;
+        top: var(--app-strip-height, 2.75rem);
         z-index: var(--tp-z-sticky);
         background: var(--tp-page);
     }

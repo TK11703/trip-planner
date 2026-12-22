@@ -703,9 +703,9 @@ public sealed class ListPagesHarnessTests(BrowserFixture browsers)
 
         Assert.True(result.GetProperty("scrollY").GetDouble() > 0, "The page did not scroll.");
         Assert.Equal("sticky", result.GetProperty("position").GetString());
-        Assert.Equal("0px", result.GetProperty("top").GetString());
+        Assert.Equal("44px", result.GetProperty("top").GetString()); // directly under the 44px page strip
         Assert.Equal(result.GetProperty("sticky").GetString(), result.GetProperty("z").GetString());
-        Assert.InRange(result.GetProperty("barTop").GetDouble(), -0.5, 0.5);
+        Assert.InRange(result.GetProperty("barTop").GetDouble(), 43.5, 44.5);
         Assert.Equal("toolbar", result.GetProperty("hit").GetString());
         Assert.Equal("p-bottom", result.GetProperty("underBottom").GetString());
         Assert.Equal("p-drawer", result.GetProperty("underDrawer").GetString());

@@ -45,8 +45,12 @@ public sealed class ListPagesHooksTests : BunitContext
     private const string FocusSelector = "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
     /// <summary>Focusable elements in document order, each as tag, type, id, test id, and name, with ids normalized.</summary>
+    // The page strip is aria-hidden and the back link is shown only on a phone, so neither is on the desktop tab order.
+    internal static bool IsTabStop(AngleSharp.Dom.IElement element)
+        => element.Closest("[aria-hidden='true']") is null && !element.ClassList.Contains("entry-page-back");
+
     internal static string[] FocusOrder<T>(IRenderedComponent<T> cut) where T : IComponent
-        => [.. cut.FindAll(FocusSelector).Select(Describe)];
+        => [.. cut.FindAll(FocusSelector).Where(IsTabStop).Select(Describe)];
 
 
     private static string Describe(IElement element)
@@ -232,7 +236,7 @@ public sealed class ListPagesHooksTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Museum Island", cut.Markup));
 
-        Assert.NotNull(cut.Find("section.favorites-page > header.entry-page-heading:first-child"));
+        Assert.NotNull(cut.Find("section.favorites-page > header.entry-page-heading:first-of-type"));
         Assert.NotNull(cut.Find("nav.favorites-tabs[aria-label='Favorite destinations']"));
         Assert.Equal("page", cut.Find("#favorite-tab-list").GetAttribute("aria-current"));
         Assert.Equal("favorite-panel-list", cut.Find("#favorite-tab-list").GetAttribute("aria-controls"));
@@ -339,7 +343,7 @@ public sealed class ListPagesHooksTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Ready flight", cut.Markup));
 
-        Assert.NotNull(cut.Find("section.inbox-drafts-page > header.entry-page-heading:first-child"));
+        Assert.NotNull(cut.Find("section.inbox-drafts-page > header.entry-page-heading:first-of-type"));
         Assert.NotNull(cut.Find(".inbox-drafts-page > .card.tp-table-card > .card-header [role='toolbar'][aria-label='Inbox draft actions']"));
         Assert.Equal("Refresh pending inbox items", cut.Find(".card-header button").GetAttribute("title"));
         Assert.Equal("/inbox/history", cut.Find(".card-header a").GetAttribute("href"));
@@ -442,7 +446,7 @@ public sealed class ListPagesHooksTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Hotel booking", cut.Markup));
 
-        Assert.NotNull(cut.Find("section.inbox-history-page > header.entry-page-heading:first-child"));
+        Assert.NotNull(cut.Find("section.inbox-history-page > header.entry-page-heading:first-of-type"));
         Assert.NotNull(cut.Find(".inbox-history-page > .card.tp-table-card > .card-header [role='toolbar'][aria-label='Inbox history actions']"));
         Assert.Equal("/inbox/drafts", cut.Find(".card-header a").GetAttribute("href"));
         Assert.NotNull(cut.Find(".card.tp-table-card > .card-body.p-0 > .table-responsive > table.tp-card-table.mb-0[aria-label='Inbox email history']"));

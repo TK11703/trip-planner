@@ -29,6 +29,9 @@ public sealed class FeedbackFlowTests(BrowserFixture browsers)
         await page.GotoAsync(E2EEnvironment.Url(href!));
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeVisibleAsync();
+        // The interactive circuit must be up before the form is edited, or the unsaved-changes guard is not armed yet.
+        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.WaitForTimeoutAsync(500);
         return (context, page, href!);
     }
 
@@ -90,15 +93,16 @@ public sealed class FeedbackFlowTests(BrowserFixture browsers)
         await using var _ = context;
         var title = page.Locator("#item-name");
         await title.FillAsync($"{await title.InputValueAsync()} edited");
-        // The breadcrumb is hidden on a phone, so leave through the bottom bar there.
-        await (width < 768 ? page.Locator("a[href='/trips']:visible").First : page.Locator("nav[aria-label='Breadcrumb'] a[href='/trips']")).ClickAsync();
+        // The breadcrumb is hidden on a phone, so leave through the heading's back link there.
+        await (width < 768 ? page.Locator("header.entry-page-heading .entry-page-back") : page.Locator("nav[aria-label='Breadcrumb'] a[href='/trips']")).ClickAsync();
         await Assertions.Expect(page.Locator(Guard)).ToBeVisibleAsync();
 
         var withDialog = await AccessibilityScanner.ScanPageAsync(page, $"Guard dialog [{theme}, {width}px]");
         Assert.True(withDialog.Count == 0, string.Join(Environment.NewLine, withDialog));
 
         await page.Locator("#unsaved-changes-discard").ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Trips", Exact = true, Level = 1 })).ToBeVisibleAsync();
+        // Desktop leaves for the Trips list; a phone's back link leaves for the trip page.
+        await Assertions.Expect(page).Not.ToHaveURLAsync(new Regex("/edit"));
         var (saved, savedPage, _) = await OpenItemFormAsync(new ViewportScenario("scan", width, 900), theme);
         await using var _2 = saved;
         await savedPage.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();

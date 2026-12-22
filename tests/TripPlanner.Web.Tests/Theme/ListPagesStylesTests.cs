@@ -587,7 +587,7 @@ public sealed class ListPagesStylesTests
 
         var sticky = Scoped(".favorites-card > .card-header", "@media screen and (min-width: 768px)");
         Assert.Contains("position: sticky;", sticky);
-        Assert.Contains("top: 0;", sticky);
+        Assert.Contains("top: var(--app-strip-height, 2.75rem);", sticky);
         Assert.Contains("z-index: var(--tp-z-sticky);", sticky);
         Assert.Contains("background: var(--tp-page);", sticky);
         Assert.Contains("padding-inline-start: 3.75rem;", Scoped(".favorites-card > .card-header", "max-width: 991.98px"));

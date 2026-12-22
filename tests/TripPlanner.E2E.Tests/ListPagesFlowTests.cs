@@ -38,9 +38,9 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
 
         var heading = page.Locator("main h1, h1").First;
         await Assertions.Expect(heading).ToHaveTextAsync(title);
-        Assert.Equal("18px", await heading.EvaluateAsync<string>("e => getComputedStyle(e).fontSize"));
-        var band = await page.Locator("header.entry-page-heading").First.EvaluateAsync<double>("e => e.getBoundingClientRect().height");
-        Assert.True(band >= 64, $"The header band on {path} is {band}px high.");
+        Assert.Equal("24px", await heading.EvaluateAsync<string>("e => getComputedStyle(e).fontSize"));
+        // Inline page content, not a band: no fill of its own.
+        Assert.Equal("rgba(0, 0, 0, 0)", await page.Locator("header.entry-page-heading").First.EvaluateAsync<string>("e => getComputedStyle(e).backgroundColor"));
     }
 
     // ===== Trips list (US2) =====
@@ -256,11 +256,11 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
     }
 
     [SignedInAppUnderTestTheory]
-    [InlineData(360, 336, 780)]
-    [InlineData(1280, 947.22, 955)]
+    [InlineData(360, 336, 707)]
+    [InlineData(1280, 947.22, 852)]
     public async Task Dashboard_TripsRail_IsUnchanged(int width, double blockWidth, double blockHeight)
     {
-        // The numbers are the T007 baseline of the measured account (feature 050 starting point), taken before any list-page rule existed.
+        // The T007 baseline of the measured account (feature 050 starting point); the heights dropped 73px and 103px when the page header stopped being a 64px band.
         var (context, page) = await OpenAsync(width, 900, "/");
         await using var _ = context;
 
@@ -622,7 +622,7 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
                 const search = document.querySelector('#favorite-search').getBoundingClientRect();
                 const card = document.querySelector('.favorites-card').getBoundingClientRect();
                 const fixedLayers = [...document.querySelectorAll('*')].filter(e => getComputedStyle(e).position === 'fixed').map(e => parseInt(getComputedStyle(e).zIndex) || 0);
-                return { position: cs.position, top: cs.top, z: parseInt(cs.zIndex), barTop: r.top, hits: [probeAt(r.left + 3, r.top + 3), probeAt(r.right - 3, r.top + 3), probeAt(r.left + r.width / 2, r.top + r.height - 2)],
+                return { position: cs.position, top: cs.top, z: parseInt(cs.zIndex), barTop: r.top, hits: [probeAt(r.left + 3, r.top + r.height - 2), probeAt(r.right - 3, r.top + 3), probeAt(r.left + r.width / 2, r.top + r.height - 2)],
                          hamburgerVisible: !!t && t.width > 0 && getComputedStyle(toggle).position === 'fixed', hamburger: t ? { l: t.left, r: t.right, t: t.top, b: t.bottom, topmost: document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2) === toggle || toggle.contains(document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2)) } : null,
                          searchInset: search.left - card.left, rem: parseFloat(getComputedStyle(document.documentElement).fontSize), scrollY: window.scrollY, maxFixedLayer: Math.max(0, ...fixedLayers) };
             }
@@ -630,9 +630,9 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
 
         Assert.True(result.GetProperty("scrollY").GetDouble() > 0, "The 31 favorites did not scroll the page.");
         Assert.Equal("sticky", result.GetProperty("position").GetString());
-        Assert.Equal("0px", result.GetProperty("top").GetString());
+        Assert.Equal("44px", result.GetProperty("top").GetString()); // directly under the 44px page strip
         Assert.Equal(900, result.GetProperty("z").GetInt32());
-        Assert.InRange(result.GetProperty("barTop").GetDouble(), -0.5, 0.5);
+        Assert.InRange(result.GetProperty("barTop").GetDouble(), 43.5, 44.5);
         Assert.All(result.GetProperty("hits").EnumerateArray().Select(hit => hit.GetString()), hit => Assert.Equal("toolbar", hit));
         // Every fixed chrome layer paints above the toolbar.
         Assert.True(result.GetProperty("maxFixedLayer").GetInt32() > 900, "No fixed chrome layer is above the toolbar.");
@@ -993,14 +993,13 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
                         const hdr = document.querySelector('header.entry-page-heading');
                         const tools = document.querySelector('.entry-page-tools');
                         const next = (tools ?? hdr).nextElementSibling;
-                        return { h1: getComputedStyle(document.querySelector('h1')).fontSize, band: r(hdr).height, breadcrumb: !!hdr.querySelector('nav'),
+                        return { h1: getComputedStyle(document.querySelector('h1')).fontSize, band: getComputedStyle(hdr).backgroundColor, breadcrumb: !!hdr.querySelector('nav'),
                                  subtitle: !!document.querySelector('.entry-page-subtitle'), wrap: hdr.classList.contains('entry-page-heading-wrap'),
                                  gap: next ? r(next).top - r(tools ?? hdr).bottom : -1 };
                     }
                     """);
-                Assert.Equal("18px", m.GetProperty("h1").GetString());
-                Assert.True(m.GetProperty("band").GetDouble() >= 64, $"{name} [{theme} {width}px]: the header band is {m.GetProperty("band")}px.");
-                Assert.InRange(m.GetProperty("band").GetDouble(), 63.5, 64.5); // the T007 baseline number
+                Assert.Equal("24px", m.GetProperty("h1").GetString());
+                Assert.Equal("rgba(0, 0, 0, 0)", m.GetProperty("band").GetString());
                 Assert.True(m.GetProperty("breadcrumb").GetBoolean() && m.GetProperty("subtitle").GetBoolean(), $"{name} lost its breadcrumb or subtitle.");
                 Assert.False(m.GetProperty("wrap").GetBoolean(), $"{name} passes WrapTitle.");
                 gaps.Add(m.GetProperty("gap").GetDouble());
@@ -1219,8 +1218,9 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
         // T007 baseline (resource timing, unchanged main code): 27 resources on each of the four pages, 24 of them files other than fonts, and only the two
         // Blazor circuit calls beyond static files. Fonts are left out of the count because a page that shows accented text fetches the latin-ext faces.
         var files = entries.Where(entry => !entry.Contains("/fonts/", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(25, files.Length);
+        Assert.Equal(26, files.Length);
         Assert.Single(files, entry => entry.EndsWith("/css/list-pages.css", StringComparison.Ordinal));
+        Assert.Single(files, entry => entry.EndsWith("/js/headerStrip.js", StringComparison.Ordinal));
         Assert.Equal(AllowedNonStatic, entries.Where(entry => entry.StartsWith("fetch ", StringComparison.Ordinal) || entry.StartsWith("xmlhttprequest ", StringComparison.Ordinal)).ToArray());
     }
 
@@ -1270,8 +1270,8 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
         var url = path == "TRIP" ? $"/trips/{E2EEnvironment.TripId:D}" : path;
         foreach (var width in new[] { 360, 1280 })
         {
-            // 18px on every page, the trip page included; the band is 64px (66px on the trip page at 360, where the title may wrap).
-            var (h1Size, band) = ("18px", path == "TRIP" && width == 360 ? 66 : 64);
+            // 24px on every page, the trip page included: the heading is inline page content, not a band.
+            const string h1Size = "24px";
             foreach (var theme in TripSurfaceProbes.Themes)
             {
                 var (context, page) = await OpenAsync(width, 900, url, theme);
@@ -1284,7 +1284,7 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
                 }
 
                 Assert.Equal(h1Size, await page.Locator("h1").First.EvaluateAsync<string>("e => getComputedStyle(e).fontSize"));
-                Assert.InRange(await page.Locator("header.entry-page-heading").First.EvaluateAsync<double>("e => e.getBoundingClientRect().height"), band - 0.5, band + 0.5);
+                Assert.Equal("rgba(0, 0, 0, 0)", await page.Locator("header.entry-page-heading").First.EvaluateAsync<string>("e => getComputedStyle(e).backgroundColor"));
                 var overflow = await TripSurfaceProbes.MeasureOverflowAsync(page);
                 Assert.False(overflow.Overflows, overflow.ToString());
 
@@ -1319,7 +1319,7 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
 
             Assert.Empty(await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('main tr')].filter(e => getComputedStyle(e).display !== 'table-row').map(e => e.className)"));
             Assert.Empty(await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('main .tp-list-state svg, main .favorites-select-all-label, main .inbox-history-table .badge svg')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.tagName)"));
-            Assert.Empty(await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).position === 'sticky').map(e => e.tagName)"));
+            Assert.Empty(await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).position === 'sticky' && !e.closest('.entry-page-strip')).map(e => e.tagName)"));
         }
     }
 }
