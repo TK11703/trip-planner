@@ -157,19 +157,20 @@ public sealed class DashboardStylesTests
         Assert.Matches(@"\.app-content\s*\{[^}]*calc\(1\.25rem \+ var\(--tp-bottom-nav-offset\)\)", MainLayoutCss);
     }
 
-    // ---- Contour ---------------------------------------------------------------------------------------
+    // ---- Ridge line ------------------------------------------------------------------------------------
 
     [Fact]
-    public void TheContour_IsOnTheNowCardAndHeroOnly_BuiltFromTokens()
+    public void TheRidgeLine_IsOnTheHeroCardsOnly_BuiltFromTokens()
     {
-        var withContour = Parse(DashboardCss)
-            .Where(r => r.Body.Contains("repeating-radial-gradient", StringComparison.Ordinal))
+        Assert.DoesNotContain("ridge-line.svg", DashboardCss, StringComparison.Ordinal);
+        var withRidge = Parse(WebAssets.Css("components.css"))
+            .Where(r => r.Body.Contains("ridge-line.svg", StringComparison.Ordinal))
             .ToList();
 
-        var rule = Assert.Single(withContour);
-        Assert.Equal(".dash-now, .dash-hero", rule.Selector);
+        var rule = Assert.Single(withRidge);
+        Assert.Equal(".dash-now::before, .dash-hero::before, .brand-surface::before", rule.Selector);
         Assert.Contains("color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface-raised))", rule.Body);
-        Assert.Matches(@"transparent 0 var\(--tp-space-4\)", rule.Body);
+        Assert.Contains("pointer-events: none", rule.Body);
         Assert.Contains("background-color: var(--tp-surface-raised)",
             string.Join(' ', Parse(DashboardCss).Where(r => r.Selector.Contains(".dash-now", StringComparison.Ordinal) && r.Media == string.Empty).Select(r => r.Body)));
     }
@@ -178,7 +179,8 @@ public sealed class DashboardStylesTests
     [InlineData("text")]
     [InlineData("muted")]
     [InlineData("link")]
-    public void TextOnTheContourLine_MeetsContrast_InBothThemes(string role)
+    [InlineData("secondary")]
+    public void TextOnTheRidgeLine_MeetsContrast_InBothThemes(string role)
     {
         var tokens = WebAssets.LightDarkHexTokens();
         foreach (var night in new[] { false, true })
@@ -190,7 +192,7 @@ public sealed class DashboardStylesTests
 
             var ratio = Wcag.Ratio(foreground, line);
 
-            Assert.True(ratio >= 4.5, $"{(night ? "Night" : "Day")}: --tp-{role} {foreground} on the contour line {line} is {ratio:0.00}:1.");
+            Assert.True(ratio >= 4.5, $"{(night ? "Night" : "Day")}: --tp-{role} {foreground} on the ridge line {line} is {ratio:0.00}:1.");
         }
     }
 
@@ -210,7 +212,7 @@ public sealed class DashboardStylesTests
     // ---- Accent ----------------------------------------------------------------------------------------
 
     [Fact]
-    public void TheMarigoldAccent_IsOnlyTheProgressFill()
+    public void TheAccent_IsOnlyTheProgressFill()
     {
         var css = StripComments(DashboardCss);
         var offenders = Parse(DashboardCss)
@@ -306,7 +308,7 @@ public sealed class DashboardStylesTests
     // ---- Conditions ------------------------------------------------------------------------------------
 
     [Fact]
-    public void ForcedColors_KeepBordersDropTheContourAndUseSystemColors()
+    public void ForcedColors_KeepBordersDropTheRidgeLineAndUseSystemColors()
     {
         var forced = Parse(DashboardCss).Where(r => r.Media == "@media (forced-colors: active)").ToList();
 
@@ -314,7 +316,8 @@ public sealed class DashboardStylesTests
         Assert.Contains("border: 1px solid CanvasText", cards.Body);
         Assert.Contains(".dash-attention", cards.Selector);
         Assert.Contains(".dash-hero", cards.Selector);
-        Assert.Contains("background-image: none", forced.Single(r => r.Selector == ".dash-now, .dash-hero").Body);
+        Assert.Contains("display: none", Parse(WebAssets.Css("components.css"))
+            .Single(r => r.Media == "@media (forced-colors: active)" && r.Selector == ".dash-now::before, .dash-hero::before, .brand-surface::before").Body);
         Assert.Contains("border-color: CanvasText", forced.Single(r => r.Selector == ".dash-progress").Body);
         Assert.Contains("background: Highlight", forced.Single(r => r.Selector == ".dash-progress-fill").Body);
         Assert.Contains("color: LinkText", forced.First(r => r.Selector.Contains(".dash-now-name a", StringComparison.Ordinal) && r.Body.Contains("LinkText", StringComparison.Ordinal)).Body);

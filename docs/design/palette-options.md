@@ -1,6 +1,6 @@
 # Palette options
 
-Trailhead (feature 046) is the selected and shipped palette; its values are in [specs/046-trailhead-identity](../../specs/046-trailhead-identity/contracts/color-palettes.md) and summarized in the Trailhead section below. Options A to C are kept as the review history: Option C was selected on 2026-12-18 and shipped as Coastline in feature 041, then superseded by Trailhead.
+Deep Pacific is the selected and shipped palette (2026-12-22), replacing the Trailhead colors; its values are in the [046 color contract](../../specs/046-trailhead-identity/contracts/color-palettes.md). It was chosen from [photo-palette-previews.html](photo-palette-previews.html). The Trailhead section and options A to C below are kept as review history: Option C was selected on 2026-12-18 and shipped as Coastline in feature 041, then superseded by Trailhead.
 
 Each option defines the same roles in a Day (light) and Night (dark) theme, so any of them can replace the values in the token file without changing component CSS. Contrast ratios are WCAG 2.2 relative-luminance ratios computed from the hex values. Targets: 4.5:1 for text, 3:1 for UI boundaries and focus.
 
@@ -12,7 +12,7 @@ Each option defines the same roles in a Day (light) and Night (dark) theme, so a
 | A. Atlas Refined | Teal (kept) | Warm paper / green charcoal | Amber | Calm, familiar | Low |
 | B. Midnight & Brass | Ink indigo | Cool lavender-gray / indigo black | Brass | Boarding pass, premium | High |
 | C. Ocean & Coral | Sea blue | Warm sand / navy | Coral | Friendly, approachable | Medium-high |
-| Trailhead (046, shipped) | Pine green, lake-blue secondary | Warm stone / deep forest | Marigold (decorative) | Outdoorsy, grounded | Medium (supersedes C) |
+| Trailhead (046, replaced) | Pine green, lake-blue secondary | Warm stone / deep forest | Marigold (decorative) | Outdoorsy, grounded | Medium (supersedes C) |
 
 | Preview | Day | Night |
 |---|---|---|
@@ -204,7 +204,7 @@ Clear sea-blue brand on warm sand neutrals with a coral accent. Familiar and app
 | On accent | ![#06192B][sw-06192B] | `#06192B` | 7.68:1 pass | On-accent on accent | 4.5 |
 | Accent (text) | ![#FF8A66][sw-FF8A66] | `#FF8A66` | 6.65:1 pass | Accent text on raised | 4.5 |
 
-## Trailhead (selected, shipped in 046)
+## Trailhead (shipped in 046, colors replaced by Deep Pacific)
 
 Pine-green brand with a lake-blue secondary on warm stone (Day) and deep forest (Night). Marigold is decorative only: route lines, the logo, illustration. The focus ring is blue so the chrome has no pink or purple. The canonical values and the full contrast evidence are in the [046 color contract](../../specs/046-trailhead-identity/contracts/color-palettes.md); typography, shape, and assets are in the [046 typography contract](../../specs/046-trailhead-identity/contracts/typography-shape-assets.md).
 

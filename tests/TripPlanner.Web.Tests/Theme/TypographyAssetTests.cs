@@ -35,18 +35,20 @@ public class TypographyAssetTests
         var tokens = WebAssets.TokensCss;
         Assert.Matches(@"--tp-font-system:\s*system-ui,", tokens);
         Assert.Matches(@"--tp-font-system:[^;]*sans-serif", tokens);
-        Assert.Matches(@"--tp-font-sans:\s*""Atkinson Hyperlegible"",\s*var\(--tp-font-system\);", tokens);
+        Assert.Matches(@"--tp-font-sans:\s*""Trip Planner Zero"",\s*""Atkinson Hyperlegible"",\s*var\(--tp-font-system\);", tokens);
         Assert.Matches(@"--tp-font-display:\s*""Bricolage Grotesque"",\s*var\(--tp-font-system\);", tokens);
     }
 
     [Fact]
-    public void BaseCss_DeclaresExactlyTheSixFontFaces_AllWithFontDisplaySwap()
+    public void BaseCss_DeclaresExactlyTheSevenFontFaces_AllWithFontDisplaySwap()
     {
         var blocks = FontFaceBlocks(BaseCss);
-        Assert.Equal(6, blocks.Count);
+        Assert.Equal(7, blocks.Count);
         Assert.All(blocks, body => Assert.Matches(@"font-display:\s*swap;", body));
         Assert.Equal(2, blocks.Count(b => b.Contains("\"Bricolage Grotesque\"", StringComparison.Ordinal)));
         Assert.Equal(4, blocks.Count(b => b.Contains("\"Atkinson Hyperlegible\"", StringComparison.Ordinal)));
+        var zero = Assert.Single(blocks, b => b.Contains("\"Trip Planner Zero\"", StringComparison.Ordinal));
+        Assert.Matches(@"unicode-range:\s*U\+0030;", zero);
     }
 
     [Fact]
@@ -55,7 +57,7 @@ public class TypographyAssetTests
         var urls = FontFaceBlocks(BaseCss)
             .SelectMany(b => Regex.Matches(b, @"url\(\s*""?(?<url>[^"")]+)""?\s*\)").Select(m => m.Groups["url"].Value))
             .ToList();
-        Assert.Equal(6, urls.Count);
+        Assert.Equal(7, urls.Count);
 
         foreach (var url in urls)
         {

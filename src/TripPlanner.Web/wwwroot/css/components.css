@@ -112,6 +112,40 @@
     padding: clamp(1.25rem, 3vw, 2rem);
 }
 
+/* ===== Ridge line (hero cards) ===== */
+.dash-now,
+.dash-hero,
+.brand-surface {
+    position: relative;
+}
+
+/* Positioned children paint over the ridge line in source order, so no layer is needed. */
+.dash-now > *,
+.dash-hero > *,
+.brand-surface > * {
+    position: relative;
+}
+
+.dash-now::before,
+.dash-hero::before,
+.brand-surface::before {
+    background-color: color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface-raised));
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    mask: url("../img/brand/ridge-line.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+    position: absolute;
+}
+
+@media (forced-colors: active) {
+    .dash-now::before,
+    .dash-hero::before,
+    .brand-surface::before {
+        display: none;
+    }
+}
+
 .profile-page form,
 .entry-form-card {
     background: var(--tp-surface-raised);

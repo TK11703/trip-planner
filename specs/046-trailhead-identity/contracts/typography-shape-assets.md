@@ -9,7 +9,7 @@ Token names are unchanged except for the two additions marked new.
 | Token | Before (Coastline) | After (Trailhead) | Notes |
 |---|---|---|---|
 | `--tp-font-system` (new) | n/a | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"` | The previous `--tp-font-sans` value, moved here so both families share one fallback |
-| `--tp-font-sans` | the system stack | `"Atkinson Hyperlegible", var(--tp-font-system)` | Body, controls, tables, navigation, `h4`-`h6`. `--bs-body-font-family` still maps from it |
+| `--tp-font-sans` | the system stack | `"Trip Planner Zero", "Atkinson Hyperlegible", var(--tp-font-system)` | Body, controls, tables, navigation, `h4`-`h6`. `--bs-body-font-family` still maps from it |
 | `--tp-font-display` (new) | n/a | `"Bricolage Grotesque", var(--tp-font-system)` | `h1`-`h3`, `.h1`-`.h3`, `.tp-display`, `.display-1`-`.display-6` |
 | `--tp-font-numeric` (conditional) | n/a | `var(--tp-font-system)` | Added only if the tabular-numeral check in research D8 fails; applies to `.tp-num` and `.table td` |
 | `--tp-radius-md` | `.625rem` | `.5rem` | Buttons, inputs, `--bs-border-radius` |
@@ -41,7 +41,7 @@ Budgets (SC-009): preloaded file at most 80 KB (41,248 B); all font files togeth
 
 ## 3. `@font-face` declarations (top of `wwwroot/css/base.css`)
 
-Six rules, latin-ext declared before latin so the latin face wins for the characters both cover (the order Fontsource uses). Each rule has `font-style: normal`, `font-display: swap`, and `src: url("../fonts/<file>") format("woff2")`.
+Seven rules, latin-ext declared before latin so the latin face wins for the characters both cover (the order Fontsource uses). The seventh (revision 2026-12-22) is `"Trip Planner Zero"`: the Bricolage latin file at weight `200 800` with `unicode-range: U+0030`, so body text shows an unslashed zero and dates read more easily. Each rule has `font-style: normal`, `font-display: swap`, and `src: url("../fonts/<file>") format("woff2")`.
 
 | Family | Weight | Files (in declaration order) |
 |---|---|---|
@@ -99,7 +99,7 @@ No other font is preloaded, and no preload is added to any other page or layout.
 | Primary, secondary, accent, focus, page values and removed Coastline values | `BrandingPaletteCssTests` (updated) |
 | RGB companions equal hex roles | `BootstrapBridgeTests.RgbCompanionTriplets_EqualTheirHexRoles` (unchanged) |
 | Day map filter is sepia; Night unchanged; filter only on the tile pane | `TripSurfaceStylesTests.MapTileFilter_IsDefinedPerResolvedTheme_AndAppliedOnlyToTheTilePane` (updated) |
-| Font tokens end in the system stack; `@font-face` set is exactly the six rules; all `font-display: swap`; no remote or out-of-project URL; every file exists; budgets; license and attribution rows; heading rule; one preload equal to the CSS URL | `TypographyAssetTests` (new) |
+| Font tokens end in the system stack; `@font-face` set is exactly the seven rules; all `font-display: swap`; no remote or out-of-project URL; every file exists; budgets; license and attribution rows; heading rule; one preload equal to the CSS URL | `TypographyAssetTests` (new) |
 | Radius values are `.5rem` and `.75rem`; radii still come from tokens | `TypographyAssetTests` and `ImportantUsageTests.BorderRadius_UsesTheRadiusScale` (unchanged) |
 | Stylesheet order unchanged | `BrandingPaletteCssTests.StylesheetsLoadInTheDocumentedOrder` (unchanged) |
 | Night primary label color | `SidebarChromeRegressionTests` (E2E; expected `rgb(8, 35, 26)`, comment says forest) |

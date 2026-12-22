@@ -1,6 +1,6 @@
 /*
  * Trip Planner design tokens. The ONLY stylesheet that may contain raw color literals.
- * Palettes (Trailhead Day / Trailhead Night) are documented in
+ * Palettes (Deep Pacific Day / Night) are documented in
  * specs/046-trailhead-identity/contracts/color-palettes.md and must match this file.
  * Typography, shape, and assets are in specs/046-trailhead-identity/contracts/typography-shape-assets.md.
  * Every color role is light-dark(<day>, <night>); color-scheme is driven by data-theme-mode on <html>.
@@ -10,34 +10,34 @@
     color-scheme: light dark;
 
     /* Surfaces */
-    --tp-page: light-dark(#F6F2E8, #0F1A15);
-    --tp-surface: light-dark(#ECE6D6, #142019);
-    --tp-surface-raised: light-dark(#FFFFFF, #17241D);
-    --tp-surface-overlay: light-dark(#FFFFFF, #1E2E25);
+    --tp-page: light-dark(#F4F6F4, #07141A);
+    --tp-surface: light-dark(#E7ECEA, #0B1C24);
+    --tp-surface-raised: light-dark(#FFFFFF, #10242E);
+    --tp-surface-overlay: light-dark(#FFFFFF, #18323E);
 
     /* Text */
-    --tp-text: light-dark(#1B2A22, #EAF0E6);
-    --tp-muted: light-dark(#4A5A4F, #A5B7AA);
-    --tp-subtle: light-dark(#5A6A5F, #8DA396);
+    --tp-text: light-dark(#0F222B, #E9F4F5);
+    --tp-muted: light-dark(#43575F, #A9C1C8);
+    --tp-subtle: light-dark(#52666E, #8FA9B1);
 
     /* Borders */
-    --tp-border: light-dark(#DDD6C4, #2A3B31);
-    --tp-border-strong: light-dark(#7A8274, #5F7567);
+    --tp-border: light-dark(#D6DFDC, #1F3B47);
+    --tp-border-strong: light-dark(#71827F, #557B89);
 
-    /* Primary (pine green brand) */
-    --tp-primary: light-dark(#1F6B4F, #6CCB9C);
-    --tp-primary-hover: light-dark(#165240, #9BE0BD);
-    --tp-primary-soft: light-dark(#DCEBE1, #17372A);
-    --tp-on-primary: light-dark(#FFFFFF, #08231A);
-    --tp-link: light-dark(#1A5A42, #8EDDB6);
+    /* Primary (open-sea blue brand) */
+    --tp-primary: light-dark(#0D5673, #4FBBD9);
+    --tp-primary-hover: light-dark(#08425A, #8AD5EA);
+    --tp-primary-soft: light-dark(#D9EAF0, #0F3A4A);
+    --tp-on-primary: light-dark(#FFFFFF, #03202B);
+    --tp-link: light-dark(#0A4C68, #74CCE5);
 
-    /* Secondary (lake blue), accent (marigold: decorative only, never state) */
-    --tp-secondary: light-dark(#1F6F8B, #7CC4DC);
-    --tp-secondary-soft: light-dark(#DDEBF1, #16323E);
-    --tp-on-secondary: light-dark(#FFFFFF, #08231A);
-    --tp-accent: light-dark(#E3A21A, #F2B544);
-    --tp-on-accent: light-dark(#1B2A22, #08231A);
-    --tp-accent-text: light-dark(#8A5A00, #F2B544);
+    /* Secondary (ridge green), accent (sunset orange: decorative only, never state) */
+    --tp-secondary: light-dark(#406B1F, #A6CC6E);
+    --tp-secondary-soft: light-dark(#E4EFD9, #25361A);
+    --tp-on-secondary: light-dark(#FFFFFF, #14200A);
+    --tp-accent: light-dark(#FF8A1F, #FF9A3D);
+    --tp-on-accent: light-dark(#0F222B, #2B1400);
+    --tp-accent-text: light-dark(#9A4A00, #FFAA5C);
 
     /* Status */
     --tp-success: light-dark(#1B7A4B, #5BD79F);
@@ -61,11 +61,11 @@
     --tp-hover: light-dark(
         color-mix(in srgb, var(--tp-primary) 8%, var(--tp-surface-raised)),
         color-mix(in srgb, var(--tp-primary) 10%, var(--tp-surface-raised)));
-    --tp-scrim: light-dark(#0F1A1599, #000000B8);
+    --tp-scrim: light-dark(#07141A99, #000000B8);
     --tp-disabled-text: color-mix(in srgb, var(--tp-text) 45%, var(--tp-surface-raised));
-    --tp-shadow-1: 0 1px 2px light-dark(#1B2A2214, #00000066), 0 2px 8px light-dark(#1B2A220F, #00000000);
-    --tp-shadow-overlay: 0 12px 32px light-dark(#1B2A222E, #000000A6);
-    --tp-shadow-color: light-dark(#1B2A2226, #000000A6);
+    --tp-shadow-1: 0 1px 2px light-dark(#0F222B14, #00000066), 0 2px 8px light-dark(#0F222B0F, #00000000);
+    --tp-shadow-overlay: 0 12px 32px light-dark(#0F222B2E, #000000A6);
+    --tp-shadow-color: light-dark(#0F222B26, #000000A6);
 
     /* Timeline bands */
     --tp-timeline-band: light-dark(
@@ -129,7 +129,7 @@
 
     /* Typography */
     --tp-font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-    --tp-font-sans: "Atkinson Hyperlegible", var(--tp-font-system);
+    --tp-font-sans: "Trip Planner Zero", "Atkinson Hyperlegible", var(--tp-font-system);
     --tp-font-display: "Bricolage Grotesque", var(--tp-font-system);
     --tp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --tp-text-xs: .75rem;
@@ -192,32 +192,32 @@
 
 /* RGB companions: Bootstrap composes rgba(var(--bs-*-rgb), a). Must equal the hex roles above. */
 [data-bs-theme="light"] {
-    --tp-primary-rgb: 31, 107, 79;
-    --tp-primary-hover-rgb: 22, 82, 64;
-    --tp-link-rgb: 26, 90, 66;
-    --tp-secondary-rgb: 31, 111, 139;
+    --tp-primary-rgb: 13, 86, 115;
+    --tp-primary-hover-rgb: 8, 66, 90;
+    --tp-link-rgb: 10, 76, 104;
+    --tp-secondary-rgb: 64, 107, 31;
     --tp-success-rgb: 27, 122, 75;
     --tp-warning-rgb: 132, 83, 10;
-    --tp-accent-rgb: 227, 162, 26;
+    --tp-accent-rgb: 255, 138, 31;
     --tp-danger-rgb: 180, 35, 24;
     --tp-info-rgb: 29, 106, 154;
-    --tp-text-rgb: 27, 42, 34;
-    --tp-page-rgb: 246, 242, 232;
+    --tp-text-rgb: 15, 34, 43;
+    --tp-page-rgb: 244, 246, 244;
     --tp-map-tile-filter: sepia(.15) saturate(.9);
 }
 
 [data-bs-theme="dark"] {
-    --tp-primary-rgb: 108, 203, 156;
-    --tp-primary-hover-rgb: 155, 224, 189;
-    --tp-link-rgb: 142, 221, 182;
-    --tp-secondary-rgb: 124, 196, 220;
+    --tp-primary-rgb: 79, 187, 217;
+    --tp-primary-hover-rgb: 138, 213, 234;
+    --tp-link-rgb: 116, 204, 229;
+    --tp-secondary-rgb: 166, 204, 110;
     --tp-success-rgb: 91, 215, 159;
     --tp-warning-rgb: 244, 183, 64;
-    --tp-accent-rgb: 242, 181, 68;
+    --tp-accent-rgb: 255, 154, 61;
     --tp-danger-rgb: 255, 143, 128;
     --tp-info-rgb: 124, 200, 242;
-    --tp-text-rgb: 234, 240, 230;
-    --tp-page-rgb: 15, 26, 21;
+    --tp-text-rgb: 233, 244, 245;
+    --tp-page-rgb: 7, 20, 26;
     --tp-map-tile-filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
 }
 

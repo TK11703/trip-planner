@@ -870,14 +870,14 @@ public sealed class ListPagesStylesTests
     [Fact]
     public void SharedStylesheets_AreByteIdenticalToTheirPreFeatureContent()
     {
-        // SHA-256 of each file with LF line endings, recorded at the start of feature 050 (main 44d5206).
+        // SHA-256 of each file with LF line endings; components, dashboard and tokens re-recorded for the Deep Pacific look.
         var recorded = new Dictionary<string, string>
         {
             ["app.css"] = "551AC7D8C6BFE2E2A8A77628B212A2B9EBB80510ADC61F0E55250C3D936A37F7",
-            ["components.css"] = "FE4D84CF60B6BE492AD57B44EDCB01D3962DC67C3050372D1E989F6BF6FF1842",
+            ["components.css"] = "F159D2856391BDA8EB0FFCF8A2FB2CF64D65EFBC84499EB0D25F4A239679CFA1",
             ["trip-surfaces.css"] = "19FCFE9CAD742DE5A5F8120855591281176C38307175A9D1B58A6B3E2B15DEEA",
-            ["dashboard.css"] = "482E6E288D2E16AA2A8D51CEDBFAE623F6CD990F2F25E2B5A891216FD8B7D266",
-            ["tokens.css"] = "B51A74F14E251A1ED3B8147A8A2C92C1569E7E97FF00C3612EAF3A9D016950AC"
+            ["dashboard.css"] = "D236FEB976A7A8C4BBA1C9494C7765A4FF19F720639DFB5F76038529A9EB9D3B",
+            ["tokens.css"] = "4E08757FC3744BD0F3C1A97589BF488512736961189961D0A3856303EDBA3ECC"
         };
 
         foreach (var (file, hash) in recorded)

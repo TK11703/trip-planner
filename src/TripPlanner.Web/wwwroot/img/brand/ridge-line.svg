@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+  <!-- Used as a CSS mask: only opacity matters, the color comes from tokens. -->
+  <path d="M0 200 L0 170 L90 150 L190 172 L330 105 L385 122 L430 98 L520 150 L600 135 L600 200Z" opacity=".55"/>
+  <path d="M0 200 L120 185 L250 158 L360 188 L480 150 L600 178 L600 200Z" opacity=".9"/>
+</svg>

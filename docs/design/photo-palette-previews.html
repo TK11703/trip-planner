@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Planner palettes from photos (preview)</title>
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("../../src/TripPlanner.Web/wwwroot/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("../../src/TripPlanner.Web/wwwroot/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Bricolage Grotesque"; src: url("../../src/TripPlanner.Web/wwwroot/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+
+  /* Status, focus and item roles match tokens.css and are shared by every palette. */
+  :root {
+    --tp-success: light-dark(#1B7A4B, #5BD79F);
+    --tp-success-soft: light-dark(#DFF3E8, #123425);
+    --tp-warning: light-dark(#84530A, #F4B740);
+    --tp-warning-soft: light-dark(#FDF0D5, #38300F);
+    --tp-danger: light-dark(#B42318, #FF8F80);
+    --tp-danger-soft: light-dark(#FBE4E1, #3C1D1B);
+    --tp-info: light-dark(#1D6A9A, #7CC8F2);
+    --tp-info-soft: light-dark(#DDEEF8, #12303F);
+    --tp-focus: light-dark(#0B57D0, #8AB4FF);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #8a8a8a22; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; color-scheme: light dark; }
+  h1, h2, h3, h4 { font-family: "Bricolage Grotesque", system-ui, sans-serif; margin: 0; line-height: 1.25; }
+  .intro nav { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+  .source { display: flex; gap: 16px; align-items: center; margin: 40px 0 0; }
+  .source img { width: 180px; border-radius: 8px; }
+  section.palette { margin-top: 24px; }
+  section.palette > p { margin: 4px 0 10px; opacity: .8; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }
+  @media (max-width: 600px) { .pair { grid-template-columns: 1fr; } body { padding: 12px; } }
+
+  .app { display: grid; grid-template-columns: 130px 1fr; background: var(--tp-page); color: var(--tp-text); border: 1px solid var(--tp-border); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  .app.light { color-scheme: light; }
+  .app.dark { color-scheme: dark; }
+  .side { background: var(--tp-surface); border-right: 1px solid var(--tp-border); padding: 12px 8px; }
+  .brand { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; color: var(--tp-primary); margin: 0 6px 12px; }
+  .side div.nav { padding: 7px 8px; border-radius: 8px; color: var(--tp-muted); margin-bottom: 2px; border-left: 3px solid transparent; }
+  .side div.nav.on { background: var(--tp-primary-soft); border-left-color: var(--tp-primary); color: var(--tp-text); font-weight: 700; }
+  .mode { margin: 16px 6px 0; font-size: 12px; color: var(--tp-subtle); }
+  main { padding: 14px; display: grid; gap: 10px; min-width: 0; }
+  .card { background: var(--tp-surface-raised); border: 1px solid var(--tp-border); border-radius: 12px; padding: 12px; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; --line: color-mix(in srgb, var(--tp-primary) var(--strength, 12%), var(--tp-surface-raised)); }
+  .pat-rings::before { background: repeating-radial-gradient(circle at 100% 0, transparent 0 16px, var(--line) 16px 17px); }
+  .pat-wide::before { background: repeating-radial-gradient(circle at 100% 0, transparent 0 30px, var(--line) 30px 32px); }
+  .pat-dots::before { background: radial-gradient(var(--line) 2px, transparent 2.5px) 0 0 / 14px 14px; mask-image: linear-gradient(to right, transparent 30%, black); }
+  .pat-glow::before { background: radial-gradient(120% 140% at 100% 0, var(--line), transparent 65%); }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 12px 0; }
+  .controls select { font: inherit; padding: 4px 8px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }
+  .option { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option h3 { grid-column: 1 / -1; font-size: 1rem; }
+  .scope { background: var(--tp-page); color: var(--tp-text); padding: 8px; border-radius: 12px; font-size: 14px; }
+  .scope .hero { min-height: 150px; }
+  .scope.light { color-scheme: light; }
+  .scope.dark { color-scheme: dark; }
+  @media (max-width: 600px) { .gallery { grid-template-columns: 1fr; } }
+  .eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tp-accent-text); font-weight: 700; }
+  .muted { color: var(--tp-muted); }
+  .bar { height: 8px; border-radius: 99px; background: var(--tp-border); overflow: hidden; margin: 8px 0; }
+  .bar i { display: block; height: 100%; width: 40%; background: var(--tp-accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--tp-primary); background: var(--tp-primary); color: var(--tp-on-primary); cursor: pointer; }
+  .btn:hover { background: var(--tp-primary-hover); }
+  .btn.outline { background: transparent; color: var(--tp-primary); }
+  .btn.outline:hover { background: var(--tp-primary-soft); }
+  .btn.sec { background: var(--tp-secondary); border-color: var(--tp-secondary); color: var(--tp-on-secondary); }
+  .btn:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+  a.lnk { color: var(--tp-link); }
+  .badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .ok { background: var(--tp-success-soft); color: var(--tp-success); }
+  .wait { background: var(--tp-warning-soft); color: var(--tp-warning); }
+  .bad { background: var(--tp-danger-soft); color: var(--tp-danger); }
+  .inf { background: var(--tp-info-soft); color: var(--tp-info); }
+  .sec-chip { background: var(--tp-secondary-soft); color: var(--tp-secondary); }
+  .trips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .trips .card { padding: 8px; }
+  .art { height: 40px; border-radius: 8px; margin-bottom: 6px; background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary) 60%, var(--tp-accent)); }
+  .lane { position: relative; height: 34px; margin-top: 6px; border-radius: 6px; background: var(--tp-surface); }
+  .band { position: absolute; top: 3px; bottom: 3px; left: 4%; width: 90%; border-radius: 6px; background: light-dark(color-mix(in srgb, var(--tp-primary) 22%, var(--tp-surface-raised)), color-mix(in srgb, var(--tp-primary) 40%, var(--tp-surface-raised))); border: 1px solid var(--tp-primary); }
+  .item { position: absolute; top: 6px; height: 22px; font-size: 12px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--tp-muted); border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 20%, var(--tp-surface-raised)); white-space: nowrap; overflow: hidden; }
+  input { font: inherit; flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--tp-border-strong); background: var(--tp-surface-raised); color: var(--tp-text); }
+  input::placeholder { color: var(--tp-subtle); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sw { font-size: 10px; text-align: center; color: var(--tp-muted); }
+  .sw i { display: block; width: 46px; height: 24px; border-radius: 6px; border: 1px solid var(--tp-border-strong); }
+  details { margin-top: 8px; }
+  pre { overflow: auto; font-size: 12px; padding: 12px; border: 1px solid #8886; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Palettes from two photos</h1>
+  <p>Light and dark side by side. Preview only: the app and tokens.css are unchanged. Sample data.</p>
+  <nav id="toc" aria-label="Palettes"></nav>
+</header>
+
+<h2>"Next trip" card patterns</h2>
+<div class="controls">
+  <label>Palette <select id="palette"></select></label>
+  <label>Line strength <select id="strength"><option value="7%">Faint</option><option value="12%" selected>Standard (today)</option><option value="18%">Bold</option></select></label>
+  <label>Pattern in full mock-ups <select id="pattern"></select></label>
+  <label><input type="checkbox" id="favorites" checked> Show favorite palettes only</label>
+</div>
+<div class="gallery" id="gallery"></div>
+
+<div id="out"></div>
+
+<script>
+  const ROLES = ["page", "surface", "surface-raised", "surface-overlay", "text", "muted", "subtle", "border", "border-strong",
+    "primary", "primary-hover", "primary-soft", "on-primary", "link", "secondary", "secondary-soft", "on-secondary",
+    "accent", "on-accent", "accent-text"];
+
+  // Values are in ROLES order.
+  /* PALETTES-START */
+  const PALETTES = [
+    { "id": "current", "group": "current", "name": "Current: Trailhead", "note": "Shipped palette, for comparison.",
+      "light": "F6F2E8 ECE6D6 FFFFFF FFFFFF 1B2A22 4A5A4F 5A6A5F DDD6C4 7A8274 1F6B4F 165240 DCEBE1 FFFFFF 1A5A42 1F6F8B DDEBF1 FFFFFF E3A21A 1B2A22 8A5A00",
+      "dark": "0F1A15 142019 17241D 1E2E25 EAF0E6 A5B7AA 8DA396 2A3B31 5F7567 6CCB9C 9BE0BD 17372A 08231A 8EDDB6 7CC4DC 16323E 08231A F2B544 08231A F2B544" },
+
+    { "id": "midnight-tide", "group": "wave", "name": "Wave 1: Midnight Tide", "note": "Azure crest as primary, cyan secondary, golden foam accent, deep navy night.",
+      "light": "F1F6FB E4EDF6 FFFFFF FFFFFF 0C1C2E 44586E 53677C D2DEEA 6F8399 0F5FA8 0B4A85 DCEBF8 FFFFFF 0C4F8C 16697F D9EEF3 FFFFFF F2B950 0C1C2E 86570A",
+      "dark": "08111F 0C182A 112036 182A45 E8F2FC A7BCD3 8EA5BF 223754 5C7799 5CBDF2 93D4F8 12345A 04182B 85CEF7 78D6E0 113743 04182B FFCF7A 08111F FFCF7A" },
+    { "id": "amber-crest", "group": "wave", "name": "Wave 2: Amber Crest", "note": "The copper spray leads, wave blue supports, warm cream by day and navy by night.",
+      "light": "FBF5EC F3EADB FFFFFF FFFFFF 17202E 4E5664 5E6674 E8DBC5 857B6A 9A4E0B 7C3D06 FBE9D0 FFFFFF 87430A 1F5F8F DCEAF5 FFFFFF F0A63A 17202E 8A4D05",
+      "dark": "0A101C 0F1727 151F32 1D2A42 F8EFE0 C3B8A6 A59B8B 2A364C 6B7894 F5B25C FFD08F 3A2A14 221202 FFC77D 76BDF0 14304D 06192B FFE0A3 221202 FFE0A3" },
+    { "id": "moonlit-steel", "group": "wave", "name": "Wave 3: Moonlit Steel", "note": "Quietest option: slate-blue water, ice-cyan secondary, champagne accent.",
+      "light": "F3F5F7 E8ECF0 FFFFFF FFFFFF 151E2B 4A5566 5A6576 D8DEE5 76808F 2B4A73 1E3759 E0E8F3 FFFFFF 264470 0F6C7C DAEEF1 FFFFFF E9CF96 151E2B 755A1E",
+      "dark": "0B0F15 11161E 171E29 202938 EBEFF5 ACB6C5 929DAD 28313F 647186 A9C4EA CBDCF4 1F2E47 0E1826 B9D0F0 7FD8E4 12353D 05191E EFD9A6 151E2B EFD9A6" },
+
+    { "id": "koko-ridge", "group": "sunset", "name": "Sunset 1: Koko Ridge", "note": "Olive green from the volcanic ridge, ocean blue secondary, sunset orange accent.",
+      "light": "F6F5EC ECEBDC FFFFFF FFFFFF 1E2414 4D553C 5C6449 DEDCC8 7B7F6A 4D6614 3C500F E6EDCB FFFFFF 425911 17618C DCEBF5 FFFFFF F5922F 1E2414 974A00",
+      "dark": "11140A 171B0E 1D2212 272E19 F0F2E2 BCC2A5 A0A68A 333B22 6F7A53 B5CF5C D0E48A 2F3A12 1A2104 C6DD77 7FC3EE 12324A 06192B FFA64D 2B1500 FFB366" },
+    { "id": "golden-hour", "group": "sunset", "name": "Sunset 2: Golden Hour", "note": "Burnt orange horizon as primary, deep ocean secondary, sun gold accent, sea-blue night.",
+      "light": "F7F6F3 EEECE6 FFFFFF FFFFFF 14222F 465361 566371 E1DDD3 7A7F85 A84300 883600 FFE8D2 FFFFFF 943B00 13578A DBEAF6 FFFFFF FFBE2E 14222F 855800",
+      "dark": "081320 0D1A29 122133 1B2D42 F4F1EA B4BFCA 98A5B2 26394F 5F7893 FFA23E FFBF75 3D2A10 2A1400 FFB561 6FC2F0 10344F 06192B FFD45C 241A00 FFD45C" },
+    { "id": "deep-pacific", "group": "sunset", "name": "Sunset 3: Deep Pacific", "note": "Open-sea blue as primary, ridge green secondary, vivid orange accent.",
+      "light": "F4F6F4 E7ECEA FFFFFF FFFFFF 0F222B 43575F 52666E D6DFDC 71827F 0D5673 08425A D9EAF0 FFFFFF 0A4C68 406B1F E4EFD9 FFFFFF FF8A1F 0F222B 9A4A00",
+      "dark": "07141A 0B1C24 10242E 18323E E9F4F5 A9C1C8 8FA9B1 1F3B47 557B89 4FBBD9 8AD5EA 0F3A4A 03202B 74CCE5 A6CC6E 25361A 14200A FF9A3D 2B1400 FFAA5C" }
+  ];
+  /* PALETTES-END */
+
+  const SOURCES = { wave: ["Inspired by wave.jpg", "file:///C:/temp/wave.jpg"], sunset: ["Inspired by hi-sunset.jpg", "file:///C:/temp/hi-sunset.jpg"] };
+
+  const tokens = p => {
+    const light = p.light.split(" "), dark = p.dark.split(" ");
+    return ROLES.map((r, i) => `    --tp-${r}: light-dark(#${light[i]}, #${dark[i]});`).join("\n");
+  };
+
+  const swatches = ["page", "surface-raised", "text", "primary", "secondary", "accent"];
+
+  const mock = (p, mode) => `
+    <div class="app ${mode} p-${p.id}">
+      <div class="side">
+        <div class="brand">Trip Planner</div>
+        <div class="nav on">Home</div><div class="nav">Trips</div><div class="nav">Favorites</div><div class="nav">Inbox</div><div class="nav">Settings</div>
+        <div class="mode">${mode === "light" ? "Light" : "Dark"} mode</div>
+      </div>
+      <main>
+        <div class="card hero pat-ridge">
+          <div class="eyebrow">Next trip &middot; 12 days to go</div>
+          <h3>Pacific Northwest Loop</h3>
+          <div class="muted">Seattle to Portland, Jan 3 to 10</div>
+          <div class="bar"><i></i></div>
+          <div class="row"><button type="button" class="btn">Open trip</button><button type="button" class="btn outline">Share</button><button type="button" class="btn sec">Add item</button></div>
+        </div>
+        <div class="row">
+          <span class="badge ok">Confirmed</span><span class="badge wait">Pending</span><span class="badge bad">Conflict</span><span class="badge inf">Info</span><span class="badge sec-chip">Shared</span>
+          <a class="lnk" href="#${p.id}">3 inbox drafts to review</a>
+        </div>
+        <div class="trips">
+          <div class="card"><div class="art"></div><b>Utah parks</b><div class="muted">Mar 3 to 10</div></div>
+          <div class="card"><div class="art"></div><b>Lisbon</b><div class="muted">May 18 to 25</div></div>
+          <div class="card"><div class="art"></div><b>Maine</b><div class="muted">Aug 2 to 9</div></div>
+        </div>
+        <div class="card">
+          <h4>Timeline</h4>
+          <div class="lane"><div class="band"></div>
+            <div class="item" style="--c:#2563EB;left:7%;width:24%">Flight</div>
+            <div class="item" style="--c:#0D9488;left:35%;width:32%">Lodge</div>
+            <div class="item" style="--c:#C96F34;left:71%;width:21%">Dinner</div>
+          </div>
+        </div>
+        <div class="row"><input type="text" placeholder="Search trips" aria-label="Search trips (${p.name}, ${mode})"><button type="button" class="btn">Search</button></div>
+        <div class="swatches">${swatches.map(r => `<div class="sw"><i style="background:var(--tp-${r})"></i>${r.replace("surface-raised", "raised")}<br>#${p[mode].split(" ")[ROLES.indexOf(r)]}</div>`).join("")}</div>
+      </main>
+    </div>`;
+
+  const style = document.createElement("style");
+  style.textContent = PALETTES.map(p => `.p-${p.id} {\n${tokens(p)}\n}`).join("\n");
+  document.head.append(style);
+
+  let group = "";
+  document.getElementById("out").innerHTML = PALETTES.map(p => {
+    let heading = "";
+    if (p.group !== group && SOURCES[p.group]) {
+      const [title, src] = SOURCES[p.group];
+      heading = `<div class="source"><img src="${src}" alt="" onerror="this.remove()"><h2>${title}</h2></div>`;
+    }
+    group = p.group;
+    return `${heading}<section class="palette" id="${p.id}">
+      <h3>${p.name}</h3><p>${p.note}</p>
+      <div class="pair">${mock(p, "light")}${mock(p, "dark")}</div>
+      <details><summary>Token values</summary><pre>${tokens(p)}</pre></details>
+    </section>`;
+  }).join("");
+
+  document.getElementById("toc").innerHTML = PALETTES.map(p => `<a href="#${p.id}">${p.name}</a>`).join("");
+
+  // Mask patterns use only alpha, so their color still comes from the palette tokens.
+  const svg = (body, ratio) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='${ratio}'>${body}</svg>`)}")`;
+  const line = (d, extra = "") => `<path d='${d}' fill='none' stroke='black' stroke-width='1.5' ${extra}/>`;
+  const loop = (cx, cy, r, i) => "M" + Array.from({ length: 73 }, (_, k) => {
+    const a = k * Math.PI / 36, w = r * (1 + .17 * Math.sin(3 * a + 1 + i * .12) + .08 * Math.sin(5 * a + i * .35));
+    return `${(cx + 1.3 * w * Math.cos(a)).toFixed(1)} ${(cy + w * Math.sin(a)).toFixed(1)}`;
+  }).join(" L") + "Z";
+  const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+
+  const MASKS = {
+    topo: [svg(times(12, i => line(loop(500, 40, 14 + i * 19, i))) + times(4, i => line(loop(150, 225, 18 + i * 20, i + 4))), "xMaxYMin slice"), "right top"],
+    waves: [svg(times(8, i => line(`M0 ${120 + i * 11} C120 ${80 + i * 14} 220 ${200 + i * 4} 340 ${140 + i * 8} S520 ${20 + i * 16} 600 ${60 + i * 14}`)), "none"), "center"],
+    ridge: [svg("<path d='M0 200 L0 170 L90 150 L190 172 L330 105 L385 122 L430 98 L520 150 L600 135 L600 200Z' opacity='.55'/><path d='M0 200 L120 185 L250 158 L360 188 L480 150 L600 178 L600 200Z' opacity='.9'/>", "none"), "center"],
+    trail: [svg(line("M250 185 C330 185 300 120 390 115 S470 150 500 100 S520 40 570 34", "stroke-dasharray='7 6' style='stroke-width:3'") + "<circle cx='250' cy='185' r='7'/><circle cx='390' cy='115' r='6'/><circle cx='570' cy='34' r='10'/>", "xMaxYMid meet"), "right center"]
+  };
+  const maskStyle = document.createElement("style");
+  maskStyle.textContent = Object.entries(MASKS).map(([id, [url, position]]) =>
+    `.pat-${id}::before { background: var(--line); mask: ${url} ${position} / ${position === "center" ? "100% 100%" : "cover"} no-repeat; }`).join("\n");
+  document.head.append(maskStyle);
+
+  const PATTERNS = [["rings", "A. Rings (today)"], ["wide", "B. Wide rings"], ["topo", "C. True topo map"], ["waves", "D. Flowing waves"],
+    ["ridge", "E. Ridge line"], ["trail", "F. Trail and waypoints"], ["dots", "G. Dot grid"], ["glow", "H. Soft glow"], ["none", "I. Plain"]];
+  const FAVORITES = ["midnight-tide", "moonlit-steel", "deep-pacific"];
+  const $ = id => document.getElementById(id);
+
+  $("palette").innerHTML = PALETTES.filter(p => FAVORITES.includes(p.id)).map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  $("pattern").innerHTML = PATTERNS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
+  $("pattern").value = "ridge";
+
+  const gallery = () => $("gallery").innerHTML = PATTERNS.map(([id, name]) => `<div class="option"><h3>${name}</h3>${["light", "dark"].map(mode => `
+    <div class="scope ${mode} p-${$("palette").value}"><div class="card hero pat-${id}">
+      <h4>Next trip</h4><h3>Pacific Northwest Loop</h3><div class="muted">Starts in 12 days</div>
+      <div class="bar"><i></i></div><button type="button" class="btn">Open trip</button>
+    </div></div>`).join("")}</div>`).join("");
+
+  const filter = () => {
+    const only = $("favorites").checked;
+    document.querySelectorAll("section.palette").forEach(s => s.hidden = only && !FAVORITES.includes(s.id));
+    document.querySelectorAll("#toc a").forEach(a => a.hidden = only && !FAVORITES.includes(a.hash.slice(1)));
+    document.querySelectorAll(".source").forEach(s => s.hidden = only);
+  };
+
+  $("palette").addEventListener("change", gallery);
+  $("strength").addEventListener("change", e => document.body.style.setProperty("--strength", e.target.value));
+  $("pattern").addEventListener("change", e => document.querySelectorAll("#out .hero").forEach(h => h.className = `card hero pat-${e.target.value}`));
+  $("favorites").addEventListener("change", filter);
+  gallery();
+  filter();
+</script>
+</body>
+</html>

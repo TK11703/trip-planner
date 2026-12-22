@@ -83,9 +83,8 @@ public sealed class DashboardTests(BrowserFixture browsers)
         await AssertBoxAtLeast44Async(how, "See how it works", width);
 
         await Assertions.Expect(page.Locator(".app-content img")).ToHaveCountAsync(0);
-        var background = await page.Locator(".dash-hero").EvaluateAsync<string>("e => getComputedStyle(e).backgroundImage");
-        Assert.Contains("gradient", background, StringComparison.Ordinal);
-        Assert.DoesNotContain("url(", background, StringComparison.Ordinal);
+        var mask = await page.Locator(".dash-hero").EvaluateAsync<string>("e => getComputedStyle(e, '::before').maskImage");
+        Assert.Contains("ridge-line.svg", mask, StringComparison.Ordinal);
 
         Assert.True(await NoSidewaysScrollAsync(page), $"The visitor page scrolls sideways at {width}px.");
         var leadSize = await page.Locator(".dash-hero-lead").EvaluateAsync<double>("e => parseFloat(getComputedStyle(e).fontSize)");
@@ -124,7 +123,7 @@ public sealed class DashboardTests(BrowserFixture browsers)
     }
 
     [AppUnderTestFact]
-    public async Task VisitorHero_WithForcedColors_KeepsABorder_AndDropsTheContour()
+    public async Task VisitorHero_WithForcedColors_KeepsABorder_AndDropsTheRidgeLine()
     {
         var (context, page, _) = await OpenVisitorAsync(1280);
         await using var __ = context;
@@ -133,7 +132,7 @@ public sealed class DashboardTests(BrowserFixture browsers)
         var hero = page.Locator(".dash-hero");
         Assert.NotEqual("none", await hero.EvaluateAsync<string>("e => getComputedStyle(e).borderTopStyle"));
         Assert.True(await hero.EvaluateAsync<double>("e => parseFloat(getComputedStyle(e).borderTopWidth)") > 0);
-        Assert.Equal("none", await hero.EvaluateAsync<string>("e => getComputedStyle(e).backgroundImage"));
+        Assert.Equal("none", await hero.EvaluateAsync<string>("e => getComputedStyle(e, '::before').display"));
     }
 
     [AppUnderTestFact]
