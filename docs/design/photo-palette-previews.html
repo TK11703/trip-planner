@@ -240,11 +240,15 @@
   $("pattern").innerHTML = PATTERNS.map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
   $("pattern").value = "ridge";
 
-  const gallery = () => $("gallery").innerHTML = PATTERNS.map(([id, name]) => `<div class="option"><h3>${name}</h3>${["light", "dark"].map(mode => `
-    <div class="scope ${mode} p-${$("palette").value}"><div class="card hero pat-${id}">
+  const gallery = () => {
+    // Take the id from the fixed list so DOM text never reaches innerHTML.
+    const { id: palette } = PALETTES.find(p => p.id === $("palette").value);
+    $("gallery").innerHTML = PATTERNS.map(([id, name]) => `<div class="option"><h3>${name}</h3>${["light", "dark"].map(mode => `
+    <div class="scope ${mode} p-${palette}"><div class="card hero pat-${id}">
       <h4>Next trip</h4><h3>Pacific Northwest Loop</h3><div class="muted">Starts in 12 days</div>
       <div class="bar"><i></i></div><button type="button" class="btn">Open trip</button>
     </div></div>`).join("")}</div>`).join("");
+  };
 
   const filter = () => {
     const only = $("favorites").checked;
