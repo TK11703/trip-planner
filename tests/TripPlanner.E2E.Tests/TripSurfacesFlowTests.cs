@@ -642,7 +642,9 @@ public sealed class TripSurfacesFlowTests(BrowserFixture browsers)
             () => {
                 const bar = document.querySelector('#quick-nav').getBoundingClientRect();
                 const flow = [...document.querySelectorAll('.app-content *')]
-                    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== 'fixed' && !e.closest('#quick-nav, .visually-hidden, [hidden]'); });
+                    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== 'fixed' && !e.closest('#quick-nav, .visually-hidden, [hidden]'); })
+                    // Content inside an internal scroll region (the trip updates list) is clipped, not part of the page flow.
+                    .filter(e => { for (let p = e.parentElement; p && !p.classList.contains('app-content'); p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return false; } return true; });
                 const last = Math.max(...flow.map(e => e.getBoundingClientRect().bottom));
                 return [bar.top, last, window.innerHeight - bar.top];
             }
