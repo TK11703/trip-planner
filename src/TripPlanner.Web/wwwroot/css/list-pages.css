@@ -269,7 +269,9 @@
         text-transform: none;
         letter-spacing: normal;
         padding-block: var(--tp-space-3);
-        overflow-wrap: anywhere;
+        /* Column labels are short single words: never break them mid-word. */
+        overflow-wrap: normal;
+        white-space: nowrap;
     }
 
     .favorites-table > tbody > tr,
