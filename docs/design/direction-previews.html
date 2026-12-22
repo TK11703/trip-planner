@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Planner design directions (preview)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background: #e7e5e0; color: #222; }
+  body.night { background: #070b10; color: #ddd; }
+  header.bar { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+  header.bar h1 { font-size: 1.1rem; margin: 0; }
+  header.bar button { padding: 6px 14px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; }
+  header.bar small { opacity: .7; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .col h2 { font-size: .95rem; margin: 0 0 8px; }
+
+  .dir { width: 340px; border-radius: var(--r); background: var(--page); color: var(--text);
+         font-family: var(--body); font-size: 14px; padding: 14px; box-shadow: 0 6px 24px #0003; }
+  .dir h3, .dir .head { font-family: var(--head); margin: 0; }
+  .dir .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .dir .brand { font-family: var(--head); font-weight: 800; font-size: 1.1rem; color: var(--primary-text); }
+  .dir .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--secondary); }
+  .card { background: var(--raised); border: var(--bw) solid var(--border); border-radius: var(--r); padding: 12px; margin-bottom: 12px; }
+  .eyebrow { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: var(--rb); background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: .85rem; }
+  .btn.ghost { background: transparent; color: var(--primary-text); border: 1.5px solid var(--primary-text); }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .72rem; font-weight: 600; background: var(--chip); color: var(--chip-text); }
+  .items { margin: 10px 0 0; padding: 0; list-style: none; }
+  .items li { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); align-items: baseline; }
+  .items time { width: 52px; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; }
+  .attn { display: flex; justify-content: space-between; align-items: center; }
+  .attn b { color: var(--accent-text); }
+  .tl { position: relative; height: 54px; margin-top: 8px; }
+  .tl i { position: absolute; height: 14px; border-radius: var(--rb); background: var(--band); }
+  .tl i.b2 { background: var(--band2); }
+  .tl .l { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted); }
+  .map { height: 84px; border-radius: var(--rb); position: relative; overflow: hidden; margin-top: 8px; background: var(--map); }
+  .map b { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--pin); border: 2px solid #fff; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .trips { display: flex; gap: 10px; overflow: hidden; }
+  .trips .t { flex: 0 0 130px; background: var(--raised); border: var(--bw) solid var(--border); border-radius: var(--r); padding: 8px; }
+  .trips .ph { height: 46px; border-radius: var(--rb); margin-bottom: 6px; background: var(--band); }
+  .nav { display: flex; justify-content: space-around; margin: 12px -14px -14px; padding: 8px 0 10px; background: var(--raised); border-top: var(--bw) solid var(--border); border-radius: 0 0 var(--r) var(--r); font-size: .68rem; color: var(--muted); text-align: center; }
+  .nav span.on { color: var(--primary-text); font-weight: 700; }
+
+  /* A. Trailhead */
+  .a { --r: 12px; --rb: 8px; --bw: 1px; --head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif; --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+       --page: #F6F2E8; --raised: #fff; --text: #1B2A22; --muted: #566559; --border: #DDD6C4;
+       --primary: #1F6B4F; --on-primary: #fff; --primary-text: #1F6B4F; --secondary: #1F6F8B; --accent: #E3A21A; --accent-text: #8A5A00;
+       --chip: #FBEBC4; --chip-text: #6B4600; --band: #1F6B4F; --band2: #E3A21A; --map: #DCE6D2; --pin: #1F6B4F; }
+  .night .a { --page: #0F1A15; --raised: #17241D; --text: #EAF0E6; --muted: #A5B7AA; --border: #2A3B31;
+       --primary: #6CCB9C; --on-primary: #08231A; --primary-text: #6CCB9C; --secondary: #7CC4DC; --accent: #F2B544; --accent-text: #F2B544;
+       --chip: #3A2F10; --chip-text: #F2B544; --band: #6CCB9C; --band2: #F2B544; --map: #1D2D24; --pin: #6CCB9C; }
+  .a .now { background: var(--raised); background-image: repeating-radial-gradient(circle at 85% -20%, transparent 0 14px, color-mix(in srgb, var(--primary) 14%, transparent) 14px 15px); }
+  .prog { height: 8px; border-radius: 99px; background: var(--border); margin-top: 10px; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 38%; background: var(--accent); }
+
+  /* B. Postcard */
+  .b { --r: 16px; --rb: 10px; --bw: 1px; --head: Fraunces, Georgia, "Times New Roman", serif; --body: "Nunito Sans", system-ui, sans-serif;
+       --page: #FBF4E6; --raised: #FFFDF8; --text: #2A1F17; --muted: #6A5A4B; --border: #E6D9BF;
+       --primary: #A8431A; --on-primary: #fff; --primary-text: #A8431A; --secondary: #566B3A; --accent: #F0B429; --accent-text: #7A5200;
+       --chip: #F6E7BE; --chip-text: #6B4A00; --band: #A8431A; --band2: #566B3A; --map: #EBDDBB; --pin: #A8431A; }
+  .night .b { --page: #1A130E; --raised: #2A2019; --text: #F6EBD9; --muted: #C7B7A0; --border: #44352A;
+       --primary: #F29B4B; --on-primary: #2A1604; --primary-text: #F29B4B; --secondary: #A9C47F; --accent: #F6C453; --accent-text: #F6C453;
+       --chip: #4A3A14; --chip-text: #F6C453; --band: #F29B4B; --band2: #A9C47F; --map: #3A2D22; --pin: #F29B4B; }
+  .b .now { position: relative; padding-right: 92px; background: var(--raised); border: 1.5px dashed var(--primary); }
+  .b .stamp { position: absolute; right: 10px; top: 10px; width: 66px; height: 66px; border: 2px solid var(--primary); border-radius: 8px; transform: rotate(6deg);
+              display: grid; place-items: center; text-align: center; font-family: var(--head); color: var(--primary-text); line-height: 1; }
+  .b .stamp b { font-size: 1.7rem; display: block; }
+  .b .stamp small { font-size: .6rem; letter-spacing: .1em; }
+  .b .now::after { content: ""; position: absolute; right: 86px; top: 8px; bottom: 8px; border-left: 2px dotted var(--primary); opacity: .6; }
+  .b .map { filter: sepia(.5) saturate(.9); }
+  .b .items time { font-family: var(--head); }
+
+  /* C. Departure Board */
+  .c { --r: 4px; --rb: 3px; --bw: 2px; --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif; --body: Inter, system-ui, sans-serif;
+       --page: #F5F4F0; --raised: #fff; --text: #111A26; --muted: #4C5868; --border: #111A26;
+       --primary: #FFC20E; --on-primary: #111A26; --primary-text: #1B4FA8; --secondary: #0B7285; --accent: #D9480F; --accent-text: #A8360A;
+       --chip: #111A26; --chip-text: #FFC20E; --band: #FFC20E; --band2: #1B4FA8; --map: #D6DCE4; --pin: #FFC20E; }
+  .night .c { --page: #0B1320; --raised: #162133; --text: #EEF2F7; --muted: #A9B6C6; --border: #34465E;
+       --primary: #FFCB2E; --on-primary: #111A26; --primary-text: #8DB8FF; --secondary: #4FC3D1; --accent: #FF8A4C; --accent-text: #FF8A4C;
+       --chip: #FFCB2E; --chip-text: #111A26; --band: #FFCB2E; --band2: #8DB8FF; --map: #1B2A40; --pin: #FFCB2E; }
+  .c .head, .c h3 { text-transform: uppercase; letter-spacing: .03em; }
+  .c .brand { text-transform: uppercase; letter-spacing: .05em; }
+  .c .now { background: #0E1B2C; color: #fff; border-color: #0E1B2C; }
+  .c .now .eyebrow { color: #FFC20E; }
+  .c .big { font-family: var(--head); font-weight: 700; font-size: 3rem; line-height: 1; color: #FFC20E; font-variant-numeric: tabular-nums; }
+  .c .now .items li { border-color: #34465E; }
+  .c .now .items time { color: #FFC20E; font-family: var(--head); font-size: 1rem; }
+  .c .map svg path { stroke: #111A26; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Trip Planner: three directions (dashboard, phone width)</h1>
+  <button id="t" type="button">Toggle Night</button>
+  <small>Fonts fall back to system faces here; real builds self-host them. Sample data only.</small>
+</header>
+
+<div class="row">
+
+  <!-- A -->
+  <div class="col"><h2>A. Trailhead</h2>
+    <div class="dir a">
+      <div class="top"><span class="brand">Trip Planner</span><span class="avatar"></span></div>
+      <div class="card now">
+        <div class="eyebrow">Next trip &middot; 12 days to go</div>
+        <h3 style="font-size:1.35rem;margin:2px 0">Pacific Northwest Loop</h3>
+        <div class="prog" aria-hidden="true"><i></i></div>
+        <ul class="items">
+          <li><time>9:10</time><span>Fly SEA, gate B14</span></li>
+          <li><time>1:30</time><span>Check in, Lake Quinault Lodge</span></li>
+          <li><time>6:00</time><span>Dinner, Salmon House</span></li>
+        </ul>
+        <p style="margin:10px 0 0"><span class="btn">Open trip</span></p>
+      </div>
+      <div class="card attn"><span><b>3</b> inbox drafts to review</span><span class="chip">Review</span></div>
+      <div class="eyebrow" style="margin-bottom:6px">Your trips</div>
+      <div class="trips">
+        <div class="t"><div class="ph"></div><b>Utah parks</b><br><small>Mar 3 to 10</small></div>
+        <div class="t"><div class="ph" style="background:var(--band2)"></div><b>Lisbon</b><br><small>May 18 to 25</small></div>
+        <div class="t"><div class="ph"></div><b>Maine</b><br><small>Aug 2 to 9</small></div>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="eyebrow">Timeline</div>
+        <div class="tl"><i style="left:0;width:40%;top:6px"></i><i class="b2" style="left:30%;width:45%;top:24px"></i><div class="l"><span>Mon</span><span>Wed</span><span>Fri</span></div></div>
+        <div class="map"><svg viewBox="0 0 300 84"><path d="M30 60 Q90 10 150 40 T270 24" fill="none" stroke="#1F6B4F" stroke-width="2" stroke-dasharray="4 4"/></svg><b style="left:24px;top:54px"></b><b style="left:144px;top:34px"></b><b style="left:264px;top:18px"></b></div>
+      </div>
+      <div class="nav"><span class="on">Trips</span><span>Today</span><span>Inbox</span><span>Add</span><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col"><h2>B. Postcard</h2>
+    <div class="dir b">
+      <div class="top"><span class="brand">Trip Planner</span><span class="avatar"></span></div>
+      <div class="card now">
+        <div class="stamp"><span><b>12</b><small>DAYS</small></span></div>
+        <div class="eyebrow">Next trip</div>
+        <h3 style="font-size:1.35rem;margin:2px 0">Pacific Northwest Loop</h3>
+        <ul class="items">
+          <li><time>9:10</time><span>Fly SEA, gate B14</span></li>
+          <li><time>1:30</time><span>Check in, Lake Quinault Lodge</span></li>
+          <li><time>6:00</time><span>Dinner, Salmon House</span></li>
+        </ul>
+        <p style="margin:10px 0 0"><span class="btn">Open trip</span></p>
+      </div>
+      <div class="card attn"><span><b>3</b> inbox drafts to review</span><span class="chip">Review</span></div>
+      <div class="eyebrow" style="margin-bottom:6px">Your trips</div>
+      <div class="trips">
+        <div class="t"><div class="ph"></div><b>Utah parks</b><br><small>Mar 3 to 10</small></div>
+        <div class="t"><div class="ph" style="background:var(--band2)"></div><b>Lisbon</b><br><small>May 18 to 25</small></div>
+        <div class="t"><div class="ph"></div><b>Maine</b><br><small>Aug 2 to 9</small></div>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="eyebrow">Timeline</div>
+        <div class="tl"><i style="left:0;width:40%;top:6px"></i><i class="b2" style="left:30%;width:45%;top:24px"></i><div class="l"><span>Mon</span><span>Wed</span><span>Fri</span></div></div>
+        <div class="map"><svg viewBox="0 0 300 84"><path d="M30 60 Q90 10 150 40 T270 24" fill="none" stroke="#A8431A" stroke-width="2" stroke-dasharray="4 4"/></svg><b style="left:24px;top:54px"></b><b style="left:144px;top:34px"></b><b style="left:264px;top:18px"></b></div>
+      </div>
+      <div class="nav"><span class="on">Trips</span><span>Today</span><span>Inbox</span><span>Add</span><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col"><h2>C. Departure Board</h2>
+    <div class="dir c">
+      <div class="top"><span class="brand">Trip Planner</span><span class="avatar"></span></div>
+      <div class="card now">
+        <div class="eyebrow">Next trip &middot; Pacific Northwest Loop</div>
+        <div class="big">12 DAYS</div>
+        <ul class="items">
+          <li><time>09:10</time><span>Fly SEA, gate B14</span></li>
+          <li><time>13:30</time><span>Check in, Lake Quinault Lodge</span></li>
+          <li><time>18:00</time><span>Dinner, Salmon House</span></li>
+        </ul>
+        <p style="margin:10px 0 0"><span class="btn">Open trip</span></p>
+      </div>
+      <div class="card attn"><span><b>3</b> inbox drafts to review</span><span class="chip">REVIEW</span></div>
+      <div class="eyebrow" style="margin-bottom:6px">Your trips</div>
+      <div class="trips">
+        <div class="t"><div class="ph"></div><b>Utah parks</b><br><small>Mar 3 to 10</small></div>
+        <div class="t"><div class="ph" style="background:var(--band2)"></div><b>Lisbon</b><br><small>May 18 to 25</small></div>
+        <div class="t"><div class="ph"></div><b>Maine</b><br><small>Aug 2 to 9</small></div>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="eyebrow">Timeline</div>
+        <div class="tl"><i style="left:0;width:40%;top:6px"></i><i class="b2" style="left:30%;width:45%;top:24px"></i><div class="l"><span>Mon</span><span>Wed</span><span>Fri</span></div></div>
+        <div class="map"><svg viewBox="0 0 300 84"><path d="M30 60 Q90 10 150 40 T270 24" fill="none" stroke="#111A26" stroke-width="2"/></svg><b style="left:24px;top:54px"></b><b style="left:144px;top:34px"></b><b style="left:264px;top:18px"></b></div>
+      </div>
+      <div class="nav"><span class="on">Trips</span><span>Today</span><span>Inbox</span><span>Add</span><span>More</span></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  document.getElementById('t').addEventListener('click', () => document.body.classList.toggle('night'));
+</script>
+</body>
+</html>
