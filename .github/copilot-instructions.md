@@ -82,7 +82,7 @@ Use Conventional Commits (`feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `bu
 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+shell commands, and other important information, read the latest plan
 at specs/050-list-pages-trailhead/plan.md
 The UI redesign is split into features 035-039 (tokens and theme engine, app shell,
 core components, trip surfaces, accessibility gates) and follow-up design features
@@ -90,11 +90,11 @@ core components, trip surfaces, accessibility gates) and follow-up design featur
 trip page and navigation); those were built as stacked branches.
 From feature 046 on, branches are cut from main and merged to main on completion;
 they are not stacked. Features 046 (Trailhead identity), 047 (mobile bottom tab bar),
-048 (signed-in dashboard) and 049 (trip surfaces in the Trailhead look) are merged to main;
-046 supersedes the Coastline palette from 041. The form-disclosure idea (once planned as 050)
-was skipped and is not scheduled.
-Feature 050 (list pages in the Trailhead look: Trips, Favorites, Inbox drafts and history)
-is the current feature; it branches from main and merges back to main on completion.
+048 (signed-in dashboard), 049 (trip surfaces in the Trailhead look) and 050 (list pages
+in the Trailhead look: Trips, Favorites, Inbox drafts and history, plus the inline page
+header with its sticky strip) are merged to main; no feature is in progress.
+046 supersedes the Coastline palette from 041. A form-disclosure idea that was once
+discussed as a possible 050 was skipped and is not scheduled; it has no spec.
 Currency feature 034 was rolled back. Its simplified scope is recorded in
 specs/034-currency-preferences-conversion/spec.md; the retained currency plan,
 tasks, and contracts are superseded and must not be executed.
