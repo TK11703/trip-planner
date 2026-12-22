@@ -36,11 +36,21 @@
     display: none;
 }
 
+.trips-filter-card .form-control,
+.trips-filter-card .form-select {
+    min-height: var(--tp-target-min);
+}
+
+@media (min-width: 992px) {
+    .trips-filter-card .col-lg-2 {
+        width: max(16.66666667%, 8.5rem);
+    }
+}
+
 @media (max-width: 767.98px) {
     .trips-filter-card .form-control,
     .trips-filter-card .form-select {
-        height: 2.75rem;
-        min-height: 2.75rem;
+        height: var(--tp-target-min);
         padding: .375rem .75rem;
         font-size: 1rem;
     }

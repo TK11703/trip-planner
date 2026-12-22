@@ -11,6 +11,7 @@ on:
       - 'specs/047-mobile-bottom-nav/contracts/**'
       - 'specs/048-dashboard-now/contracts/**'
       - 'specs/049-trip-surfaces-trailhead/contracts/**'
+      - 'specs/050-list-pages-trailhead/contracts/**'
       - '.github/workflows/ui-quality.yml'
 
 permissions:

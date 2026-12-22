@@ -65,15 +65,24 @@
 
 @if (_isLoading)
 {
-    <div class="text-secondary">Loading trips...</div>
+    <div class="text-secondary tp-list-state tp-list-state-info">
+        <ActionIcon Name="refresh" CssClass="flex-shrink-0 d-print-none" />
+        <span>Loading trips...</span>
+    </div>
 }
 else if (_error is not null)
 {
-    <PublicContentFallback Title="We couldn't load your trips right now." Detail="@_error" />
+    <div class="tp-list-state tp-list-state-warning">
+        <ActionIcon Name="warning" CssClass="flex-shrink-0 d-print-none" />
+        <PublicContentFallback Title="We couldn't load your trips right now." Detail="@_error" />
+    </div>
 }
 else if (_filterError is not null)
 {
-    <div class="text-secondary" role="status">Correct the filter values and submit again to view trips.</div>
+    <div class="text-secondary tp-list-state tp-list-state-info" role="status">
+        <ActionIcon Name="info" CssClass="flex-shrink-0 d-print-none" />
+        <span>Correct the filter values and submit again to view trips.</span>
+    </div>
 }
 else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Owned)
 {
@@ -81,20 +90,21 @@ else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Own
 }
 else if (_response.TotalCount == 0 && !HasFilters && _scope == TripListScope.Shared)
 {
-    <div class="alert alert-info d-flex align-items-center gap-2" role="status">
-        <ActionIcon Name="info" CssClass="flex-shrink-0" />
+    <div class="alert alert-info d-flex align-items-center gap-2 tp-list-state tp-list-state-info" role="status">
+        <ActionIcon Name="info" CssClass="flex-shrink-0 d-print-none" />
         <span>No trips have been shared with you yet.</span>
     </div>
 }
 else if (_response.TotalCount == 0)
 {
-    <div class="alert alert-info" role="status">
-        No trips match these filters. Try a different search, date range, or access type.
+    <div class="alert alert-info tp-list-state tp-list-state-info" role="status">
+        <ActionIcon Name="info" CssClass="flex-shrink-0 d-print-none" />
+        <span>No trips match these filters. Try a different search, date range, or access type.</span>
     </div>
 }
 else
 {
-    <div class="row g-3 mb-3">
+    <div class="row g-3 mb-3 trips-grid">
         @foreach (var trip in _response.Trips)
         {
             <div class="col-md-6 col-lg-4">
@@ -103,7 +113,7 @@ else
         }
     </div>
 
-    <nav aria-label="Trips pages" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <nav aria-label="Trips pages" class="d-flex flex-wrap justify-content-between align-items-center gap-2 trips-pager">
         <div class="text-secondary small">
             Page @_response.Page of @TotalPages (@_response.TotalCount trips)
         </div>

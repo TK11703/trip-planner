@@ -1,0 +1,657 @@
+/* List pages in the Trailhead look (feature 050): Trips, Favorites, Inbox drafts and Inbox history.
+   Screen only. Every color, space, radius and shadow comes from tokens.css; the contract is
+   specs/050-list-pages-trailhead/contracts/list-pages.md.
+   Sections, in order: state pattern, Trips, Drafts, Favorites, History. */
+
+/* ===== Shared state pattern ===== */
+@media screen {
+    .tp-list-state {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--tp-space-3);
+        padding: var(--tp-space-4);
+        margin: 0 0 var(--tp-space-4);
+        background: var(--tp-surface-raised);
+        border: var(--tp-border-width) solid var(--tp-border);
+        border-radius: var(--tp-radius-lg);
+        box-shadow: var(--tp-shadow-1);
+        color: var(--tp-text);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .tp-list-state > svg:first-child {
+        flex: 0 0 auto;
+        font-size: var(--tp-text-lg);
+        margin-block-start: .125rem;
+        color: var(--tp-info);
+    }
+
+    .tp-list-state-warning > svg:first-child {
+        color: var(--tp-warning);
+    }
+
+    .tp-list-state-stack {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .tp-list-state .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--tp-target-min);
+    }
+
+    /* The host form around PublicContentFallback keeps its text but not its own alert frame. */
+    .tp-list-state > .alert {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+    }
+
+    .tp-list-state a:not(.btn) {
+        color: var(--tp-link);
+        min-height: 1.5rem;
+    }
+}
+
+@media screen and (forced-colors: active) {
+    .tp-list-state {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ===== Trips list ===== */
+@media screen {
+    .trips-grid {
+        --bs-gutter-x: var(--tp-space-3);
+        --bs-gutter-y: var(--tp-space-3);
+    }
+
+    /* The full name stays in the card's title attribute; the dashboard rail rule is separate. */
+    .trips-grid .trip-card-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .trips-grid .trip-card-name + p {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .trips-pager .btn {
+        min-height: var(--tp-target-min);
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* A different border shape, not only a dimmer color, marks the disabled link. */
+    .trips-pager .btn.disabled {
+        opacity: 1;
+        background: var(--tp-surface);
+        color: var(--tp-disabled-text);
+        border-color: var(--tp-border);
+        border-style: dashed;
+    }
+}
+
+/* ===== Inbox drafts ===== */
+@media screen {
+    /* Flat frame: the draft cards are the only raised surfaces on the page. */
+    .inbox-drafts-page > .card.tp-table-card {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .inbox-drafts-page > .card.tp-table-card > .card-header {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding-block: 0 var(--tp-space-3);
+        padding-inline: 0;
+    }
+
+    .inbox-drafts-page > .card.tp-table-card > .card-body {
+        overflow: visible;
+        border-radius: 0;
+        padding: 0 !important; /* beats Bootstrap's !important .p-3 utility */
+    }
+
+    .draft-group h2 {
+        font-size: var(--tp-text-lg);
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    .draft-group h2 .badge {
+        border-radius: var(--tp-radius-pill);
+        font-size: var(--tp-text-xs);
+    }
+
+    .draft-review-card {
+        border-radius: var(--tp-radius-lg);
+    }
+
+    .draft-review-card h3 {
+        font-size: var(--tp-text-lg);
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    .draft-review-card .form-select {
+        min-height: var(--tp-target-min);
+        max-width: 100%;
+    }
+
+    .draft-review-status {
+        padding: var(--tp-space-2) var(--tp-space-3);
+        border-radius: var(--tp-radius-md);
+        font-size: var(--tp-text-sm);
+    }
+
+    .draft-review-status[data-tone="success"] {
+        background: var(--tp-success-soft);
+        color: var(--tp-success);
+    }
+
+    .draft-review-status[data-tone="info"] {
+        background: var(--tp-info-soft);
+        color: var(--tp-info);
+    }
+
+    .draft-review-status[data-tone="warning"] {
+        background: var(--tp-warning-soft);
+        color: var(--tp-warning);
+    }
+
+    /* A disabled Add keeps a visible border and muted text instead of a faded fill. */
+    .draft-review-actions .btn-primary {
+        --bs-btn-disabled-bg: var(--tp-surface);
+        --bs-btn-disabled-color: var(--tp-muted);
+        --bs-btn-disabled-border-color: var(--tp-border-strong);
+        --bs-btn-disabled-opacity: 1;
+    }
+}
+
+@media screen and (forced-colors: active) {
+    .draft-review-card,
+    .draft-review-status,
+    .draft-group h2 .badge {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ===== Favorites ===== */
+@media screen {
+    /* Flat frame: the table card (from 768px) and the row cards (below it) are the raised surfaces. */
+    .favorites-card.tp-table-card {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .favorites-card.tp-table-card > .card-header {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding-inline: 0;
+    }
+
+    .favorites-card.tp-table-card > .card-body {
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    /* The header has no inline padding, so its row drops the gutter instead of overhanging the card by 4px each side. */
+    .favorites-card.tp-table-card > .card-header > .row {
+        --bs-gutter-x: 0;
+    }
+
+    .favorites-tabs .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tp-space-1);
+        min-height: var(--tp-target-min);
+    }
+
+    .favorites-tabs .nav-link[aria-current="page"] {
+        box-shadow: inset 0 -3px 0 var(--tp-primary);
+    }
+
+    #favorite-search {
+        min-height: var(--tp-target-min);
+    }
+
+    .favorites-card .btn-close {
+        min-width: var(--tp-target-min);
+        min-height: var(--tp-target-min);
+    }
+}
+
+/* From 768px: the airy table. The name link and address are small inline links (24px target), so rows stay about 50px. */
+@media screen and (min-width: 768px) {
+    .favorites-card .table-responsive,
+    .inbox-history-page .table-responsive {
+        background: var(--tp-surface-raised);
+        border: 1px solid var(--tp-border);
+        border-radius: var(--tp-radius-lg);
+        box-shadow: var(--tp-shadow-1);
+    }
+
+    .favorites-table,
+    .inbox-history-table {
+        --bs-table-striped-bg: transparent;
+        --bs-table-hover-bg: var(--tp-hover);
+        --bs-table-hover-color: var(--tp-text);
+        --bs-table-active-bg: var(--tp-primary-soft);
+        --bs-table-active-color: var(--tp-text);
+        width: 100%;
+        table-layout: auto;
+    }
+
+    .favorites-table > thead > tr > th,
+    .inbox-history-table > thead > tr > th {
+        background: var(--tp-surface);
+        color: var(--tp-text);
+        font-size: var(--tp-text-sm);
+        font-weight: var(--tp-weight-semibold);
+        text-transform: none;
+        letter-spacing: normal;
+        padding-block: var(--tp-space-3);
+        overflow-wrap: anywhere;
+    }
+
+    .favorites-table > tbody > tr,
+    .inbox-history-table > tbody > tr {
+        height: 3rem;
+    }
+
+    .favorites-table > tbody > tr > *,
+    .inbox-history-table > tbody > tr > * {
+        padding-block: var(--tp-space-3);
+        border-bottom: 1px solid var(--tp-border);
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .favorites-table > tbody > tr:last-child > *,
+    .inbox-history-table > tbody > tr:last-child > * {
+        border-bottom-width: 0;
+    }
+
+    .favorites-table > tbody > tr:focus-within > *,
+    .inbox-history-table > tbody > tr:focus-within > * {
+        --bs-table-bg-state: var(--bs-table-hover-bg);
+    }
+
+    .favorites-table .favorites-select-col {
+        width: 3.75rem;
+        padding-inline: var(--tp-space-2);
+        text-align: center;
+    }
+
+    .favorites-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        margin: 0;
+        vertical-align: top;
+    }
+
+    .favorites-table .btn-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.5rem;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .favorites-select-all-label {
+        display: none;
+    }
+}
+
+/* Below 768px: one stacked card per favorite. Roles on the table elements keep the table semantics. */
+@media screen and (max-width: 767.98px) {
+    .favorites-card .table-responsive,
+    .inbox-history-page .table-responsive {
+        overflow: visible;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .favorites-table,
+    .favorites-table > thead,
+    .favorites-table > thead > tr,
+    .favorites-table > tbody,
+    .favorites-table > tbody > tr,
+    .favorites-table > tbody > tr > td,
+    .favorites-table > tbody > tr > th,
+    .inbox-history-table,
+    .inbox-history-table > thead,
+    .inbox-history-table > thead > tr,
+    .inbox-history-table > tbody,
+    .inbox-history-table > tbody > tr,
+    .inbox-history-table > tbody > tr > td {
+        display: block;
+        min-width: 0;
+    }
+
+    .favorites-table > colgroup {
+        display: none;
+    }
+
+    .favorites-table > tbody,
+    .inbox-history-table > tbody {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tp-space-3);
+    }
+
+    /* Clipped, not display: none, so the column headers stay in the accessibility tree. */
+    .favorites-table > thead > tr > th:not(:first-child),
+    .inbox-history-table.tp-card-table > thead > tr > th {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        padding: 0;
+        border: 0;
+    }
+
+    .favorites-table > thead > tr > th:first-child {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .favorites-table > thead {
+        margin-block-end: var(--tp-space-2);
+    }
+
+    /* A real visible label, aria-hidden because the input's aria-label already names the control. */
+    .favorites-table > thead .favorites-check {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tp-space-2);
+        min-width: var(--tp-target-min);
+        min-height: var(--tp-target-min);
+    }
+
+    .favorites-select-all-label {
+        display: inline;
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    .favorites-table > tbody > tr {
+        display: grid;
+        grid-template-columns: var(--tp-target-min) minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--tp-space-2);
+        align-items: center;
+        height: auto;
+        padding: var(--tp-space-1) var(--tp-space-3) var(--tp-space-2);
+        background: var(--tp-surface-raised);
+        border: 1px solid var(--tp-border);
+        border-radius: var(--tp-radius-lg);
+        box-shadow: var(--tp-shadow-1);
+    }
+
+    .favorites-table > tbody > tr:not(.table-active):hover,
+    .favorites-table > tbody > tr:not(.table-active):focus-within {
+        background: var(--tp-hover);
+    }
+
+    .favorites-table > tbody > tr.table-active {
+        background: var(--tp-primary-soft);
+        border-color: var(--tp-primary);
+    }
+
+    /* The doubled class beats components.css, which insets the first and last cell of every .tp-card-table row. */
+    .favorites-table.tp-card-table > tbody > tr > * {
+        padding: var(--tp-space-1) 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        overflow-wrap: anywhere;
+    }
+
+    .favorites-table.tp-card-table > tbody > tr > .favorites-select-col {
+        width: auto;
+        text-align: start;
+    }
+
+    .favorites-table > tbody > tr > td:nth-child(n+3) {
+        grid-column: 1 / -1;
+    }
+
+    /* The checkbox sits alone in the top-left corner; the name takes the full row below it. */
+    .favorites-table > tbody > tr > th {
+        grid-column: 1 / -1;
+        /* Tuck the name under the checkbox box; only the checkbox's empty padding overlaps. */
+        margin-block-start: calc(var(--tp-space-2) * -1);
+    }
+
+    .favorites-table > tbody > tr > td:nth-child(4) {
+        grid-column: 1 / 3;
+    }
+
+    .favorites-table > tbody > tr > td:nth-child(5) {
+        grid-column: 3;
+    }
+
+    /* The 32px name and address targets already provide the row height; extra cell padding only adds space. */
+    .favorites-table.tp-card-table > tbody > tr > th,
+    .favorites-table.tp-card-table > tbody > tr > td:nth-child(3) {
+        padding-block: 0;
+    }
+
+    .favorites-table > tbody > tr > th {
+        white-space: normal;
+    }
+
+    /* 44px targets exist only in the stacked state. */
+    .favorites-table > tbody .favorites-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        min-width: var(--tp-target-min);
+        min-height: var(--tp-target-min);
+        margin: 0;
+    }
+
+    /* Name and address are 32px targets (the checkbox keeps 44px); the name text sits at the bottom of its box and the address text at the top of its box, so they read as one block. */
+    .favorites-table > tbody > tr > th .btn {
+        display: inline-flex;
+        align-items: flex-end;
+        min-height: 2rem;
+        text-align: start;
+        white-space: normal;
+    }
+
+    .favorites-table > tbody > tr > td:nth-child(3) .btn {
+        display: inline-flex;
+        align-items: flex-start;
+        width: 100%;
+        min-height: 2rem;
+        text-align: start;
+        white-space: normal;
+    }
+
+    .favorites-table > tbody > tr > td[data-label]:nth-child(n+4) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        color: var(--tp-muted);
+        font-size: var(--tp-text-sm);
+    }
+
+    .favorites-table > tbody > tr > td:nth-child(5) {
+        justify-content: flex-end;
+        text-align: end;
+    }
+
+    /* The values read as one muted line; no visible captions (the column headers still name the cells for assistive technology). */
+    .favorites-table > tbody > tr > td[data-label]:nth-child(n+4)::before {
+        content: none;
+    }
+
+    /* An empty cell stays in the tree, takes no space, and shows no lone caption. */
+    .favorites-table > tbody > tr > td[data-label]:empty {
+        display: block;
+        padding: 0;
+    }
+
+    .favorites-table > tbody > tr > td[data-label]:empty::before {
+        content: none;
+    }
+}
+
+@media screen and (min-width: 768px) and (forced-colors: active) {
+    .favorites-card .table-responsive,
+    .inbox-history-page .table-responsive {
+        border: 1px solid CanvasText;
+    }
+
+    .favorites-table > tbody > tr.table-active > * {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}
+
+@media screen and (max-width: 767.98px) and (forced-colors: active) {
+    .favorites-table > tbody > tr,
+    .inbox-history-table > tbody > tr {
+        border: 1px solid CanvasText;
+    }
+
+    .favorites-table > tbody > tr.table-active {
+        border-color: Highlight;
+    }
+}
+
+@media screen and (forced-colors: active) {
+    .favorites-tabs .nav-link[aria-current="page"] {
+        border-bottom: 3px solid Highlight;
+    }
+
+    /* The soft fill is dropped, so the status badge keeps a boundary of its own. */
+    .inbox-history-table .badge {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ===== Inbox history ===== */
+/* The airy table (from 768px) and the stacked block (below it) extend the Favorites selector lists above;
+   the rules here are the ones that differ: the flat frame, the subject-led card, and the status badge. */
+@media screen {
+    /* Flat frame: the table card (from 768px) and the row cards (below it) are the raised surfaces. */
+    .inbox-history-page > .card.tp-table-card {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .inbox-history-page > .card.tp-table-card > .card-header {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding-block: 0 var(--tp-space-3);
+        padding-inline: 0;
+    }
+
+    .inbox-history-page > .card.tp-table-card > .card-body {
+        overflow: visible;
+        border-radius: 0;
+    }
+
+    /* The icon stays beside the status word; a long badge wraps its text at 320px instead of widening the card. */
+    .inbox-history-table .badge {
+        display: inline-flex;
+        align-items: center;
+        white-space: normal;
+        text-align: start;
+    }
+}
+
+@media screen and (max-width: 767.98px) {
+    .inbox-history-table > tbody > tr {
+        padding: var(--tp-space-3) var(--tp-space-4);
+        background: var(--tp-surface-raised);
+        border: 1px solid var(--tp-border);
+        border-radius: var(--tp-radius-lg);
+        box-shadow: var(--tp-shadow-1);
+    }
+
+    .inbox-history-table > tbody > tr:hover,
+    .inbox-history-table > tbody > tr:focus-within {
+        background: var(--tp-hover);
+    }
+
+    /* The doubled class beats components.css, which insets the first and last cell of every .tp-card-table row. */
+    .inbox-history-table.tp-card-table > tbody > tr > * {
+        padding: var(--tp-space-1) 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        overflow-wrap: anywhere;
+    }
+
+    /* The subject leads the card and has no caption. */
+    .inbox-history-table > tbody > tr > td:first-child {
+        font-family: var(--tp-font-display);
+        font-size: var(--tp-text-lg);
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    /* Caption and value share a line when the value fits beside the caption and wrap beneath it when it does not (long sender, raised text). */
+    .inbox-history-table > tbody > tr > td[data-label] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--tp-space-1) var(--tp-space-2);
+    }
+
+    .inbox-history-table > tbody > tr > td[data-label]::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        flex: 0 0 max(5.5rem, 34%);
+        color: var(--tp-muted);
+        font-size: var(--tp-text-sm);
+        font-weight: var(--tp-weight-semibold);
+    }
+
+    /* An empty cell stays in the tree, takes no space, and shows no lone caption. */
+    .inbox-history-table > tbody > tr > td[data-label]:empty {
+        display: block;
+        padding: 0;
+    }
+
+    .inbox-history-table > tbody > tr > td[data-label]:empty::before {
+        content: none;
+    }
+
+    /* The action cell is last and start-aligned; without a button it takes no space. */
+    .inbox-history-table > tbody > tr > .inbox-history-action:not(:has(.btn)) {
+        display: block;
+        padding: 0;
+    }
+}

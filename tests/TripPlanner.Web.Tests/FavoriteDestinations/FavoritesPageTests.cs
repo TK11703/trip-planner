@@ -148,7 +148,7 @@ public sealed class FavoritesPageTests : BunitContext
         var cut = Render<FavoritesPage>();
 
         cut.WaitForAssertion(() => Assert.Contains("Museum Island", cut.Markup));
-        Assert.Equal(["", "Name", "Address", "City", "Country"], cut.FindAll(".favorites-table thead th").Select(th => th.TextContent.Trim()));
+        Assert.Equal(["Select all", "Name", "Address", "City", "Country"], cut.FindAll(".favorites-table thead th").Select(th => th.TextContent.Trim()));
         Assert.NotNull(cut.Find("#favorite-select-all"));
         var cells = cut.FindAll(".favorites-table tbody tr > *").Skip(1).Select(cell => cell.TextContent.Trim()).Where(text => text.Length > 0).ToArray();
         Assert.Equal(["Museum Island", "Bodestraße 1, Berlin", "Berlin", "Germany"], cells);

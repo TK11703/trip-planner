@@ -80,6 +80,8 @@ public class BrandingPaletteCssTests
             "css/base.css",
             "css/components.css",
             "css/trip-surfaces.css",
+            "css/dashboard.css",
+            "css/list-pages.css",
             "css/app.css",
             "TripPlanner.Web.styles.css"
         };
