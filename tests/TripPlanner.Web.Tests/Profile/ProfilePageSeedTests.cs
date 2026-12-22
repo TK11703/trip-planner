@@ -32,7 +32,7 @@ public class ProfilePageSeedTests : BunitContext
         Assert.Equal("/", cut.Find(".entry-breadcrumb a").GetAttribute("href"));
         Assert.Equal("Profile Settings", cut.Find(".entry-breadcrumb [aria-current='page']").TextContent);
         Assert.Equal("User Data", cut.Find(".profile-page form h2").TextContent);
-        Assert.NotNull(cut.Find("section.profile-page > header.entry-page-heading:first-child > nav.entry-breadcrumb"));
+        Assert.NotNull(cut.Find("section.profile-page > header.entry-page-heading:first-of-type > nav.entry-breadcrumb"));
         Assert.Equal("Avery", cut.Find("#firstName").GetAttribute("value"));
         Assert.Equal("Traveler", cut.Find("#lastName").GetAttribute("value"));
         Assert.Equal("avery@example.test", cut.Find("#email").GetAttribute("value"));

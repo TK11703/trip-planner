@@ -1,12 +1,13 @@
 @page "/"
 @rendermode InteractiveServer
+@using System.Security.Claims
 @using TripPlanner.Web.Components.Dashboard
 
 <PageTitle>Trip Planner</PageTitle>
 
 <AuthorizeView>
-    <Authorized>
-        <EntryPageHeading Title="Home" Icon="home" />
+    <Authorized Context="auth">
+        <EntryPageHeading Title="Home" Icon="home" Greeting="@Welcome(auth.User)" />
         <DashboardView />
     </Authorized>
     <NotAuthorized>
@@ -43,3 +44,8 @@
         </div>
     </NotAuthorized>
 </AuthorizeView>
+
+@code {
+    private static string Welcome(ClaimsPrincipal user)
+        => user.FindFirst("name")?.Value?.Trim() is { Length: > 0 } name ? $"Welcome, {name}" : "Welcome";
+}

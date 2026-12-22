@@ -61,8 +61,11 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
     private static async Task AssertBreadcrumbStartsContentAsync(IPage page, string currentPage)
     {
         var content = page.Locator("main.app-main .app-content");
-        Assert.Equal("entry-page-heading",
+        // The decorative strip comes first, then the heading.
+        Assert.Equal("entry-page-strip",
             await content.EvaluateAsync<string>("element => element.firstElementChild?.className"));
+        Assert.Equal("entry-page-heading",
+            await content.EvaluateAsync<string>("element => element.firstElementChild?.nextElementSibling?.className"));
         await Assertions.Expect(content.Locator("header.entry-page-heading > .entry-page-intro > h1"))
             .ToHaveTextAsync(currentPage);
         await Assertions.Expect(content.Locator("header.entry-page-heading > nav[aria-label='Breadcrumb']"))
@@ -143,7 +146,7 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
     [AppUnderTestTheory]
     [InlineData(1200, 360)]
     [InlineData(360, 640)]
-    public async Task PageHeaderIsReadableFlushFullWidthAndScrollsAway(int width, int height)
+    public async Task PageHeaderIsInlineContent_AndASlimStripAppearsOnceItScrollsAway(int width, int height)
     {
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("header", width, height));
         await using var _ = context;
@@ -159,54 +162,85 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                 await page.EvaluateAsync("() => window.scrollTo(0, 0)");
                 var header = page.Locator(".entry-page-heading");
                 await Assertions.Expect(header.Locator("h1")).ToHaveTextAsync(title);
-                Assert.Equal("18px", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).fontSize"));
+                Assert.Equal("24px", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).fontSize"));
                 Assert.Equal("none", await header.Locator("h1").EvaluateAsync<string>("element => getComputedStyle(element).textTransform"));
-                Assert.True(await header.EvaluateAsync<double>("element => element.getBoundingClientRect().height") >= 64 - 0.5);
                 Assert.Equal("static", await header.EvaluateAsync<string>("element => getComputedStyle(element).position"));
+                // Not a bar: no fill and no border of its own.
+                Assert.Equal("rgba(0, 0, 0, 0)", await header.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor"));
+                Assert.Equal("0px", await header.EvaluateAsync<string>("element => getComputedStyle(element).borderBottomWidth"));
                 var misaligned = await page.EvaluateAsync<string[]>("""
                     () => {
                         const header = document.querySelector('.entry-page-heading');
-                        const rect = header.getBoundingClientRect();
                         const main = document.querySelector('.app-main').getBoundingClientRect();
-                        const brand = document.querySelector('.sidebar-brand').getBoundingClientRect();
-                        const intro = header.querySelector('.entry-page-intro').getBoundingClientRect();
+                        const content = document.querySelector('.app-content');
+                        const gutter = parseFloat(getComputedStyle(content).paddingLeft);
                         const icon = header.querySelector('.entry-page-icon svg').getBoundingClientRect();
                         const title = header.querySelector('h1').getBoundingClientRect();
-                        const centerY = rect.top + rect.height / 2;
-                        // Home and other top-level pages render no breadcrumb; only check its alignment when present.
                         const nav = header.querySelector('.entry-breadcrumb');
-                        const last = header.querySelector('.breadcrumb-item:last-child');
-                        const navRect = nav?.getBoundingClientRect();
-                        const lastRect = last?.getBoundingClientRect();
+                        const navShown = !!nav && getComputedStyle(nav).display !== 'none';
                         const checks = {
-                            flushLeft: Math.abs(rect.x - main.x) < 1,
-                            fullWidth: Math.abs(rect.width - main.width) < 1,
-                            flushTop: Math.abs(rect.top - main.top) < 1,
-                            matchesBrand: window.innerWidth < 992 || Math.abs(rect.bottom - brand.bottom) < 1,
-                            iconCentered: Math.abs(icon.top + icon.height / 2 - centerY) < 1,
-                            titleCentered: Math.abs(title.top + title.height / 2 - centerY) < 1,
-                            // Two equal columns exist only from 992px; below it the breadcrumb column is auto-sized.
-                            crumbWidth: !nav || !last || window.innerWidth < 992 || Math.abs(intro.width - navRect.width) < 1,
-                            crumbAfterTitle: !nav || !last || Math.abs(intro.right - navRect.left) < 1,
-                            crumbFlushRight: !nav || !last || Math.abs(lastRect.right - navRect.right) < 1,
+                            // The first block of the content is the (hidden) strip, then the heading.
+                            stripFirst: content.firstElementChild.className.startsWith('entry-page-strip') && content.firstElementChild.nextElementSibling === header,
+                            // From 768px to 991px the heading clears the fixed hamburger; elsewhere it starts at the content gutter.
+                            startsAtGutter: (window.innerWidth >= 768 && window.innerWidth < 992) || Math.abs(icon.left - (main.x + gutter)) < 1,
+                            titleBesideIcon: title.left > icon.right && Math.abs(title.top + 4 - icon.top) < 12,
+                            crumbAboveTitle: !navShown || nav.getBoundingClientRect().bottom <= title.top + 1,
+                            crumbLeftAligned: !navShown || Math.abs(nav.getBoundingClientRect().left - icon.left) < 1,
                             noOverflow: document.documentElement.scrollWidth <= window.innerWidth
                         };
                         return Object.keys(checks).filter(key => !checks[key]);
                     }
                     """);
                 Assert.True(misaligned.Length == 0, $"{path} ({theme}, {width}px): {string.Join(", ", misaligned)}");
+                Assert.Equal("hidden", await page.Locator(".entry-page-strip").EvaluateAsync<string>("element => getComputedStyle(element).visibility"));
             }
 
             await page.GotoAsync(E2EEnvironment.Url("/faq"));
+            await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
             await page.EvaluateAsync("mode => window.tripPlannerTheme.applyTheme(mode)", theme);
-            await page.EvaluateAsync("() => window.scrollTo(0, 200)");
-            await page.WaitForFunctionAsync("() => document.querySelector('.entry-page-heading').getBoundingClientRect().bottom < 0");
+            await page.EvaluateAsync("() => window.scrollTo(0, 300)");
+            await page.WaitForFunctionAsync("() => document.documentElement.dataset.headerStrip === 'on'");
+            var strip = page.Locator(".entry-page-strip");
+            await Assertions.Expect(strip).ToBeVisibleAsync();
+            await page.WaitForTimeoutAsync(400);
+            var measured = await strip.EvaluateAsync<System.Text.Json.JsonElement>("""
+                element => {
+                    const r = element.getBoundingClientRect();
+                    const bg = getComputedStyle(element).backgroundColor;
+                    // The sidebar fill: the first non-transparent background at or above the navigation.
+                    let side = document.querySelector('.sidebar-nav');
+                    while (side && getComputedStyle(side).backgroundColor === 'rgba(0, 0, 0, 0)') side = side.parentElement;
+                    return { top: r.top, height: r.height, bg, sidebarBg: side ? getComputedStyle(side).backgroundColor : null, hidden: element.getAttribute('aria-hidden'), position: getComputedStyle(element).position };
+                }
+                """);
+            Assert.InRange(measured.GetProperty("top").GetDouble(), -0.5, 0.5);
+            Assert.InRange(measured.GetProperty("height").GetDouble(), 43.5, 44.5);
+            Assert.Equal("sticky", measured.GetProperty("position").GetString());
+            Assert.Equal("true", measured.GetProperty("hidden").GetString());
+            if (width >= 992)
+            {
+                Assert.NotEqual(measured.GetProperty("sidebarBg").GetString(), measured.GetProperty("bg").GetString());
+            }
+
+            await page.EvaluateAsync("() => window.scrollTo(0, 0)");
+            await page.WaitForFunctionAsync("() => !document.documentElement.dataset.headerStrip");
         }
+    }
+    [AppUnderTestFact]
+    public async Task BreadcrumbIsHiddenOnAPhone_AndTheTitleKeepsTheWholeWidth()
+    {
+        var (context, page) = await browsers.NewPageAsync(new ViewportScenario("breadcrumb-phone", 360, 640));
+        await using var _ = context;
+
+        await page.GotoAsync(E2EEnvironment.Url("/about"));
+        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        Assert.Equal("none", await page.Locator(".entry-breadcrumb").EvaluateAsync<string>("element => getComputedStyle(element).display"));
+        var title = await page.Locator(".entry-page-heading h1").EvaluateAsync<double[]>("e => [e.scrollWidth, e.clientWidth]");
+        Assert.True(title[0] <= title[1], "The phone title is clipped.");
     }
 
     [AppUnderTestTheory]
     [InlineData(1200, 360)]
-    [InlineData(360, 640)]
     public async Task BreadcrumbUsesOneTextColorSpacedChevronsAndHoverAndFocusHighlight(int width, int height)
     {
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("breadcrumb", width, height));

@@ -7,6 +7,7 @@ using TripPlanner.Web.Components.Pages.Trips;
 using TripPlanner.Web.Components.Timeline;
 using TripPlanner.Web.Features.Timezones;
 using TripPlanner.Web.Features.Trips;
+using TripPlanner.Web.Tests.EmailIngestion;
 using TripPlanner.Web.Tests.Infrastructure;
 using TripPlanner.Web.Tests.Timeline;
 using TripPlanner.Web.Tests.TripItems;
@@ -68,9 +69,9 @@ public class TripSurfaceHooksTests : BunitContext
         return $"{element.TagName.ToLowerInvariant()}:{label}";
     }
 
-    private static string[] FocusOrder(IElement root) => root.QuerySelectorAll(FocusableSelector).Select(Descriptor).ToArray();
+    private static string[] FocusOrder(IElement root) => root.QuerySelectorAll(FocusableSelector).Where(ListPagesHooksTests.IsTabStop).Select(Descriptor).ToArray();
 
-    private static string[] FocusOrder(IRenderedComponent<TripDetails> cut) => cut.FindAll(FocusableSelector).Select(Descriptor).ToArray();
+    private static string[] FocusOrder(IRenderedComponent<TripDetails> cut) => cut.FindAll(FocusableSelector).Where(ListPagesHooksTests.IsTabStop).Select(Descriptor).ToArray();
 
     private static void AssertIds(IRenderedComponent<TripDetails> cut, params string[] ids) =>
         AssertIdsCore(id => cut.FindAll($"[id='{id}']").Count, ids);

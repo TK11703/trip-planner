@@ -13,7 +13,7 @@
     width: max-content;
     min-width: 100%;
     flex-wrap: nowrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: center;
     margin: 0;
     padding: .25rem 0;
@@ -46,6 +46,12 @@ a:focus-visible {
     background: var(--tp-hover);
     color: var(--tp-text);
     text-decoration: underline;
+}
+
+@media screen and (max-width: 767.98px) {
+    .entry-breadcrumb {
+        display: none;
+    }
 }
 
 @media print {

@@ -60,6 +60,11 @@ body {
     font-family: var(--tp-font-sans);
 }
 
+/* The sticky page strip must not cover the element that scrolls into view. */
+html {
+    scroll-padding-top: 3.5rem;
+}
+
 h1,
 h2,
 h3,

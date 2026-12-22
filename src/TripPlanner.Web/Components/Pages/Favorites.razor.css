@@ -1,13 +1,28 @@
-/* Sticky header needs the card to leave overflow visible, so the header rounds its own top corners. */
-.favorites-card > .card-header {
-    position: sticky;
-    top: 3.5rem;
-    z-index: 1010;
+@media screen {
+    .favorites-card > .card-header {
+        padding-block: var(--tp-space-2);
+    }
 }
 
-/* Vertical spacing comes from the children's own bottom margins. */
+/* The toolbar sticks directly under the page strip (which is showing whenever the toolbar has scrolled up to it). */
+@media screen and (min-width: 768px) {
+    .favorites-card > .card-header {
+        position: sticky;
+        top: var(--app-strip-height, 2.75rem);
+        z-index: var(--tp-z-sticky);
+        background: var(--tp-page);
+    }
+}
+
+/* Clears the fixed hamburger that the page heading also reserves room for. */
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+    .favorites-card > .card-header {
+        padding-inline-start: 3.75rem;
+    }
+}
+
 .favorites-card-section {
-    padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem) 0;
+    margin-block-end: var(--tp-space-4);
 }
 
 .favorites-card .form-control {
@@ -17,5 +32,5 @@
 }
 
 .favorites-select-col {
-    width: 2.5rem;
+    width: 3.75rem;
 }

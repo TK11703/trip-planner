@@ -346,13 +346,52 @@ public class TripSurfacesTrailheadStylesTests
         Assert.Contains("white-space: normal;", title);
         Assert.Contains("overflow-wrap: anywhere;", title);
         Assert.DoesNotContain("@media (min-width: 768px) {\n    .entry-page-heading-wrap h1", css);
+    }
 
-        var phone = Block(css, "@media (max-width: 767.98px) {\n    .entry-page-heading-wrap");
-        Assert.Contains("grid-template-columns: minmax(0, 1fr);", phone);
+    [Fact]
+    public void Heading_OnAPhone_HidesTheBreadcrumb_ShowsABackLink_AndDropsTheHamburgerPadding()
+    {
+        var breadcrumb = Normalize(Scoped("Components", "Shared", "EntryBreadcrumb.razor.css"));
+        Assert.Contains("display: none;", Block(breadcrumb, "@media screen and (max-width: 767.98px) {\n    .entry-breadcrumb"));
+
+        var heading = Normalize(Scoped("Components", "Shared", "EntryPageHeading.razor.css"));
+        var phone = Block(heading, "@media (max-width: 767.98px) {\n    .entry-page-heading {");
+        Assert.Contains("padding-inline-start: 0;", phone);
         Assert.Contains("padding-inline-start: var(--app-content-gutter, 1.25rem);", phone);
+        Assert.Contains("display: inline-flex;", phone);
         Assert.True(
-            css.IndexOf("@media (max-width: 991.98px)", StringComparison.Ordinal) < css.IndexOf("@media (max-width: 767.98px)", StringComparison.Ordinal),
+            heading.IndexOf("@media (max-width: 991.98px)", StringComparison.Ordinal) < heading.IndexOf("@media (max-width: 767.98px)", StringComparison.Ordinal),
             "The phone rule must follow the 3.75rem hamburger padding rule so it overrides it.");
+    }
+
+    [Fact]
+    public void Strip_IsStickyAndHiddenUntilTheHeadingScrollsAway_AndHasItsOwnBackground()
+    {
+        var css = Normalize(Scoped("Components", "Shared", "EntryPageHeading.razor.css"));
+        var strip = RuleBody(css, ".entry-page-strip");
+        Assert.Contains("position: sticky;", strip);
+        Assert.Contains("top: 0;", strip);
+        Assert.Contains("z-index: var(--tp-z-topbar);", strip);
+        Assert.Contains("visibility: hidden;", strip);
+        Assert.Contains("calc(-1 * var(--app-strip-height, 2.75rem))", strip); // takes no layout space
+        Assert.Contains("background: var(--entry-strip-bg);", strip);
+        // A tint of the primary over the raised surface, so it never matches the sidebar (--tp-surface).
+        Assert.Matches(@"--entry-strip-bg:\s*light-dark\(\s*color-mix\(in srgb, var\(--tp-primary\) \d+%, var\(--tp-surface-raised\)\),\s*color-mix\(in srgb, var\(--tp-primary\) \d+%, var\(--tp-surface-raised\)\)\);", strip);
+        Assert.Contains("visibility: visible;", RuleBody(css, "html[data-header-strip=\"on\"] .entry-page-strip"));
+        Assert.Contains("transition: none;", Block(css, "@media (prefers-reduced-motion: reduce) {\n    .entry-page-strip"));
+        Assert.Contains("display: none;", Block(css, "@media print {\n    .entry-page-strip"));
+        Assert.Contains("background: Canvas;", Block(css, "@media (forced-colors: active) {\n    .entry-page-strip"));
+        Assert.Contains("--app-strip-height: 2.75rem;", Normalize(Scoped("Components", "Layout", "MainLayout.razor.css")));
+    }
+
+    [Fact]
+    public void StripScript_IsLoadedAndTogglesTheStateOnTheRoot()
+    {
+        var js = File.ReadAllText(Path.Combine(WebAssets.WebRoot, "wwwroot", "js", "headerStrip.js"));
+        Assert.Contains("data-header-strip", js);
+        Assert.Contains(".entry-page-heading", js);
+        Assert.Contains("MutationObserver", js);
+        Assert.Contains("js/headerStrip.js", File.ReadAllText(Path.Combine(WebAssets.WebRoot, "Components", "App.razor")));
     }
 
     [Fact]

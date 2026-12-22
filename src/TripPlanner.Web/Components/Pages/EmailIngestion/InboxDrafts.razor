@@ -28,16 +28,16 @@
         <div class="card-body p-3">
             @if (_isLoading)
             {
-                <div class="text-secondary" role="status">Loading drafts...</div>
+                <div class="text-secondary tp-list-state tp-list-state-info" role="status"><ActionIcon Name="refresh" CssClass="flex-shrink-0 d-print-none" /><span>Loading drafts...</span></div>
             }
             else if (_loadError is not null)
             {
-                <div class="alert alert-warning mb-0" role="alert">@_loadError</div>
+                <div class="alert alert-warning tp-list-state tp-list-state-warning" role="alert"><ActionIcon Name="warning" CssClass="flex-shrink-0 d-print-none" /><span>@_loadError</span></div>
             }
             else if (_drafts.Count == 0)
             {
-                <div class="alert alert-info d-flex align-items-center gap-2 mb-0" role="status">
-                    <ActionIcon Name="info" CssClass="flex-shrink-0" />
+                <div class="alert alert-info d-flex align-items-center gap-2 tp-list-state tp-list-state-info" role="status">
+                    <ActionIcon Name="info" CssClass="flex-shrink-0 d-print-none" />
                     <span>No items are waiting for review. Forward a booking confirmation email to your trip inbox to add items. <a href="/inbox/history">See processed emails</a></span>
                 </div>
             }

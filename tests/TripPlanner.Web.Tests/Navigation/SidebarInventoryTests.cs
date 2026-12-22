@@ -74,14 +74,10 @@ public sealed class SidebarInventoryTests : BunitContext
         Assert.Equal(["Inbox", "Notifications"], GroupLabels(cut, "Review"));
         Assert.Equal(["FAQ", "About"], GroupLabels(cut, "Help"));
         Assert.Equal(["Profile Settings", "Sign out"], GroupLabels(cut, "Account"));
-        Assert.NotNull(cut.Find(".sidebar-brand + .sidebar-profile .account-avatar svg"));
-        Assert.Equal("traveler@example.test", cut.Find(".sidebar-profile .account-name").TextContent);
-        Assert.NotNull(cut.Find(".sidebar-profile a[href='/profile'][aria-label='Profile settings'] svg"));
-        Assert.Equal(2, cut.FindAll("a[href='/profile']").Count);
         Assert.Single(cut.FindAll(".sidebar-nav a[href='/profile']"));
         Assert.Equal("page", cut.Find(".sidebar-nav a[href='/trips']").GetAttribute("aria-current"));
         Assert.Empty(cut.FindAll("a[href='/shared']"));
-        Assert.False(string.IsNullOrWhiteSpace(cut.Find(".account-name").TextContent));
+        Assert.Empty(cut.FindAll(".sidebar-profile, .account-name, .account-avatar"));
         Assert.DoesNotContain("dropdown", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(cut.FindAll("header"));
         Assert.Empty(cut.FindAll(".topbar-new-trip, .topbar-icon-button, .topbar-sign-in"));
@@ -108,7 +104,6 @@ public sealed class SidebarInventoryTests : BunitContext
             Assert.NotNull(link.QuerySelector("svg[aria-hidden='true']"));
         });
         Assert.Equal("Expand navigation", cut.Find(".sidebar-toggle").GetAttribute("aria-label"));
-        Assert.NotNull(cut.Find(".sidebar-profile-settings[aria-label='Profile settings'] svg"));
         Assert.Null(cut.Find(".sidebar-brand .brand-mark").QuerySelector(".brand-mark-icon + span"));
     }
 
@@ -126,9 +121,6 @@ public sealed class SidebarInventoryTests : BunitContext
             Assert.Equal(destination == "/profile" ? "/profile" : "/inbox/drafts", current.GetAttribute("href"));
             Assert.Contains("active", current.ClassList);
             Assert.NotNull(current.Closest(".sidebar-nav"));
-            var settingsCog = cut.Find(".sidebar-profile-settings");
-            Assert.DoesNotContain("active", settingsCog.ClassList);
-            Assert.Null(settingsCog.GetAttribute("aria-current"));
         }
     }
 
@@ -230,7 +222,7 @@ public sealed class SidebarInventoryTests : BunitContext
         var cut = Render<CascadingAuthenticationState>(parameters => parameters.AddChildContent<NavMenu>());
 
         cut.WaitForAssertion(() => Assert.DoesNotContain("notification-badge", cut.Markup));
-        Assert.Single(cut.FindAll(".sidebar-profile"));
+        Assert.Empty(cut.FindAll(".sidebar-profile"));
         Assert.Equal(1, notifications.RequestCount);
     }
 
