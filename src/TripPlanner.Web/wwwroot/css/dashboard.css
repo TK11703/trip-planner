@@ -25,15 +25,6 @@
     padding: var(--tp-space-4);
 }
 
-/* The contour: thin primary-tinted rings from the top corner, behind the content and decorative only. */
-.dash-now,
-.dash-hero {
-    background-image: repeating-radial-gradient(
-        circle at 100% 0,
-        transparent 0 var(--tp-space-4),
-        color-mix(in srgb, var(--tp-primary) 12%, var(--tp-surface-raised)) var(--tp-space-4) calc(var(--tp-space-4) + var(--tp-border-width)));
-}
-
 /* ===== Display type ===== */
 .dash-now-eyebrow,
 .dash-now-name,
@@ -86,7 +77,7 @@
     margin: 0;
 }
 
-/* The track is the 3:1 element; the marigold fill is decorative because the status text carries the information. */
+/* The track is the 3:1 element; the accent fill is decorative because the status text carries the information. */
 .dash-progress {
     background: var(--tp-surface);
     block-size: var(--tp-space-3);
@@ -480,11 +471,6 @@
     .dash-error,
     .dash-skel {
         border: 1px solid CanvasText;
-    }
-
-    .dash-now,
-    .dash-hero {
-        background-image: none;
     }
 
     .dash-progress {

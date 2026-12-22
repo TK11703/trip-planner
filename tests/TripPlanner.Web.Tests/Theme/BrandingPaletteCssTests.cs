@@ -9,24 +9,24 @@ public class BrandingPaletteCssTests
     private static readonly string ComponentsCss = WebAssets.Css("components.css");
 
     [Fact]
-    public void LightTheme_UsesTrailheadPalette()
+    public void LightTheme_UsesDeepPacificPalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#1F6B4F", tokens["tp-primary"].Day);
-        Assert.Equal("#F6F2E8", tokens["tp-page"].Day);
-        Assert.Equal("#1F6F8B", tokens["tp-secondary"].Day);
-        Assert.Equal("#E3A21A", tokens["tp-accent"].Day);
+        Assert.Equal("#0D5673", tokens["tp-primary"].Day);
+        Assert.Equal("#F4F6F4", tokens["tp-page"].Day);
+        Assert.Equal("#406B1F", tokens["tp-secondary"].Day);
+        Assert.Equal("#FF8A1F", tokens["tp-accent"].Day);
         Assert.Equal("#0B57D0", tokens["tp-focus"].Day);
     }
 
     [Fact]
-    public void DarkTheme_UsesTrailheadPalette()
+    public void DarkTheme_UsesDeepPacificPalette()
     {
         var tokens = WebAssets.LightDarkHexTokens();
-        Assert.Equal("#6CCB9C", tokens["tp-primary"].Night);
-        Assert.Equal("#0F1A15", tokens["tp-page"].Night);
-        Assert.Equal("#7CC4DC", tokens["tp-secondary"].Night);
-        Assert.Equal("#F2B544", tokens["tp-accent"].Night);
+        Assert.Equal("#4FBBD9", tokens["tp-primary"].Night);
+        Assert.Equal("#07141A", tokens["tp-page"].Night);
+        Assert.Equal("#A6CC6E", tokens["tp-secondary"].Night);
+        Assert.Equal("#FF9A3D", tokens["tp-accent"].Night);
         Assert.Equal("#8AB4FF", tokens["tp-focus"].Night);
     }
 
@@ -51,6 +51,7 @@ public class BrandingPaletteCssTests
             "#17726C", "#5CD1C7", // sea-green secondary
             "#5B2FC2", "#C9A8FF", // violet focus
             "#08141E", // navy scrim and ink
+            "#1F6B4F", "#6CCB9C", "#F6F2E8", "#0F1A15", "#E3A21A", // Trailhead pine, stone, forest and marigold
         })
         {
             Assert.DoesNotContain(coastline, all, StringComparison.OrdinalIgnoreCase);
