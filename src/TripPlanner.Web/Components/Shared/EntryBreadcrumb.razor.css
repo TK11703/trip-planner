@@ -48,6 +48,12 @@ a:focus-visible {
     text-decoration: underline;
 }
 
+@media screen and (max-width: 767.98px) {
+    .entry-breadcrumb {
+        display: none;
+    }
+}
+
 @media print {
     .entry-breadcrumb {
         max-height: none;

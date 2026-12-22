@@ -37,21 +37,6 @@
             </button>
         </div>
 
-        <AuthorizeView>
-            <Authorized Context="auth">
-                <section class="sidebar-profile" aria-label="Your account">
-                    <div class="sidebar-profile-person">
-                        <span class="account-avatar" aria-hidden="true"><ActionIcon Name="profile" /></span>
-                        <span class="account-name" title="@DisplayLabel(auth.User)">@DisplayLabel(auth.User)</span>
-                    </div>
-                    <a class="sidebar-link sidebar-profile-settings" href="/profile"
-                       aria-label="Profile settings" title="Profile settings">
-                        <ActionIcon Name="settings" />
-                    </a>
-                </section>
-            </Authorized>
-        </AuthorizeView>
-
         <nav class="sidebar-nav" aria-label="Primary navigation">
             <AuthorizeView>
                 <Authorized>
@@ -326,12 +311,6 @@
                 break;
         }
     </text>;
-    private static string DisplayLabel(ClaimsPrincipal user)
-        => FirstNonEmpty(user.FindFirst("name")?.Value, user.FindFirst("preferred_username")?.Value,
-            user.FindFirst(ClaimTypes.Email)?.Value, user.Identity?.Name) ?? "Account";
-
-    private static string? FirstNonEmpty(params string?[] values)
-        => values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))?.Trim();
 
     public async ValueTask DisposeAsync()
     {

@@ -173,9 +173,10 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                         const icon = header.querySelector('.entry-page-icon svg').getBoundingClientRect();
                         const title = header.querySelector('h1').getBoundingClientRect();
                         const centerY = rect.top + rect.height / 2;
-                        // Home and other top-level pages render no breadcrumb; only check its alignment when present.
+                        // Home and other top-level pages render no breadcrumb, and a phone hides it; only check its alignment when it is shown.
                         const nav = header.querySelector('.entry-breadcrumb');
                         const last = header.querySelector('.breadcrumb-item:last-child');
+                        const navShown = !!nav && getComputedStyle(nav).display !== 'none';
                         const navRect = nav?.getBoundingClientRect();
                         const lastRect = last?.getBoundingClientRect();
                         const checks = {
@@ -186,9 +187,11 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
                             iconCentered: Math.abs(icon.top + icon.height / 2 - centerY) < 1,
                             titleCentered: Math.abs(title.top + title.height / 2 - centerY) < 1,
                             // Two equal columns exist only from 992px; below it the breadcrumb column is auto-sized.
-                            crumbWidth: !nav || !last || window.innerWidth < 992 || Math.abs(intro.width - navRect.width) < 1,
-                            crumbAfterTitle: !nav || !last || Math.abs(intro.right - navRect.left) < 1,
-                            crumbFlushRight: !nav || !last || Math.abs(lastRect.right - navRect.right) < 1,
+                            crumbWidth: !navShown || !last || window.innerWidth < 992 || Math.abs(intro.width - navRect.width) < 1,
+                            crumbAfterTitle: !navShown || !last || Math.abs(intro.right - navRect.left) < 1,
+                            crumbFlushRight: !navShown || !last || Math.abs(lastRect.right - navRect.right) < 1,
+                            // A phone gives the icon the content gutter, not the hamburger's room.
+                            noHamburgerRoom: window.innerWidth >= 768 || Math.abs(icon.left - (main.x + parseFloat(getComputedStyle(header).paddingLeft))) < 1,
                             noOverflow: document.documentElement.scrollWidth <= window.innerWidth
                         };
                         return Object.keys(checks).filter(key => !checks[key]);
@@ -204,9 +207,21 @@ public sealed class SidebarChromeRegressionTests(BrowserFixture browsers)
         }
     }
 
+    [AppUnderTestFact]
+    public async Task BreadcrumbIsHiddenOnAPhone_AndTheTitleKeepsTheWholeBand()
+    {
+        var (context, page) = await browsers.NewPageAsync(new ViewportScenario("breadcrumb-phone", 360, 640));
+        await using var _ = context;
+
+        await page.GotoAsync(E2EEnvironment.Url("/about"));
+        await page.Locator(".sidebar-responsive-ready").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        Assert.Equal("none", await page.Locator(".entry-breadcrumb").EvaluateAsync<string>("element => getComputedStyle(element).display"));
+        var title = await page.Locator(".entry-page-heading h1").EvaluateAsync<double[]>("e => { const r = e.getBoundingClientRect(); return [r.left, r.width]; }");
+        Assert.True(title[1] > 200, $"The title is {title[1]}px wide.");
+    }
+
     [AppUnderTestTheory]
     [InlineData(1200, 360)]
-    [InlineData(360, 640)]
     public async Task BreadcrumbUsesOneTextColorSpacedChevronsAndHoverAndFocusHighlight(int width, int height)
     {
         var (context, page) = await browsers.NewPageAsync(new ViewportScenario("breadcrumb", width, height));

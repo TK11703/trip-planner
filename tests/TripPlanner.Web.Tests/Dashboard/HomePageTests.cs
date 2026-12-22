@@ -10,13 +10,18 @@ using HomePage = TripPlanner.Web.Components.Pages.Home;
 
 namespace TripPlanner.Web.Tests.Dashboard;
 
-/// <summary>The signed-in Home page: the "Home" heading and the dashboard, and none of the retired marketing content.</summary>
+/// <summary>The signed-in Home page: the "Home" heading with a welcome at the end of the band, the dashboard, and none of the retired marketing content.</summary>
 public sealed class HomePageTests : BunitContext
 {
-    private StubDashboardApiClient Arrange(StubDashboardApiClient? stub = null)
+    private StubDashboardApiClient Arrange(StubDashboardApiClient? stub = null, string? name = null)
     {
         stub ??= new StubDashboardApiClient();
-        this.AddAuthorization().SetAuthorized("traveler@example.com");
+        var authorization = this.AddAuthorization();
+        authorization.SetAuthorized("traveler@example.com");
+        if (name is not null)
+        {
+            authorization.SetClaims(new System.Security.Claims.Claim("name", name));
+        }
         Services.AddSingleton<IDashboardApiClient>(stub);
         JSInterop.Mode = JSRuntimeMode.Loose;
         var module = JSInterop.SetupModule("./js/dashboard.js");
@@ -44,6 +49,28 @@ public sealed class HomePageTests : BunitContext
         cut.WaitForAssertion(() => Assert.Contains("Tokyo spring", cut.Markup));
         Assert.Empty(cut.FindAll("[data-testid=dash-skeleton]"));
         Assert.Equal("Home", Assert.Single(cut.FindAll("h1")).TextContent);
+    }
+
+    [Fact]
+    public void SignedIn_WelcomesTheUserByName_AtTheEndOfTheHeaderBand()
+    {
+        Arrange(name: "Alex Rivera");
+
+        var cut = ShowHome();
+
+        Assert.Equal("Home", Assert.Single(cut.FindAll("h1")).TextContent);
+        Assert.Equal("Welcome, Alex Rivera", cut.Find("header.entry-page-heading > .entry-page-greeting").TextContent);
+        Assert.Empty(cut.FindAll(".entry-page-subtitle"));
+    }
+
+    [Fact]
+    public void SignedIn_WithoutANameClaim_WelcomesWithoutAName()
+    {
+        Arrange();
+
+        var cut = ShowHome();
+
+        Assert.Equal("Welcome", cut.Find(".entry-page-greeting").TextContent);
     }
 
     [Fact]

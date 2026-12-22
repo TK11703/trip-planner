@@ -1270,8 +1270,8 @@ public sealed class ListPagesFlowTests(BrowserFixture browsers)
         var url = path == "TRIP" ? $"/trips/{E2EEnvironment.TripId:D}" : path;
         foreach (var width in new[] { 360, 1280 })
         {
-            // T007 baseline: 18px and a 64px band on the dashboard and notifications; the trip page is 20px and 80px at 360 and 24px and 64px at 1280.
-            var (h1Size, band) = path != "TRIP" ? ("18px", 64) : width == 360 ? ("20px", 80) : ("24px", 64);
+            // 18px on every page, the trip page included; the band is 64px (66px on the trip page at 360, where the title may wrap).
+            var (h1Size, band) = ("18px", path == "TRIP" && width == 360 ? 66 : 64);
             foreach (var theme in TripSurfaceProbes.Themes)
             {
                 var (context, page) = await OpenAsync(width, 900, url, theme);

@@ -90,7 +90,8 @@ public sealed class FeedbackFlowTests(BrowserFixture browsers)
         await using var _ = context;
         var title = page.Locator("#item-name");
         await title.FillAsync($"{await title.InputValueAsync()} edited");
-        await page.Locator("nav[aria-label='Breadcrumb'] a[href='/trips']").ClickAsync();
+        // The breadcrumb is hidden on a phone, so leave through the bottom bar there.
+        await (width < 768 ? page.Locator("a[href='/trips']:visible").First : page.Locator("nav[aria-label='Breadcrumb'] a[href='/trips']")).ClickAsync();
         await Assertions.Expect(page.Locator(Guard)).ToBeVisibleAsync();
 
         var withDialog = await AccessibilityScanner.ScanPageAsync(page, $"Guard dialog [{theme}, {width}px]");

@@ -1,11 +1,15 @@
 @using TripPlanner.Web.Features.EntryPages
 
-<header class="entry-page-heading@(WrapTitle ? " entry-page-heading-wrap" : null)">
+<header class="@HeaderClass">
     <div class="entry-page-intro">
         <span class="entry-page-icon"><ActionIcon Name="@Icon" /></span>
         <h1 tabindex="-1" title="@Title">@Title</h1>
     </div>
     <EntryBreadcrumb Items="Breadcrumbs" />
+    @if (HasGreeting)
+    {
+        <p class="entry-page-greeting" title="@Greeting">@Greeting</p>
+    }
 </header>
 @if (!string.IsNullOrWhiteSpace(Context) || Actions is not null)
 {
@@ -24,10 +28,15 @@
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
     [Parameter] public string? Context { get; set; }
+    [Parameter] public string? Greeting { get; set; }
     [Parameter] public string Icon { get; set; } = "trip";
     [Parameter] public IReadOnlyList<BreadcrumbItem> Breadcrumbs { get; set; } = Array.Empty<BreadcrumbItem>();
     [Parameter] public RenderFragment? Actions { get; set; }
 
     /// <summary>Lets a long title wrap (clamped to a few lines) instead of cutting it to one line with an ellipsis.</summary>
     [Parameter] public bool WrapTitle { get; set; }
+
+    private bool HasGreeting => !string.IsNullOrWhiteSpace(Greeting);
+
+    private string HeaderClass => "entry-page-heading" + (WrapTitle ? " entry-page-heading-wrap" : string.Empty) + (HasGreeting ? " entry-page-heading-greeting" : string.Empty);
 }

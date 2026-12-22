@@ -170,13 +170,14 @@ public sealed class DashboardTests(BrowserFixture browsers)
     // ---- Signed in: structure and shell fit ---------------------------------------------------------
 
     [SignedInAppUnderTestFact]
-    public async Task SignedInHome_HasOneHomeHeading_AndNoHeroTipsOrValueCards()
+    public async Task SignedInHome_HasOneHomeHeading_AWelcome_AndNoHeroTipsOrValueCards()
     {
         var (context, page, _) = await OpenSignedInAsync(1280);
         await using var __ = context;
 
         await Assertions.Expect(page.Locator("h1")).ToHaveCountAsync(1);
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Home");
+        await Assertions.Expect(page.Locator(".entry-page-greeting")).ToContainTextAsync("Welcome");
         await Assertions.Expect(page.Locator(".dash-now, .dash-error")).Not.ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator(".dash-hero, .planning-tip, .hero-welcome")).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByText("Your trips stay yours")).ToHaveCountAsync(0);

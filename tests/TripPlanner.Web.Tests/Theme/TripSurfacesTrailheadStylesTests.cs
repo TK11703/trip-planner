@@ -356,6 +356,18 @@ public class TripSurfacesTrailheadStylesTests
     }
 
     [Fact]
+    public void Heading_OnAPhone_HidesTheBreadcrumb_AndDropsTheHamburgerPadding()
+    {
+        var breadcrumb = Normalize(Scoped("Components", "Shared", "EntryBreadcrumb.razor.css"));
+        Assert.Contains("display: none;", Block(breadcrumb, "@media screen and (max-width: 767.98px) {\n    .entry-breadcrumb"));
+
+        var heading = Normalize(Scoped("Components", "Shared", "EntryPageHeading.razor.css"));
+        var phone = Block(heading, "@media (max-width: 767.98px) {\n    .entry-page-heading {");
+        Assert.Contains("grid-template-columns: minmax(0, 1fr);", phone);
+        Assert.Contains("padding-inline-start: var(--app-content-gutter, 1.25rem);", phone);
+    }
+
+    [Fact]
     public void CountChips_UseTheSecondaryTokensAndAPillRadius_WithAForcedColorsBorder()
     {
         var css = Normalize(SurfacesCss);
